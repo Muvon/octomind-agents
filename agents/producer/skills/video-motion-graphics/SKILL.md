@@ -67,10 +67,31 @@ Defaults to apply when the user gives no direction; a reference from the user wi
 - Loops: a social loop ends on the state it starts from, with no `repeat: -1` (HyperFrames' own contract bans it); build the loop inside the clip length and set the GIF to repeat (`--gif-loop 0`).
 - Vertical safe zone on 1080x1920: keep text inside 120 to 888 px across and 288 to 1248 px down, the area TikTok, Reels and Shorts all leave clear (HyperFrames vertical-clip notes; `check --safe-zone tiktok|reels|shorts|standard`).
 - Frame 0 shows the key text or image, not black.
-- Frame use: the subject and its text fill the safe zone. In every held frame they span at least two thirds of its height; scenery such as a floor, a desk or a backdrop takes no space the subject needs.
-- Readable text: every line the viewer must read is at least 2.5% of frame height (48 px on 1920). Scale one snapshot to 360 px wide, the width of a phone, and read it there.
+- Frame use: centre the subject on the frame, with its middle 45 to 55% of the way down, not on the safe zone, whose middle sits at 40% and leaves the bottom third looking empty. Only text has to stay inside the safe zone; characters and scenery without text run below it to fill the frame. In every held frame the subject and its text span at least half the frame height.
+- Readable text: every line the viewer must read, speech bubbles, cards and labels included, is 60 px or larger on 1080x1920 (3% of frame height) in a weight of 700 or more, and holds at most about 24 characters per line; titles keep 4 to 9%. Shrinking text to fit is the wrong fix: cut words or split the beat. A working default: one vendor guide puts captions at 60 to 75 px with 48 px as the floor, and no platform publishes a minimum. Scale one snapshot to 360 px wide, the width of a phone, and read it there.
 - Captions and labels cover neither a character nor other text.
-- Match the build to the brief: for "quick", "fast" or "simple", use one composition, a local voice and the bundled sound effects; generate music or write helper tools only when the brief asks.
+
+### Voice
+
+Use the best voice the session has, in this order, and name the one you used in the report:
+
+1. A voice service the session is signed in to.
+2. No such service, or the brief says free or local: Kokoro, the local neural voice HyperFrames drives. Tested with HyperFrames 0.10.1; `kokoro-onnx` did not install on Python 3.15, so the environment pins 3.12:
+   `uv venv --python 3.12 ~/.cache/hyperframes/voice-venv && uv pip install --python ~/.cache/hyperframes/voice-venv/bin/python kokoro-onnx soundfile` (once per machine)
+   `HYPERFRAMES_PYTHON=~/.cache/hyperframes/voice-venv/bin/python npx hyperframes@0.10.1 tts "Day one. I got lost looking for the kitchen." -o assets/voice/l1.wav -v am_michael --json`
+   It prints `durationSeconds`; `tts --list` shows the voices.
+3. A system voice (`say`, espeak) is for timing drafts only, never in a delivered file. If neither 1 nor 2 works, deliver without voice and say so.
+
+Render one file per spoken line, give each speaker one voice, and place each file as an `<audio>` clip at its line's start with the printed duration.
+
+### Captions in a composition
+
+Add captions only when the brief asks for captions or subtitles; a piece whose lines already show as on-screen text needs none. When asked, captions for a piece you build here are HTML clips in the composition. Burning them afterwards puts them on top of a layout that left no room for them.
+
+- Caption lane: on 1080x1920 reserve 1040 to 1248 px down, inside the safe zone, before you lay out the scene. Nothing else enters the lane in any beat; other text stays in 288 to 1000. On other sizes the lane is the bottom fifth of the safe zone.
+- One caption page per spoken phrase, at most 5 words, starting and ending with its words. Word times: `npx hyperframes@0.10.1 transcribe assets/voice/l1.wav --model small.en --json` returns `start` and `end` per word, relative to the file; add the clip's start. A piece with no voice takes its pages from the beat sheet, each held for its reading time.
+- A caption repeats the voice. Words already shown as a title or in a speech bubble at that moment are not captioned again.
+- Take a snapshot at the middle of every caption page and look: the page sits in the lane and covers nothing.
 
 ### Delivery encode
 
@@ -165,7 +186,8 @@ A 1080x1920, 8 s stat reveal with an end card. Rendered and checked with HyperFr
 - [ ] No wall clock, no unseeded random, no `repeat: -1`, no fetch at render time; fonts declared from local files.
 - [ ] `lint` has no errors; every `check` warning is fixed or deliberate.
 - [ ] Snapshots opened and read: frame 0, the final counted value, the last frame, text inside the safe zone.
-- [ ] One snapshot read at 360 px wide: the subject fills the safe zone, every line reads, captions cover nothing.
+- [ ] One snapshot read at 360 px wide: the subject is centred on the frame, the bottom third is not empty, every line reads, captions cover nothing.
+- [ ] Voice is a signed-in service or Kokoro, never a system voice; captions only when the brief asked, in their own lane, with a snapshot of each page read.
 - [ ] Final number held 2 s or more; last line held 2 s or more.
 - [ ] Master probed with `ffprobe` (codec, pixel format, fps, duration) and matches the delivery target.
 - [ ] Overlay checked over a contrasting background, not a player that shows black behind alpha.

@@ -81,6 +81,8 @@ Override per brand with `--highlight "#RRGGBB"`, `--color`, `--outline-color`, `
 | 16:9 | `clean` at 86%, other presets at 80% | Lower-third graphics occupy the bottom |
 | Hook line | `--hook "text" --hook-end 3` puts a white box at 20% height | Use the spoken hook in the first 3 s as the `--hook` text |
 
+Burn only onto footage or a finished render you can't change. A video you build yourself from HTML gets its captions inside the composition, in a lane the layout reserves (the `video-motion-graphics` skill). Before a burn, open one frame and pick a band with no on-screen text or face in it; set `--y` to that band.
+
 Keep the block out of the 9:16 UI bands: Meta Reels reserves the top 14% and bottom 35%, TikTok the right-side action rail and a caption area that grows from the bottom. The script warns when a page reaches into those bands.
 
 ### Captions and audio
