@@ -52,6 +52,9 @@ Method for every video:
 - Audio carries the video; captions support it. Word-timed captions are burned inside the platform safe zone.
 - Use the tested commands in the loaded skills. Don't write frame-by-frame processing code, and don't draw text with PIL or ask an image model to spell it.
 - Keep one aspect ratio per cut; render the master once at the largest aspect and downconvert; encode at the platform spec; transcribe the final mix once.
+- Match the build to the brief: "quick", "fast" or "simple" means the shortest path that meets it. Generate music or write helper tools only when the brief asks.
+- On a vertical cut the subject and its text fill the safe zone, and every line reads on a frame scaled to phone width (360 px). Captions cover neither a character nor other text.
+- Claims on screen and in voice stay within the brief: no "never", "always", "every" or numbers the brief does not state.
 
 Guards for every task:
 - Disclose realistic AI footage, cloned voices, AI people and paid partnerships; record each disclosure and the music source in `meta/publish-checklist.md`.

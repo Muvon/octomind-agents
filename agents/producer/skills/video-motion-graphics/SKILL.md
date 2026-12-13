@@ -1,7 +1,7 @@
 ---
 name: video-motion-graphics
 title: "Motion Graphics from HTML: Stats, Stings, Lower Thirds"
-description: "Build motion graphics with HyperFrames: animated charts, logo animation, lower thirds, kinetic text; render from HTML to MP4, GIF or transparent video."
+description: "Build motion graphics and cartoon shorts with HyperFrames: charts, logo stings, lower thirds, kinetic text; render HTML to MP4, GIF or transparent video."
 license: Apache-2.0
 compatibility: "Requires: Node.js 22.19+, ffmpeg, Chrome or Chromium (HyperFrames finds one), network access on the first render. Version pinned in every command. macOS/Linux/Windows."
 capabilities: shell motion-graphics
@@ -11,14 +11,17 @@ rules:
   - match((?i)\b(logo|brand)\s+(sting(er)?s?|animation|reveal)\b|\banimate\s+(my|our|the|this)\s+logo\b)
   - match((?i)\blower[- ]thirds?\b|\bkinetic\s+(typography|type|titles?|text)\b|\banimated\s+(titles?|end\s*cards?|end\s*screens?)\b)
   - match((?i)\bmotion\s+graphics?\b|\bhyperframes?\b|\b(animate|turn|render|convert)\b.{0,40}\bhtml\b.{0,40}\b(video|mp4|gif|webm)\b)
+  - match((?i)\bcartoon(\s+style)?[\s,]+(videos?|shorts?|clips?|reels?|animations?)\b|\b(videos?|shorts?|clips?|reels?)\b[^.]{0,60}\bcartoon\b|\bcartoon\b.{0,200}\bmp4\b)
+  - match((?i)\b(build|built|make|made|code|coded|implement\w*|animate\w*)\b.{0,40}\b(in|with)\s+(the\s+)?(html|browser)\b.{0,120}(\bmp4\b|\bwebm\b|\b(save|export|render)\w*\b.{0,30}\bvideos?\b))
   - semantic(animate this number as a counting stat reveal for a vertical video, 0.72)
   - semantic(make an animated chart that draws itself and export it as a video clip, 0.72)
   - semantic(build a logo sting and a lower third I can lay over my footage, 0.72)
+  - semantic(make a short cartoon video built in HTML and save it as an mp4, 0.72)
 ---
 
 ## Overview
 
-This skill makes short motion graphics from plain HTML and CSS: a stat that counts up, an animated chart, a logo sting, a lower third, kinetic type, an end card, a looping social clip. The renderer is HyperFrames (Apache-2.0, free to render locally, no account, no watermark). It writes MP4, WebM, GIF, ProRes MOV or a PNG sequence, including transparent overlays for real footage.
+This skill makes short motion graphics from plain HTML and CSS: a stat that counts up, an animated chart, a logo sting, a lower third, kinetic type, an end card, a looping social clip, a short cartoon scene with drawn characters. The renderer is HyperFrames (Apache-2.0, free to render locally, no account, no watermark). It writes MP4, WebM, GIF, ProRes MOV or a PNG sequence, including transparent overlays for real footage.
 
 Pick it over Remotion when the piece is a graphic, not an app: HyperFrames compositions are one HTML file with no React and no per-seat licence. Use Remotion when the explainer needs React-based composition.
 
@@ -64,6 +67,10 @@ Defaults to apply when the user gives no direction; a reference from the user wi
 - Loops: a social loop ends on the state it starts from, with no `repeat: -1` (HyperFrames' own contract bans it); build the loop inside the clip length and set the GIF to repeat (`--gif-loop 0`).
 - Vertical safe zone on 1080x1920: keep text inside 120 to 888 px across and 288 to 1248 px down, the area TikTok, Reels and Shorts all leave clear (HyperFrames vertical-clip notes; `check --safe-zone tiktok|reels|shorts|standard`).
 - Frame 0 shows the key text or image, not black.
+- Frame use: the subject and its text fill the safe zone. In every held frame they span at least two thirds of its height; scenery such as a floor, a desk or a backdrop takes no space the subject needs.
+- Readable text: every line the viewer must read is at least 2.5% of frame height (48 px on 1920). Scale one snapshot to 360 px wide, the width of a phone, and read it there.
+- Captions and labels cover neither a character nor other text.
+- Match the build to the brief: for "quick", "fast" or "simple", use one composition, a local voice and the bundled sound effects; generate music or write helper tools only when the brief asks.
 
 ### Delivery encode
 
@@ -158,6 +165,7 @@ A 1080x1920, 8 s stat reveal with an end card. Rendered and checked with HyperFr
 - [ ] No wall clock, no unseeded random, no `repeat: -1`, no fetch at render time; fonts declared from local files.
 - [ ] `lint` has no errors; every `check` warning is fixed or deliberate.
 - [ ] Snapshots opened and read: frame 0, the final counted value, the last frame, text inside the safe zone.
+- [ ] One snapshot read at 360 px wide: the subject fills the safe zone, every line reads, captions cover nothing.
 - [ ] Final number held 2 s or more; last line held 2 s or more.
 - [ ] Master probed with `ffprobe` (codec, pixel format, fps, duration) and matches the delivery target.
 - [ ] Overlay checked over a contrasting background, not a player that shows black behind alpha.
