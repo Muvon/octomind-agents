@@ -67,7 +67,7 @@ Defaults to apply when the user gives no direction; a reference from the user wi
 - Loops: a social loop ends on the state it starts from, with no `repeat: -1` (HyperFrames' own contract bans it); build the loop inside the clip length and set the GIF to repeat (`--gif-loop 0`).
 - Vertical safe zone on 1080x1920: keep text inside 120 to 888 px across and 288 to 1248 px down, the area TikTok, Reels and Shorts all leave clear (HyperFrames vertical-clip notes; `check --safe-zone tiktok|reels|shorts|standard`).
 - Frame 0 shows the key text or image, not black.
-- Frame use: centre the subject on the frame, with its middle 45 to 55% of the way down, not on the safe zone, whose middle sits at 40% and leaves the bottom third looking empty. Only text has to stay inside the safe zone; characters and scenery without text run below it to fill the frame. In every held frame the subject and its text span at least half the frame height.
+- Frame use: centre the subject on the frame, with its middle 45 to 55% of the way down, not on the safe zone, whose middle sits at 40% and leaves the bottom third looking empty. Only text has to stay inside the safe zone; characters and scenery without text run below it to fill the frame. In every held frame the subject and its text span at least half the frame height. On a vertical cut, faces and anything that acts stay between 14% and 65% of the way down, clear of the bands the apps cover with their own controls; bodies, furniture and backgrounds may run past both. Characters that talk to each other sit as one group: no empty band taller than 15% of the frame between them and their bubbles.
 - Readable text: every line the viewer must read, speech bubbles, cards and labels included, is 60 px or larger on 1080x1920 (3% of frame height) in a weight of 700 or more, and holds at most about 24 characters per line; titles keep 4 to 9%. Shrinking text to fit is the wrong fix: cut words or split the beat. A working default: one vendor guide puts captions at 60 to 75 px with 48 px as the floor, and no platform publishes a minimum. Scale one snapshot to 360 px wide, the width of a phone, and read it there.
 - Captions and labels cover neither a character nor other text.
 
@@ -83,6 +83,10 @@ Use the best voice the session has, in this order, and name the one you used in 
 3. A system voice (`say`, espeak) is for timing drafts only, never in a delivered file. If neither 1 nor 2 works, deliver without voice and say so.
 
 Render one file per spoken line, give each speaker one voice, and place each file as an `<audio>` clip at its line's start with the printed duration.
+
+Check the voice by machine, since you can't hear it: run `npx hyperframes@0.10.1 transcribe` on each rendered line and compare the words with the script. A brand or product name the transcriber gets wrong is likely mispronounced: respell it for the voice (for example "un-same") and render the line again.
+
+Master the final mix to about -14 LUFS integrated with a true peak at or below -1 dBTP, measured with `ffmpeg -i out.mp4 -af loudnorm=print_format=summary -f null -`. A working default: most guides give that figure for YouTube, which turns louder audio down and does not raise quieter audio; no official TikTok or Reels number was found.
 
 ### Captions in a composition
 
@@ -187,6 +191,8 @@ A 1080x1920, 8 s stat reveal with an end card. Rendered and checked with HyperFr
 - [ ] `lint` has no errors; every `check` warning is fixed or deliberate.
 - [ ] Snapshots opened and read: frame 0, the final counted value, the last frame, text inside the safe zone.
 - [ ] One snapshot read at 360 px wide: the subject is centred on the frame, the bottom third is not empty, every line reads, captions cover nothing.
+- [ ] Faces sit between 14% and 65% down; no empty band over 15% of the frame inside the scene.
+- [ ] Every voice line transcribed and matched to the script, brand names included; final mix near -14 LUFS, true peak at or below -1 dBTP.
 - [ ] Voice is a signed-in service or Kokoro, never a system voice; captions only when the brief asked, in their own lane, with a snapshot of each page read.
 - [ ] Final number held 2 s or more; last line held 2 s or more.
 - [ ] Master probed with `ffprobe` (codec, pixel format, fps, duration) and matches the delivery target.
