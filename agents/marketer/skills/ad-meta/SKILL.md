@@ -236,3 +236,4 @@ Preview slice (first 125 chars): "[show what users see before See more]"
 - Audience setup, lookalike creation, retargeting rules → out of scope
 - Pixel events, Conversions API setup → out of scope
 - Campaign objective selection, Advantage+ settings → out of scope
+- Campaign structure per country and language, learning phase, scaling, creative fatigue, localizing winners → `ad-meta-operations`
