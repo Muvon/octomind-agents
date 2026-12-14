@@ -17,13 +17,14 @@ rules:
 
 ## Overview
 
-This skill delivers the image that goes with an organic social post: a diagram card that explains one idea, a stat card, a quote card, a framed screenshot, or a carousel. Each image is an HTML page rendered to PNG with the `html-render` command, which also reports clipped text, overlapping text, missing fonts and low contrast. The deliverable is the PNG files, the HTML source, and the alt text for every image.
+This skill delivers the image that goes with an organic social post: a diagram card that explains one idea, a stat card, a quote card, a framed screenshot, or a carousel. It also decides when the post is better served by a photo, a chart, an illustration without words, or no image. Each image is an HTML page rendered to PNG with the `html-render` command, which also reports clipped text, overlapping text, missing fonts and low contrast. The deliverable is the PNG files, the HTML source, and the alt text for every image.
 
 It does not cover paid ad creatives, link-preview cards for a website, logos and brand kits, long infographics, video thumbnails or slide decks.
 
 ## Mental model
 
 - The picture carries one message that the post text cannot carry as well: a structure, a comparison, a number in context, or proof. A post that reads fine without a picture needs none.
+- Proof beats decoration. A screenshot, the author's own chart or a real photo shows something; a picture added only to have one does not. In 12,988 LinkedIn creator posts, images were a larger share of the weakest half than of the top tenth, and the study's author reads a generic image as the mark of a low-effort post (Growtempo; the data did not record what each image showed, and other studies put image posts ahead, see the evidence below).
 - Text is laid out by the browser, never placed by coordinates. The SVG specification says "SVG performs no automatic line breaking or word wrapping", so labels positioned by hand overflow their boxes and run into lines as soon as the wording or the font changes. HTML and CSS size every box from the real text.
 - An image model does not draw the words: generated lettering cannot be checked against the copy or edited.
 - A model cannot see its own layout. Render, read the check output, open every PNG and look at it.
@@ -33,14 +34,21 @@ It does not cover paid ad creatives, link-preview cards for a website, logos and
 
 ### Pick the form
 
+Go down the table in order: proof comes first, a picture made for the post comes last.
+
 | The post has | Form |
 |---|---|
+| Proof that is on a screen | Framed screenshot, with personal data masked. Mark one point per image, with at most three kinds of mark (arrow, box, label) in one accent colour |
+| A real moment, person or object the author photographed | That photo, cropped to the point. Do not replace it with a drawing |
 | One number that matters | Stat card: the number, what it measures, the source and date |
+| A series of numbers | Chart: the title states the finding, and the accent colour marks only the data that supports it |
 | Someone's words | Quote card: the exact quote, the speaker, and their permission on record |
 | How something works, A versus B, before and after | Diagram card: boxes and arrows for one idea |
-| Proof that is on a screen | Framed screenshot, with personal data masked |
 | Steps, or four or more points that need room | Carousel, or a document (PDF) post on LinkedIn |
+| An idea, an opinion or a feeling, with nothing to show | An illustration without words: one idea that is not a drawing of the post's nouns, one focal point, few colours. Or no image |
 | Nothing a picture adds | No image. Say so. |
+
+When the request names a form and another row fits the post better, make what was asked and say which row fits and why.
 
 ### Method
 
@@ -71,7 +79,7 @@ These limits were read from each platform's own help or developer pages on 2026-
 
 The Threads, Instagram, Facebook and TikTok rows come from their publishing API pages, which the apps may not mirror exactly. None of the pages read gave the crop for two, three or four images in one post.
 
-Starting canvases, as choices and not platform rules: 1080x1080 for one file posted to several platforms, 1080x1350 (4:5, the tallest ratio LinkedIn shows uncropped) when the image needs height. For Mastodon, set the focal point on what must stay visible. Export PNG and check the file size against the smallest limit among the platforms named.
+Starting canvases, as choices and not platform rules: 1080x1080 for one file posted to several platforms, 1080x1350 (4:5, the tallest ratio LinkedIn shows uncropped) when the image needs height. On LinkedIn, portrait images drew more engagement than square ones, and square more than landscape (AuthoredUp, 368,489 single-image posts: medians of 2.83%, 2.54% and 2.14%). How X and Bluesky crop a tall image in the feed was not confirmed, so keep what matters inside the centre square. For Mastodon, set the focal point on what must stay visible. Export PNG and check the file size against the smallest limit among the platforms named.
 
 ### Type, colour and contrast
 
@@ -96,7 +104,7 @@ Starting canvases, as choices and not platform rules: 1080x1080 for one file pos
 ### Carousels
 
 - Build all slides in one HTML file, one element per slide, and export with `--each`. Every slide has the same size: Instagram crops all slides to the first one's ratio, and a LinkedIn document needs one page size.
-- Slide 1 states the claim and makes sense alone. Slide 2 also works as an opening slide: Instagram's head said in 2024 that a carousel a person did not swipe may be shown again starting from the second slide (reported secondhand; current behaviour not confirmed).
+- Slide 1 states the claim and makes sense alone. It tells the reader who the slides are for and what swiping gives them, in about a dozen words (practice, not measured). Slide 2 also works as an opening slide: Instagram's head said in 2024 that a carousel a person did not swipe may be shown again starting from the second slide (reported secondhand; current behaviour not confirmed).
 - One point per slide, the same grid, margins and type on every slide, a slide number, and a last slide that sums up what to keep.
 - Length: the best length is not settled. Two small studies found carousels of two or three slides did worst and seven to ten did best. Let the content decide and do not pad.
 - For a LinkedIn document post, assemble the slide images into one PDF with a PDF tool that is installed. If none is, deliver the images as a multi-photo post and say so.
@@ -114,7 +122,8 @@ Vendor studies measure different things, so compare within a study, not across t
 
 - Instagram: carousels drew more engagement than single images (Buffer 2026: median 6.9% against 4.4%; Socialinsider, 67.5 million posts: 0.55% against 0.37% of followers in 2025).
 - LinkedIn company pages: documents and multi-image posts led single images (Socialinsider, 2.45 million posts, 2025: 7.00%, 6.45% and 5.30%). On personal profiles single images matched documents on engagement (AuthoredUp, 3 million posts).
-- X: text and image posts were close (Buffer: 3.56% and 3.40%), so an image earns its place only when it adds something. On Threads images drew more than text (4.55% against 2.79%).
+- X: text and image posts were close (Buffer: 3.56% and 3.40%), so an image earns its place only when it adds something. Against the same account's other posts, two or three images ran 7% higher and one image 7% lower (Playersells, 3 million posts; the source calls it a small effect). On Threads images drew more than text (4.55% against 2.79%).
+- LinkedIn creators: sources disagree. Buffer and AuthoredUp put image posts ahead of text; Growtempo found text posts drew about twice the comments of image posts (medians of 21 and 10).
 - No study read isolates the first slide. Advice on covers and hooks is practice, not measurement.
 
 ## Examples
@@ -186,5 +195,5 @@ html-render shot graphics-out/tips/src/carousel.html -o graphics-out/tips --size
 - Accessibility: W3C WAI images tutorial, [images of text](https://www.w3.org/WAI/tutorials/images/textual/) and [complex images](https://www.w3.org/WAI/tutorials/images/complex/); WCAG 2.2 [contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) and [use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html).
 - Text size: [Apple typography](https://developer.apple.com/design/human-interface-guidelines/typography); [SVG 1.1 text](https://www.w3.org/TR/SVG11/text.html#TextElement).
 - Design: Wilke, Fundamentals of Data Visualization, [titles](https://clauswilke.com/dataviz/figure-titles-captions.html), [direct labels](https://clauswilke.com/dataviz/redundant-coding.html) and [colour](https://clauswilke.com/dataviz/color-pitfalls.html); [UK Government Analysis Function charts guidance](https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/); Nielsen Norman Group on [proximity](https://www.nngroup.com/articles/gestalt-proximity/).
-- Format evidence: [Buffer](https://buffer.com/resources/data-best-content-format-social-media/); Socialinsider [Instagram](https://www.socialinsider.io/social-media-benchmarks/instagram) and [LinkedIn](https://www.socialinsider.io/social-media-benchmarks/linkedin); [Metricool](https://metricool.com/press-release-instagram-study-2026/); [AuthoredUp](https://authoredup.com/blog/best-performing-content-on-linkedin).
+- Format evidence: [Buffer](https://buffer.com/resources/data-best-content-format-social-media/); Socialinsider [Instagram](https://www.socialinsider.io/social-media-benchmarks/instagram) and [LinkedIn](https://www.socialinsider.io/social-media-benchmarks/linkedin); [Metricool](https://metricool.com/press-release-instagram-study-2026/); [AuthoredUp](https://authoredup.com/blog/best-performing-content-on-linkedin); [Growtempo](https://www.growtempo.com/blog/linkedin-text-vs-image-posts); [Playersells](https://playersells.com/insights). Screenshot marks: [SavvyShot](https://savvyshot.app/blog/how-to-annotate-screenshots-without-clutter), a tool maker's practice guide.
 - `html-render --help` lists every option and check.

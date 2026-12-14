@@ -5,7 +5,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1] / "agents/designer/skills"
-POSTS, ADS, BRAND = "design-social-visuals", "html-graphics", "design-graphics-kit"
+POSTS, ADS, BRAND, ART = "design-social-visuals", "html-graphics", "design-graphics-kit", "design-illustrations"
 
 
 def branches(skill):
@@ -25,7 +25,12 @@ class GraphicsRouting(unittest.TestCase):
         for prompt, expected in [
             ("Make an image for my LinkedIn post about cache misses", {POSTS}),
             ("Create a square diagram card to go with this X post", {POSTS}),
-            ("Produce one finished square PNG artwork for the model-swap post (X, Threads and Bluesky)", {POSTS}),
+            # Art without words needs the post limits and the drawing method.
+            ("Produce one finished square PNG artwork for the model-swap post (X, Threads and Bluesky)", {POSTS, ART}),
+            ("Draw an illustration for my LinkedIn post about burnout", {POSTS, ART}),
+            ("Create one finished original square editorial illustration to accompany a short personal thought", {ART}),
+            ("Illustrate this article with an original drawing", {ART}),
+            ("I want a drawing that expresses this idea, no text in it", {ART}),
             ("Design an Instagram carousel about our onboarding tips", {POSTS}),
             ("Make a stat card for LinkedIn from this number", {POSTS}),
             ("Make a pic for my X post", {POSTS}),
@@ -41,6 +46,8 @@ class GraphicsRouting(unittest.TestCase):
             ("Design a carousel ad for Instagram", {POSTS, ADS}),
             ("Make a logo for my project", {BRAND}),
             ("Design a poster for my event", {BRAND}),
+            ("Write a LinkedIn post about illustration trends", set()),
+            ("Review the illustrations on our pricing page", set()),
             ("Write a LinkedIn post about our new diagram tool", set()),
             ("Create a post for X with a photo of the team", set()),
             ("Review the checkout flow for usability problems", set()),
@@ -48,7 +55,7 @@ class GraphicsRouting(unittest.TestCase):
             ("Make a stat card for our dashboard", set()),
         ]:
             with self.subTest(prompt=prompt):
-                loaded = {skill for skill in (POSTS, ADS, BRAND)
+                loaded = {skill for skill in (POSTS, ADS, BRAND, ART)
                           if any(keyword_match(branch, prompt) for branch in branches(skill))}
                 self.assertEqual(loaded, expected)
 
