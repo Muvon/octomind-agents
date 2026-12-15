@@ -54,6 +54,9 @@ jobs:
       - name: Test writer routing and URL-free skill guidance
         run: python3 scripts/test-writer-skill-routing.py
 
+      - name: Test Markdown translation checker
+        run: bash scripts/test-md-i18n.sh
+
       - name: Test designer graphics skill routing
         run: python3 scripts/test-social-visual-routing.py
 
