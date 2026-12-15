@@ -6,7 +6,7 @@ license: Apache-2.0
 compatibility: "Needs web search and page fetch for quick research. Saves Markdown to the working directory."
 capabilities: webfetch variety
 rules:
-  - match((?i)\b(write|draft|create|produce|give\s+me|turn\b[^.!?\n]{0,60}?\binto)\s+(?:(?:me|a|an|the|our|short|brief|new|weekly|company|website|opinionated|reaction|punchy|\d{2,4}[- ]word)\s+){0,5}(blog\s*post|website\s+post|opinion\s+(column|essay))\b)
+  - match((?i)\b(write|draft|create|produce|deliver|give\s+me|turn\b[^.!?\n]{0,60}?\binto)\s+(?:(?:me|us|a|an|the|our|short|brief|new|weekly|company|website|opinionated|reaction|punchy|practical|useful|\d+|two|three|four|five|several|a\s+few|(?:series|set|batch)\s+of|\d{2,4}[- ]word)\s+){0,6}(blog\s*posts?|website\s+posts?|opinion\s+(columns?|essays?))\b)
   - match((?i)\b(write|draft|produce|create|give\s+me|do)\b[^.!?\n]{0,40}\b(opinionated|punchy|spicy|contrarian|snarky|strong\s+opinion|hot\s+take|reaction)\b[^.!?\n]{0,30}\b(blog|column|essay|post|piece|take)\b|\b(hot\s+take|opinion\s+piece|reaction\s+(post|piece|blog))\b)
   - semantic(write a short opinionated blog post with a strong hook, 0.72)
   - semantic(turn this idea into a punchy blog post, 0.72)
@@ -24,6 +24,19 @@ An opinion is the conclusion the author draws, not permission to invent the prem
 
 ## Rules
 
+### Make the post worth the reader's time
+
+Settle these before drafting. Search placement is worked on afterwards and never replaces them.
+
+- Finish this sentence: after reading, the reader can do or now knows something the posts already ranking for the topic do not give them. Google's people-first questions ask whether a page adds value beyond the other results and whether a reader would bookmark it or send it to a friend. With no answer, change the angle or say the post is not worth publishing.
+- Lead with that part: the verdict, the copyable snippet, the number or the step. Most readers scan, and most viewing time goes to the first screen (Nielsen Norman Group), so context follows the payoff.
+- Include one concrete case with actual dates, amounts, names or commands, labelled as invented when it is. Posts in a series each get a different one.
+- Say something the reader did not know or could disagree with (Paul Graham, "How to Write Usefully"). Cut a paragraph any competitor could publish unchanged, and a closing FAQ or summary that repeats the post.
+- Name who the reader would forward it to and why. If no one comes to mind, the post is still a summary.
+- State a limit once, where it changes the reader's decision; checking notes go in the editor's handoff. Don't write as a "we" with habits nobody supplied.
+- Make each point once, then read the post start to finish as the reader and cut repeats, stacked hedges and contrast lines ("X, not Y").
+- A product appears where it does part of the job, after the reader can do the job without it. A later keyword pass may change the title and headings; it does not move the payoff down or pad the post.
+
 ### Choose the lead and voice
 
 - Name the reader and the specific question or decision at stake. Use the announcement itself for a reaction, a real detail from the author's notes for a field report, or the verdict for a practical question. If an anecdote opens the post, show why it matters; no obligatory hook or prescribed sequence.
@@ -33,7 +46,7 @@ An opinion is the conclusion the author draws, not permission to invent the prem
 ### Report the premises; attribute the take
 
 - AP’s News Values and Principles distinguishes verified reporting from rumor and requires precise quotations. Check the statement, quote, number, link, version or price against material actually read. Search can locate the source; familiarity or a snippet cannot verify it. Attribute reported positions, keep qualifications, distinguish inference from fact, and don't turn someone else's experience into “I tried it.”
-- If the post claims a test, ask what the reviewer actually tried and what record shows the result. Use the supplied log, image or account; without it, label a comparison of published claims as such. Give truthful authorship and an explanation of the process when it matters.
+- If the post claims a test, ask what the reviewer actually tried and what record shows the result. Use the supplied log, image or account; without it, label a comparison of published claims as such, once. Give truthful authorship and an explanation of the process when it matters.
 - An image should help the reader see the point: for example a real screenshot next to the sentence about a changed setting. Use a cleared asset; verify the licence and credit requirements (for example CC BY 4.0). A diagram can explain an idea but must not masquerade as a screenshot. Say in alt text what the reader should notice. For a complex graphic, add a short text alternative plus the essential values or relationships nearby. Identify the chart’s data source; use a small table or prose if easier. Don't embed a promised image that doesn't exist.
 
 ### House workflow and delivery
@@ -51,6 +64,7 @@ A reader deciding whether to update needs the change, its consequence and a link
 
 ## Checklist
 
+- [ ] The post leads with something the reader can use or did not know, and a specific reader would forward it.
 - [ ] The take belongs to the author; its factual premises, quotes and tests have identifiable sources.
 - [ ] The lead and ending fit this post; neither imitates a human voice with invented quirks or experiences.
 - [ ] Each image earns its place, resolves, is cleared and has the appropriate text alternative.

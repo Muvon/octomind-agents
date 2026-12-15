@@ -6,7 +6,7 @@ license: Apache-2.0
 compatibility: "Needs web search and page fetch for research. Saves Markdown to the working directory; Word or PDF export needs the document tools."
 capabilities: shell documents webfetch variety
 rules:
-  - match((?i)\b(write|draft|create|produce|research)\s+(me\s+)?(an?|one|the)\s+(finished\s+|proper\s+|full\s+)?(\d[\d,]*[- ]word[, ]+)?(?:(?:long[- ]form|long|thorough|researched|detailed|comprehensive|in[- ]depth|complete|definitive|seo|pillar|how[- ]to|beginner'?s|ultimate|practical|step-by-step|well-sourced|cited|source-backed)[, -]+){0,3}(article|guide|explainer)\b)
+  - match((?i)\b(write|draft|create|produce|research|deliver)\s+(?:(?:me|us)\s+)?(?:(?:an?|one|the|our|\d+|two|three|four|five|six|seven|ten|several|some|a\s+few|long[- ]form|long|short|finished|proper|full|thorough|researched|detailed|comprehensive|in[- ]depth|complete|definitive|seo|pillar|how[- ]to|beginner'?s|ultimate|practical|step-by-step|well-sourced|cited|source-backed|standalone|concise|cohesive|useful|helpful|evergreen|original|unique|new|english|blog|website|reader-first|best[- ]fit|\d[\d,]*[- ]word|(?:series|set|batch|cluster)\s+of)[, ]+(?:and\s+)?){1,10}(articles?|guides?|explainers?)\b)
   - match((?i)\b(well-sourced|citation-backed|source-backed|researched|authoritative|cited)\b[^.!?\n]{0,30}\b(guide|article|explainer)\b)
   - match((?i)\b(guide|article|explainer)\b[^.!?\n]{0,80}\b(inline\s+(citations|links)|rank\s+for|grounding\s+report|SEO[- ]structure)\b)
   - match((?i)\b(1500|2000|2500|3000)[-\s]?(word)?\s*(article|guide|piece|explainer)\b)
@@ -28,10 +28,24 @@ Decide what the reader needs to understand, what this reporting adds, and which 
 
 ## Rules
 
+### Give the reader something to use and pass on
+
+Settle these before the outline. Search placement is worked on afterwards and never replaces them.
+
+- Name the contribution in one sentence: what this piece holds that the pages already ranking for the question do not, such as a worked example, a tested procedure, original numbers, a decision rule or a template. Google's people-first questions ask whether a page adds substantial value beyond the other results and whether a reader would bookmark it or send it to a friend; its guidance on AI features treats a restatement of available information and lists of common knowledge as low value. With no contribution, change the angle or recommend not publishing.
+- Put the usable part on the first screen: the answer, the copyable template, the table or the decision. Nielsen Norman Group's eyetracking found that most readers scan and that about 57% of viewing time goes to the first screen. Background and the case for why the topic matters come after the payoff, and each section opens with its point.
+- Show it working once: one example with actual dates, amounts, names or commands, complete enough to copy and adapt. Label an invented case as invented. In a series, each article owns a different example and artifact; link to the earlier one instead of repeating it.
+- Tell the reader something they did not know, or take a position a reasonable reader could dispute and defend it (Paul Graham, "How to Write Usefully"). Delete a paragraph any competitor could publish unchanged, an FAQ that restates the body, and a heading written for a keyword rather than a question.
+- Decide who the reader would forward the piece to and why: it saves that person work, settles an argument or warns of a risk. Berger and Milkman's study of the most-emailed New York Times articles linked sharing to practical usefulness, surprise and interest. If no one comes to mind, the piece is still a summary.
+- Write sentences you would say aloud to this reader and cut promotional wording; Nielsen Norman Group measured concise, scannable, objective text as far more usable than promotional text. A product appears where it does part of the job, after the reader can already do the job without it.
+- State a limit once, where it changes the reader's decision. Method notes, check dates and remarks such as "untested here" or "we found no study" belong in the grounding report, not through the body. Don't write as a "we" with habits nobody supplied ("the example we point teams to"); give the recommendation directly.
+- Make each point once, in the section where the reader acts on it. Then read the whole draft start to finish as that reader and cut repeats, stacked hedges, contrast lines ("X, not Y") and any section that could go without losing a decision or a fact the reader needs.
+- A keyword pass on the finished draft may change the title, headings and links. It does not move the payoff down, add sections that repeat the body or lengthen the piece.
+
 ### Report before choosing the shape
 
 - AP’s News Values and Principles calls for accurate quotations and undistorted visuals. Verify text and images against the record. Read the underlying document, dataset or interview, not the search snippet. Check dates, units, denominators, quoted words and the limits of the source. A vendor manual can establish a setting; it cannot independently establish that a product is best. Follow up contested claims independently, narrow them, or leave them out. Familiarity is not verification.
-- Apply Google’s review guidance and its “Who, How, and Why” questions: tell readers who did the work and how where relevant. Use “we tested” only for a test the author documented. Give the conditions, drawbacks and evidence behind a recommendation. Without a test, compare the published specifications and say so. Never invent a byline, interview, scene, quote or result. Explain AI assistance when readers would reasonably ask how the work was made.
+- Apply Google’s review guidance and its “Who, How, and Why” questions: tell readers who did the work and how where relevant. Use “we tested” only for a test the author documented. Give the conditions, drawbacks and evidence behind a recommendation. Without a test, compare the published specifications and say so once, next to the recommendation. Never invent a byline, interview, scene, quote or result. Explain AI assistance when readers would reasonably ask how the work was made.
 - Refreshes: recheck dated facts and note substantive changes. Do not change dates solely to make old content look fresh.
 
 ### Choose a form the evidence can carry
@@ -63,6 +77,7 @@ A comparison backed only by manufacturer specifications can still answer which m
 
 ## Checklist
 
+- [ ] The contribution is named and sits on the first screen; the piece is usable without the product, and a specific reader would forward it.
 - [ ] The headline's promise is answered; the form fits the evidence rather than a generic outline.
 - [ ] Each checkable claim traces to material actually read. Limits, authorship and experience are represented honestly.
 - [ ] Figures are cleared, sourced, accessible and resolve from the finished file, or the piece works without them.
