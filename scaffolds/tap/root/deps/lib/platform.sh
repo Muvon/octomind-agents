@@ -129,6 +129,10 @@ as_root() {
 MICROMAMBA_VERSION="2.10.0-0"
 USER_PKG_ROOT="$HOME/.local/share/octomind/pkgs"
 USER_INSTALL_WAIT_SECONDS=900
+# What flock and lockf exit with when the wait for a lock ran out (EX_TEMPFAIL of sysexits).
+LOCK_WAIT_EXPIRED=75
+# This file, for the process that installs while it holds the install lock.
+PLATFORM_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/platform.sh"
 
 micromamba_ready() {
   local platform sha tmp
@@ -169,37 +173,46 @@ micromamba_ready() {
   mv -f "$tmp" "$MICROMAMBA_BIN"
 }
 
+# install_packages <name> <package>...
+# The install itself. user_packages runs it in a process of its own, which holds the
+# install lock.
+install_packages() {
+  local name="$1" prefix
+  shift
+  prefix="$USER_PKG_ROOT/$name"
+  # The marker is written last, so a folder without it is an interrupted install.
+  [[ ! -f "$prefix/.installed" ]] || return 0
+  micromamba_ready
+  info "Installing $* for this user from conda-forge (no root needed)..."
+  rm -rf "$prefix"
+  MAMBA_ROOT_PREFIX="$USER_PKG_ROOT/mamba" "$MICROMAMBA_BIN" create -y -q --no-rc \
+    -p "$prefix" -c conda-forge --override-channels "$@" >&2 ||
+    die "conda-forge install of $* failed"
+  # The installed files stay; the download cache is no longer needed.
+  MAMBA_ROOT_PREFIX="$USER_PKG_ROOT/mamba" "$MICROMAMBA_BIN" clean -a -y -q --no-rc >&2 || true
+  : >"$prefix/.installed" || die "cannot write to $prefix"
+}
+
 # user_packages <name> <package>...
 # Installs conda-forge packages with no root, into their own directory,
 # ~/.local/share/octomind/pkgs/<name>.
 user_packages() {
-  local name="$1" prefix lock="$USER_PKG_ROOT/.lock" waited=0 status=0
-  shift
-  [[ $# -gt 0 ]] || die "user_packages: give a name, then the packages"
-  prefix="$USER_PKG_ROOT/$name"
+  local lock="$USER_PKG_ROOT/.install.lock" status=0
+  local install=("$BASH" -c 'source "$1" && shift && install_packages "$@"' bash "$PLATFORM_LIB" "$@")
+  [[ $# -gt 1 ]] || die "user_packages: give a name, then the packages"
   mkdir -p "$USER_PKG_ROOT" || die "cannot create $USER_PKG_ROOT"
-  # Sessions that start together run the same installers: one installs at a time, the others wait.
-  until mkdir "$lock" 2>/dev/null; do
-    ((waited += 1))
-    ((waited <= USER_INSTALL_WAIT_SECONDS)) ||
-      die "$lock has been held for $USER_INSTALL_WAIT_SECONDS s; remove it if no install is running"
-    sleep 1
-  done
-  (
-    # The marker is written last, so a folder without it is an interrupted install.
-    if [[ ! -f "$prefix/.installed" ]]; then
-      micromamba_ready
-      info "Installing $* for this user from conda-forge (no root needed)..."
-      rm -rf "$prefix"
-      MAMBA_ROOT_PREFIX="$USER_PKG_ROOT/mamba" "$MICROMAMBA_BIN" create -y -q --no-rc \
-        -p "$prefix" -c conda-forge --override-channels "$@" >&2 ||
-        die "conda-forge install of $* failed"
-      # The installed files stay; the download cache is no longer needed.
-      MAMBA_ROOT_PREFIX="$USER_PKG_ROOT/mamba" "$MICROMAMBA_BIN" clean -a -y -q --no-rc >&2 || true
-      : >"$prefix/.installed" || die "cannot write to $prefix"
-    fi
-  ) || status=$?
-  rmdir "$lock" 2>/dev/null || true
+  # Sessions that start together run the same installers: one installs at a time, the others
+  # wait. The kernel keeps this lock for the processes that install and drops it when they
+  # end, however they end, so an install that was killed cannot block the next one.
+  if pkg_check flock; then
+    flock -w "$USER_INSTALL_WAIT_SECONDS" -E "$LOCK_WAIT_EXPIRED" "$lock" "${install[@]}" || status=$?
+  elif pkg_check lockf; then
+    lockf -k -s -t "$USER_INSTALL_WAIT_SECONDS" "$lock" "${install[@]}" || status=$?
+  else
+    die "flock or lockf not found: one of them is needed so that one install runs at a time"
+  fi
+  [[ $status -ne $LOCK_WAIT_EXPIRED ]] ||
+    die "another install has been running for $USER_INSTALL_WAIT_SECONDS s; re-run when it has finished"
   [[ $status -eq 0 ]] || exit "$status"
 }
 

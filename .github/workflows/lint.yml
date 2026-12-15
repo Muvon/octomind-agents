@@ -74,6 +74,9 @@ jobs:
       - name: Test doc-export installer under concurrent sessions
         run: bash scripts/test-doc-export.sh
 
+      - name: Test the no-root install lock under concurrent and killed installers
+        run: bash scripts/test-user-packages-lock.sh
+
   brief:
     uses: muvon/ci-workflow/.github/workflows/brief.yml@master
     secrets: inherit

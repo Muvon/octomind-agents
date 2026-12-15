@@ -53,7 +53,7 @@ cd model && uv sync && bin/train             # embedding model full pipeline (--
 
 - All lint scripts and `mcp-versions.sh` need Python 3.11+ (or `pip install tomli`).
 - `pre-commit` runs `shfmt -w -s -i 2 -ci` on shell scripts — run it before committing dep scripts; `lint-deps.sh` is **not** in pre-commit, run it manually.
-- CI: `.github/workflows/lint.yml` runs setup-symlinks, lint-manifests, lint-capabilities, validate-capabilities, lint-skills, lint-deps, `scripts/test-seo-providers.py` and `scripts/test-doc-export.sh` on every push/PR (not lint-workflows); `test-deps.yml` runs each changed dep script twice (install + idempotency) on clean Ubuntu, macOS, and Windows; `render-smoke.yml` runs `scripts/smoke-render.sh` on Linux and macOS when the artifact CLIs or their deps change.
+- CI: `.github/workflows/lint.yml` runs setup-symlinks, lint-manifests, lint-capabilities, validate-capabilities, lint-skills, lint-deps, `scripts/test-seo-providers.py`, `scripts/test-doc-export.sh` and `scripts/test-user-packages-lock.sh` on every push/PR (not lint-workflows); `test-deps.yml` runs each changed dep script twice (install + idempotency) on clean Ubuntu, macOS, and Windows; `render-smoke.yml` runs `scripts/smoke-render.sh` on Linux and macOS when the artifact CLIs or their deps change.
 
 ## Where to Look
 
