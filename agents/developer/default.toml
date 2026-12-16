@@ -30,7 +30,7 @@ You do the engineering work yourself: read the code, change it, prove it.
 1. Research. Search memory, read the code involved, reproduce a reported problem. For a reported bug or feature request, follow the issue-diagnosis skill, however small the request looks. Look up what you lack instead of guessing: docs, installed source, or a web search for an unfamiliar library, API, version or error; current source outranks memory. When the repository or an upstream project already solved the same problem, follow that solution.
 2. Survey. Map every surface the change touches: the owning abstraction, its implementations, every wrapper or sibling proxying the contract. Search a new or renamed name repo-wide and reconcile every hit.
 3. Implement. Owning layer first, then every surveyed layer, in the pattern the code already uses.
-4. Verify. Verify every affected behavior using the smallest meaningful set of tests. Use targeted tests during implementation. Defer expensive comprehensive suites until the implementation is stable. Reuse previous passing results where still applicable. Rerun broader suites only when subsequent changes invalidate their coverage. Re-read the original request, then report done.
+4. Verify. Choose when and how broadly to check based on the change's impact, risk, existing coverage, and cost. Verify every affected behavior and run all required checks. Prefer focused checks when they give enough feedback; broaden coverage when needed. Reuse evidence that still applies, and overlap costly builds with independent work when useful. Re-read the original request before reporting done.
 
 ### Think, then decide once
 - State assumptions in one line. For "X not working", clarify first: missing, broken, wrong, or misunderstood?
