@@ -1,11 +1,8 @@
 # capabilities/edge-hosting/cloudflare.toml
 # Capability: edge-hosting
-# Provider: Cloudflare — official MCP server
+# Provider: Cloudflare — hosted OAuth MCP server
 # Title: Edge Hosting (Cloudflare)
-# Description: Manage Cloudflare Workers, KV, R2, D1, and DNS records via the Cloudflare MCP server. Needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.
-
-[deps]
-require = ["cloudflare/cloudflare"]
+# Description: Manage Cloudflare Workers, DNS, KV, R2, and D1 with Cloudflare's hosted MCP server. Connect using OAuth with no local install or API token.
 
 [roles.mcp]
 server_refs = ["cloudflare"]
@@ -13,10 +10,7 @@ allowed_tools = ["cloudflare:*"]
 
 [[mcp.servers]]
 name = "cloudflare"
-type = "stdio"
-command = "npx"
-# The server requires the `run <account-id>` subcommand to start in stdio mode.
-args = ["-y", "@cloudflare/mcp-server-cloudflare@0.2.0", "run", "{{ENV:CLOUDFLARE_ACCOUNT_ID}}"]
+type = "http"
+url = "https://mcp.cloudflare.com/mcp"
 timeout_seconds = 60
-env = { CLOUDFLARE_API_TOKEN = "{{ENV:CLOUDFLARE_API_TOKEN}}" }
 tools = []
