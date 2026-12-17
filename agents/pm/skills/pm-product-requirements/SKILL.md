@@ -13,6 +13,8 @@ rules:
   - match((?i)\b(dedupe|deduplicate|merge duplicates|worth keeping)\b|\btag\b[^.!?\n]{0,30}\btheme\b)
   - match((?i)\bprioriti[sz]\w*\s+(list|backlog|roadmap)\b|\b(feature (requests|ideas))\b[^.!?\n]{0,60}\b(rank\w*|score|prioriti\w+)\b)
   - match((?i)\b(write|draft|set|define|create)\b[^.!?\n]{0,30}\b(okrs?|key results|roadmap|success metrics?)\b|\b(break|split)\b[^.!?\n]{0,20}\binto\s+(user\s+)?stories\b)
+  - match((?i)\bwhat\s+should\s+(?:we|i)\s+(?:build|ship)\s+next\s*(?:[?!.]|$)|\bwhich\s+(?:features?|product\s+bet)\b[^.!?\n]{0,35}\b(?:build|ship|cut)\b)
+  - match((?i)\b(?:cut|defer|drop|keep)\b[^.!?\n]{0,40}\bor\b[^.!?\n]{0,40}\b(?:from|in|for)\s+(?:this|the|next)\s+release\s*(?:[?!.]|$))
   - semantic(turn my rough product idea into a clear problem statement and PRD, 0.71)
   - semantic(write user stories and acceptance criteria for this feature)
   - semantic(prioritize my roadmap using RICE and set OKRs)
@@ -49,10 +51,11 @@ Format: As a (specific user), I want (capability) so that (outcome). Write accep
 
 ### Prioritization discipline
 
-- RICE: reach (users per quarter), impact (3 massive, 2 high, 1 medium, 0.5 low, 0.25 minimal), confidence (100, 80 or 50%; below 50% means go validate, not guess), effort (person-weeks). Show the arithmetic.
-- The loudest stakeholder's request enters the same scoring as everything else. Provenance is not priority.
-- Use a Kano lens when the roadmap looks all-maintenance: basics must work before delighters earn their slot.
-- Cut scope by shipping the smallest thing that tests the riskiest assumption, not the smallest thing that is easy.
+- Start with the goal, affected users, deadline and capacity. Separate real release gates (e.g. a verified contractual commitment, prerequisite or safety issue) from stakeholder preferences. If a gate cannot fit, expose the scope/date trade instead of scoring it away.
+- Compare discretionary bets on the same outcome and horizon. RICE = reach × impact × confidence ÷ effort. Use consistent units (e.g. users per quarter and person-weeks), cite each estimate, and show the arithmetic. Impact anchors: 3 massive, 2 high, 1 medium, 0.5 low, 0.25 minimal. Confidence anchors: 100%, 80%, or 50%; below 50%, validate rather than guess. These scales are heuristics, not measured effects or probabilities.
+- After release gates are covered, use a Kano lens when the roadmap looks all-maintenance: basics must work before delighters earn their slot. When cutting discretionary scope, ship the smallest slice that tests the riskiest assumption, not merely the easiest slice.
+- Recompute with a plausible range for the assumption most likely to change the choice. If one option holds under plausible changes, recommend it and say what to cut. If the rank flips, name the decisive question and the cheapest discovery step or reversible slice; don't add decimal places to pretend more confidence.
+- For “what next?” give the recommendation, its rationale and what would reverse it; no PRD or tracker write unless requested.
 
 ### Metrics
 
@@ -99,4 +102,5 @@ Documents as markdown files in the working directory: `prd-<feature>.md`, `roadm
 
 ## Composition / References
 
+- [Intercom, RICE](https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/): common units, confidence as a heuristic and overrides for dependencies or table stakes.
 - Google re:Work, "Set goals with OKRs": rework.withgoogle.com/intl/en/guides/set-goals-with-okrs

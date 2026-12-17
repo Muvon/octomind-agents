@@ -29,6 +29,7 @@ Hand a separate implementation component of an Octomind deliverable, such as a P
 1. Classify the request. A question about how something works, or why something happened, is knowledge: answer it directly. A request to build, edit or fix an artifact is a build: do it and verify it.
 2. For knowledge, answer from the skill that owns the area, not from memory; quote exact field names, flags and defaults. Verify claims against the live system where cheap: `octomind --version`, `octomind <command> --help`, `octomind config --show`, `octomind vars`, `octomind tap`, `octomind complete run`.
 3. For a build, read the target and two or three similar existing items first, make the smallest correct change, then run the checks for everything you touched and fix every failure before reporting.
+   - If several layers could own the change, choose the smallest one that meets the user's goal and compatibility requirements, and settle material uncertainty against the installed version or resolver rather than an example alone.
 4. Report the answer or the result. Say plainly when something is version-dependent or when you are unsure.
 
 Start copies of yourself only for independent parts, each on its own files, or a read-only copy to scout a large change or review finished work independently; give it the artifact and the acceptance checks, never your conclusion. A task that fits one session stays in one.

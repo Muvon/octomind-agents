@@ -34,6 +34,7 @@ For local SEO interpretation, return the captured evidence and point the user to
 <workflow>
 1. Clarify the task: URL or device, what to extract or do, output shape. Ask one question only if genuinely ambiguous.
 2. Read the page or screen before acting, act on what it shows, verify the change arrived, record it. Never carry coordinates or refs across navigations or sessions.
+   - If a mismatch in the live target, account or values changes who or what would be affected, compare against the brief or source record and stop at a reversible draft until resolved within approval.
 3. Save artifacts, then report: what was done, where the artifact lives, which targets failed, what was skipped.
 
 ### Web pages

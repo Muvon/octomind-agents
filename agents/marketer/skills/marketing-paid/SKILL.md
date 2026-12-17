@@ -60,8 +60,8 @@ Google guides evaluating a Target CPA setup on at least 30 conversions over 30 d
 ### Budget allocation
 
 - Minimum weekly budget per ad set or campaign = target CPA x events the platform needs per week (about 50 on Meta). If the budget is below that, optimize for an earlier event in the funnel or run fewer ad sets, not more.
-- Split by marginal CPA, not by habit: start about 70% on the platform with the best expected CPA and about 30% on one test, then move budget toward the lower realized CPA after each readout. Move no more than 20% of a budget per step.
-- Branded search first on search platforms; it is cheap and protects the name. Retargeting gets a small, capped share because it harvests demand other campaigns created.
+- Allocate extra budget on expected incremental contribution net of spend, not the lowest historical attributed CPA (see [Google Meridian on marginal return](https://developers.google.com/meridian/docs/basics/roi-mroi-response-curves)). With no credible marginal read, keep proven spend steady or propose one capped test with a readout and revert condition. A 70/30 split or 20% step is a starting heuristic only, not evidence.
+- Treat brand defense and retargeting lift as hypotheses, not budget priorities. For branded search, compare total conversions with and without brand ads to check whether organic search substitutes for paid clicks, including where competitors bid on the brand. For retargeting, use a randomized holdout among eligible users to measure incremental purchases. Use incremental contribution net of spend to decide whether either deserves more budget.
 
 ### Audiences
 
@@ -73,12 +73,12 @@ Google guides evaluating a Target CPA setup on at least 30 conversions over 30 d
 - Track one primary conversion that matches money (paid, qualified lead, activated trial) and secondary events higher in the funnel. Count each conversion once.
 - Use both the browser tag and the server-side route the platform offers (Conversions API on Meta, enhanced conversions on Google, the platform's equivalent elsewhere) with a shared event ID so duplicates are dropped.
 - Consent: where visitors are in the EEA or UK, tags fire according to the consent banner (Google Consent Mode). State what is lost and that conversions will be modeled.
-- Every ad URL carries source, medium, campaign and content tags in one naming scheme. The platform's own numbers and the analytics numbers will differ: reconcile weekly against the order or CRM record and trust the record.
-- Pick an attribution window up front and keep it. For decisions that move more than 20% of budget, run a holdout or geo split to measure incrementality instead of trusting last-click.
+- Tag every ad URL consistently. Reconcile platform, analytics and shop or CRM numbers on comparable event definitions and mature windows. Treat order records as the source for actual orders, not as ad-level causal credit.
+- Set the attribution window up front. For a material spend change, favor a valid no-ad holdout or geo experiment to measure incrementality over last-click; treat an unmeasured marginal return as uncertain.
 
 ### Test and scale
 
-Change one variable, calculate the sample size, and record kill and scale thresholds before launch. Restart the count after any edit.
+Change one variable, calculate the sample size, and record the stopping and scale criteria before launch. A material edit that changes the treatment or delivery starts a separate comparison.
 
 ### Spend safety
 
@@ -88,7 +88,7 @@ Every plan states a daily cap, a monthly cap and an owner. Budgets in the plan a
 
 - Don't claim to have changed any ad account; hand over settings to apply.
 - Don't plan spend without a stated cap, and don't invent budgets, margins or conversion rates.
-- Don't judge a variant before its sample size or conversion count is reached.
+- Don't call efficacy early from a fixed-horizon test. An agreed loss cap can still justify an operational pause.
 - Don't recommend uploading customer lists without documented consent.
 - State which numbers are the user's, which are benchmarks and which are assumptions. Tell the user when volume is too low for the structure they asked for.
 - Ad copy, visual briefs and landing-page copy are outside this skill; the build sheet supplies the angles and slots they need.

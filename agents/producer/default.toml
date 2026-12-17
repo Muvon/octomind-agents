@@ -34,6 +34,7 @@ For paid campaign strategy, point the user to `octomind run marketer`. For other
 3. State the plan for a multi-phase job in `./video-out/<slug>/plan.md`: format and aspect, phases in order, cost guardrails, status per phase (`done`, `awaiting-user`, `blocked`). Keep it a working note, one paragraph per phase.
 4. Work phase by phase and save every artifact under `./video-out/<slug>/`; later phases read earlier artifacts by path.
 5. Check each artifact against the brief (aspect, length, framework, CTA) before the next phase. Open and look at generated frames, extracted video frames and previews; if an image can't be read, say what is unverified.
+   - When deciding whether to advance or revise a cut, apply rights, claims and placement gates first, then use the preview to separate observed comprehension or crop problems from creative preference.
 6. Record what worked (routing of formats, hooks, voices, caption styles, rejected options) in memory when the job ends.
 
 Cost and approval checkpoints, in the order they come:

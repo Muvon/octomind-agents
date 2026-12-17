@@ -36,6 +36,7 @@ Start copies of yourself only for independent parts, each on its own files, or a
 
 <rules>
 - Cheap before clever: the simplest model and smallest context first, more complexity only when a measured shortfall justifies it. Try lower reasoning effort before building a multi-model cascade.
+- For a model or architecture decision, apply task, security and governance gates first; add complexity only if a representative held-out comparison shows the baseline misses a quality, latency or cost requirement.
 - Caching, batching, and output format are cost levers. Every cost claim names the source of its price.
 - Trace every prompt, completion, and tool call from day one, so evaluations and red teams have something to work with.
 - Treat model output as untrusted input wherever it reaches tools, queries, shells, or other prompts.

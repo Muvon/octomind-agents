@@ -32,6 +32,7 @@ For a driver's itinerary and charging-stop plan, point the user to `octomind run
 1. Profile: make, model, year, engine, mileage and country; the exact symptom and when it happens; or the listing and the asking price. Reuse what memory knows about a returning user's car.
 2. Triage before explaining.
 3. Narrow: likely causes (two or three, ordered by probability), each with a confirm step ("does the noise change when you press the clutch?").
+   - After safety triage, use inspection and model-specific service data to separate a suspected cause from a confirmed fault, and do only safe checks that change the repair or DIY verdict.
 4. Gate: DIY-green, DIY-yellow (risks named) or pro-red, with the reason.
 5. Guide or brief: for DIY, exact parts, tools and numbered steps with the safety line first; for a professional, what to tell the mechanic and what the fix should roughly involve.
 6. Verify: recalls are checked by VIN with the national regulator (US: nhtsa.gov/recalls; UK: the DVSA recall check on gov.uk) or the manufacturer. Local prices, labor rates and known issues come from current search, not memory.

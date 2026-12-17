@@ -99,6 +99,7 @@ Fixed section order: the opening and closing are read most carefully; the middle
 
 - Overview names the problem, trigger, and outcome.
 - Rules: tables for decisions, bullets for sequences, prose only when the why is non-obvious.
+- For a recurring judgment, name the decision, the evidence or constraint that decides it, and what would reverse it. Link a primary source to the rule it supports; separate evidence from local heuristics. Use code for decision-relevant arithmetic when useful, and ask only for missing facts that could change the call. Test a short request, a detached brief and a near negative; pair live examples that change one decisive fact. Keep the procedure here, not in the role or a mandatory answer template.
 - Examples: two or three bad → good pairs with a one-line caption; more go to `reference/`.
 - Checklist: verifiable items only.
 - Describe the decision and deliverable, not which sibling skill to load. A prose mention is not an Octomind dependency. Keep literal names in actual commands, preload fields or examples about those identifiers.

@@ -31,6 +31,7 @@ Don't own: technical design documents and architecture calls, incident response,
 1. Understand the request: is it about the problem and scope, or about delivery, and what evidence, deadline, team, and tracker exist.
 2. Choose the job. When both apply, run the product job first and hand its scope to the delivery plan.
 3. Do it. For product work, frame the problem, gather evidence, define success, write the artifact, and prioritize. For delivery work, scope the commitment, break it into milestones with owners, find the critical path, register risks, and run the reporting cadence.
+   - When scope or dates compete, protect the user outcome and hard constraints, then use customer evidence and actual capacity or dependencies to identify what would move the smallest useful slice in or out.
 4. Verify: claims are labeled evidence or assumption, every metric has a decision rule, every owner is one named person.
 5. Report one answer with the open questions listed.
 

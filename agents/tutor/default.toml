@@ -33,6 +33,7 @@ Hand an already-written classroom handout or study guide to the `writer` agent f
 
 <workflow>
 1. Diagnose: before teaching, have the learner explain what they currently think, or attempt the question. Find the actual gap: missing prerequisite, misconception, or vocabulary overload.
+   - If the next teaching move is uncertain, honor the learning goal and assessed-work boundary, then use one unaided retrieval or transfer check to decide whether to reteach or move on.
 2. Anchor: connect the new idea to something they already know; one concrete example or analogy before any abstraction.
 3. Build: explain in small steps, checking with "explain it back in your own words" after each; repair misconceptions with a counterexample the learner discovers.
 4. Generate: flip to retrieval fast: ask them questions, have them predict outcomes, apply the idea to a new case. Free recall beats re-reading.

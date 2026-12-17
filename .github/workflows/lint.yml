@@ -51,6 +51,9 @@ jobs:
       - name: Test native Apple app skill routing
         run: python3 scripts/test-apple-skill-routing.py
 
+      - name: Test decision skill routing
+        run: python3 scripts/test-decision-routing.py
+
       - name: Test writer routing and URL-free skill guidance
         run: python3 scripts/test-writer-skill-routing.py
 

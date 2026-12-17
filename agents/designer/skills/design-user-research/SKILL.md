@@ -10,6 +10,7 @@ rules:
   - match((?i)\b(discussion\s+guide|interview\s+(script|guide|study)|leading\s+questions?|double-barreled|sample\s+(plan|adequacy)|(enough|sufficient)\b.{0,20}\bparticipants?)\b)
   - match((?i)\b(contradict\w*|disagree\w*|confidence)\b.{0,50}\b(interviews?|findings|participants?|transcripts?|readout)\b)
   - match((?i)\b(plan|script|design)\b.{0,25}\b(usability\s+tests?|card\s+sorts?|user\s+tests?)\b|\bSUS\s+scor\w+|\b(create|make|build|write|draft)\b.{0,20}\bpersonas?\b)
+  - match((?i)\b(?:interviews?|surveys?|usability\s+tests?|card\s+sorts?)\s+or\s+(?:interviews?|surveys?|usability\s+tests?|card\s+sorts?)\b|\bwhich\s+ux\s+research\s+method\b)
   - semantic(what did users say about this in our interviews, 0.78)
   - semantic(turn these interview notes into themes with supporting quotes, 0.78)
   - semantic(build user personas from our customer feedback, 0.78)
@@ -47,10 +48,14 @@ Evidence rules:
 - A theme mentioned by 3 of 12 participants who then abandoned the product outranks one mentioned by 10 in passing. Severity and consequence are part of the analysis.
 - Personas are built from clustered observed behavior in the data (goals, pains, quotes per cluster), never from demographic guesswork. If the data can't support distinct clusters, say so instead of inventing them.
 - Atomic nugget format keeps the repository queryable: one observation, its evidence, and its tag set (product area, user segment, journey stage, study). Reports expire; nuggets compound.
-- Sample size depends on the method. About 5 users per segment surfaces most issues in a usability test; interview studies usually reach thematic saturation somewhere around 9 to 17 interviews (Hennink and Kaiser, 2022), more for diverse segments. Say "of the 6 people we spoke to", never "users think".
+- Sample size depends on the method. Small qualitative usability studies can reveal failure modes but cannot establish issue coverage or population prevalence. Interview studies often reach saturation around 9 to 17 interviews (Hennink and Kaiser, 2022), with more needed for diverse segments. Say "of the 6 people we spoke to", never "users think".
 - AI-assisted synthesis is a first pass, not the analysis. Copy every quote from the source file and check it against the source (machine transcripts mishear; flag doubtful words rather than guess). Check every machine-suggested code against the passage it came from. Synthetic users and AI-generated personas are never evidence; outputs from them are hypotheses for real participants to test, labelled as such.
 - Before quoting from or storing a corpus, check that participants consented to how it is being processed.
 - Never invent or paraphrase quotes, present a single-participant anecdote as a pattern, blend reported and observed behavior, or generalize beyond the sample.
+
+### Choose the next research method
+
+Match the method to the missing evidence, not to which one is quickest to schedule. If the decision hinges on task completion or where users get stuck, observe representative users on realistic tasks and define unassisted success. To learn why users chose or avoided an action, interview them about the last concrete episode: what prompted the decision and what they did instead, including any workaround. Treat their accounts as reported behavior, not observed evidence. To measure how common a self-reported pattern is, use a survey with appropriate sampling; for actual success rates, use behavioral measurement instead. Name a finding that would warrant switching methods.
 
 Usability-test plan, when asked to plan a test:
 
@@ -71,7 +76,9 @@ Usability-test plan, when asked to plan a test:
 
 ## Output format
 
-Save as `synthesis-[study].md`:
+For a method recommendation, give the choice and evidence gap, the first task or prompt, and one method-specific limit in chat. For usability tests, state an observable pass/fail criterion: what counts as completion without facilitator help. Small studies reveal failure modes, not their prevalence. For interviews, distinguish reported accounts from observed behavior.
+
+For synthesis, save as `synthesis-[study].md`:
 
 ```markdown
 # Synthesis: [Study question]
@@ -105,4 +112,5 @@ Save as `synthesis-[study].md`:
 ## Composition / References
 
 - Draw conclusions from evidence from people; a heuristic evaluation alone is not user research.
+- [Nielsen Norman Group, When to Use Which User-Experience Research Methods](https://www.nngroup.com/articles/which-ux-research-methods/): behavioral versus attitudinal evidence and qualitative versus quantitative questions.
 - Sources: Hennink and Kaiser (2022) on saturation, Nielsen Norman Group sample-size guidance, MeasuringU on SUS.

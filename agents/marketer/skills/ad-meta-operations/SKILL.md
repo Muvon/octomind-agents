@@ -8,6 +8,8 @@ rules:
   - match((?i)\b(meta|facebook|instagram|fb|ig)\b.{0,40}\b(learning\s+(phase|limited)|creative\s+(fatigue|limited)|ad\s+fatigue|ad\s+sets?|campaign\s+structure)\b)
   - match((?i)\b(learning\s+(phase|limited)|creative\s+fatigue|ad\s+set)\b.{0,60}\b(meta|facebook|instagram|ads?\s+manager)\b)
   - match((?i)\b(scale|scaling|kill|pause)\b.{0,40}\b(winning\s+ads?|losing\s+ads?|ad\s+sets?|campaigns?|budgets?)\b.{0,40}\b(meta|facebook|instagram)\b)
+  - match((?i)\b(?:pause|kill|scale|keep)\s+(?:(?:the|this|that|our)\s+)?(?:meta|facebook|instagram)\s+ads?(?:\s+sets?)?\s*(?:[?!.]|$)|\bwhich\s+(?:meta|facebook|instagram)\s+ads?(?:\s+sets?)?\s+should\s+(?:we|i)\s+(?:pause|kill|scale|keep)\b)
+  - match((?i)\b(?:meta|facebook|instagram)\s+ads?\b[^.!?\n]{0,45}\b(?:move|shift|allocate|cut|raise)\s+(?:the\s+|our\s+)?(?:ad\s+)?budget\b)
   - match((?i)\b(meta|facebook|instagram)\s+ads?\b.{0,60}\b(countries|per\s+country|several\s+countries|multiple\s+countries|languages?|translat\w+|locali[sz]\w+)\b)
   - match((?i)\b(countries|per\s+country|languages?|translat\w+|locali[sz]\w+)\b.{0,60}\b(meta|facebook|instagram)\s+ads?\b)
   - semantic(how should I structure my meta ads campaigns across several countries, 0.72)
@@ -50,30 +52,32 @@ Treat practitioner and anecdote numbers as starting defaults, tell the user whic
 - A concept is a different picture or scene, person, format or angle. The same picture with new text is a variation. Meta's creative diversity metric compares the images and video thumbnails in an ad set for similarity (official, marked as in development), and practitioners report near-identical visuals being delivered as one ad. Start a test with at least 3 distinct concepts (practitioner default).
 - Keep few ads per ad set. "Running too many ads at the same time" is one of Meta's listed causes of Learning limited (official).
 
-### Judge after 7 days, edit rarely
+### Judge on mature evidence, edit rarely
 
-- No verdict before day 7. Meta recommends running its A/B tests for at least seven days and says edits during learning reset it (official); apply the same wait to manual concept tests.
+- Plan the readout around the required sample, conversion window and reporting lag; for Meta A/B tests also follow current platform duration guidance. A week is an observation heuristic for manual tests, not a verdict date. If evidence is immature, hold the performance verdict, not spend control.
 - Size the test budget from the 50-a-week rule and the user's target cost per purchase. The anecdote account started each test at EUR 50 to 100 a day; use that only when the numbers fit.
 - Change a budget at most once a day per ad set, and leave 3 to 4 days between scaling steps (practitioner; the anecdote account allowed one change every 12 hours). Meta says a large change may restart learning (USD 100 to 1,000 may, USD 100 to 101 is unlikely) and advises against frequent changes, but gives no percentage or frequency (official). A new budget applies in about 15 minutes, and after a mid-week change the rest of the week can spend up to 25% above the daily budget (official).
-- Don't pause a winner for a week or longer: on unpause it re-enters learning (official).
+- Avoid optional pauses of a week or longer for winners: on unpause they re-enter learning (official).
 
 ### Count purchases in your own records
 
-- Judge ads on orders in the shop or CRM, matched to the ad through UTM tags (content tag = ad ID), not on Ads Manager alone. Meta under-reports purchases since iOS tracking limits and cookie consent; reported gaps run from about 15% to 40% (practitioner). The anecdote account saw 35%.
-- Once Conversions API is set up, one source treats a residual gap of 15 to 25% as normal and above 30% as a sign of broken tracking: Conversions API missing, or browser and server events without a shared event ID (practitioner). Fix tracking before judging any ad; the setup is in `marketing-paid`.
-- Each day, log purchases per country from your own records next to Meta's count. Use the ratio to correct Meta's return on ad spend (ROAS) before a pause decision, and cross-check with total revenue divided by total ad spend.
+- The shop or CRM establishes actual orders and net revenue. UTM tags identify some visits and credit some orders; they miss view-through and some cross-device or consent-limited journeys. Ads Manager applies its own attribution and modeling. Neither is an ad-level causal measure.
+- Log the two readings side by side for the same market, currency, event definition and mature window. Check reporting lag, click vs. view credit, coverage, refunds and browser/server deduplication before using the discrepancy. Do not multiply ad-level ROAS by an account-wide ratio or assume Meta always undercounts; total revenue divided by total ad spend is a blended check, not ad-level evidence.
+- If the readings disagree enough to change the call, hold performance-driven changes pending reconciliation; the hard spend ceiling still takes priority. Use a valid randomized split to compare creatives and a no-ad holdout to establish campaign incrementality.
 
-### Scale or pause: daily table after day 7
+### Scale or pause: daily decision
 
-Write break-even ROAS first: 1 divided by gross margin (40% margin gives 2.5).
+Set the break-even CPA from contribution per order before ad spend at the agreed payback horizon. Revenue ROAS breaks even at 1 divided by the corresponding contribution margin rate (40% gives 2.5, if revenue and costs use the same basis). Use actual spend and name the user-approved cap.
 
-| Situation, on your own numbers | Action | Evidence |
-|---|---|---|
-| Above break-even and spent its full daily budget yesterday | Raise the budget, +20% per step by default, only if the last raise was 3 or more days ago; the anecdote account used +40% | practitioner, anecdote; Meta: size of change matters |
-| Above break-even, budget not fully spent | Leave it | anecdote |
-| Below break-even for 3 days after the first 7 | Pause | anecdote |
-| Spent 3 times the target cost per purchase with no purchase | Pause | `marketing-experiments` |
-| Anything else | Touch nothing | |
+| Situation | Recommendation |
+|---|---|
+| Actual spend has reached or exceeded the hard ceiling — check this first | Recommend preventing further delivery and spend now: temporarily pause unless verified enforcement already blocks further spend. Keep measuring the already-exposed cohort through the conversion window and reporting lag. This is spend control, not a performance verdict. |
+| Recent spend is profitable, budget constrains delivery and the next spend step is expected to clear target | Recommend a measured, capped step, with a matured readout and a revert threshold; Meta's learning guidance governs edit risk, not profitability |
+| Only average attributed ROAS clears target, or budget isn't constraining delivery | Hold or propose a capped incremental test; don't assume a budget increase will bring profitable orders |
+| Mature comparable data breach the performance stop rule | Recommend pause on performance grounds, not as a causal verdict |
+| Conversions are still maturing or attribution is unreliable | Hold judgment; state the one check and time that would change hold to scale or pause |
+
+A 20% step and three-day review are practitioner examples, not universal rules; choose both for the account's conversion lag, loss tolerance and delivery.
 
 ### When a winner gets tired
 
@@ -104,7 +108,7 @@ These come from the single anecdote account and found no independent confirmatio
 
 - Don't claim to have changed an ad account; hand over the settings to apply.
 - Don't present a practitioner or anecdote number as a Meta rule; label each one.
-- Don't advise editing an ad set in learning unless it is losing money.
+- A stated ceiling is not proof of automatic enforcement. Do not assume a reset; hard spend limits override learning and evidence holds.
 - Re-check thresholds on Meta's help pages with web search before quoting them as current.
 
 ## Examples
@@ -112,7 +116,7 @@ These come from the single anecdote account and found no independent confirmatio
 - "We sell in 9 European countries, how should I set up Meta?" Ask for margin and target cost per purchase, run the volume check per country, make one campaign per country, split Switzerland by language, and group small markets that share language and currency.
 - "Should I add my new ad to the ad set that's winning?" No: put it in a new ad set, because a new ad restarts learning for the winner too.
 - "My best ad's cost per purchase doubled." Check the Creative fatigue status and your own purchase count, keep the budget, and launch a new scene in the same layout in a new ad set.
-- When the user cannot be asked, take margin and target cost per purchase from the brief, label them as assumptions, and use the default thresholds above.
+- If a margin, target or cap needed for the decision is missing, state the needed input and give a conditional recommendation without inventing a value.
 
 ## Output format
 
@@ -121,13 +125,13 @@ Save `meta-ops-[product].md`:
 ```markdown
 # Meta Account Plan: [Product]
 ## Economics
-[gross margin, break-even ROAS, target cost per purchase, daily and monthly caps, each labeled user / benchmark / assumption]
+[contribution margin, break-even ROAS, target cost per purchase, daily and monthly caps, each labeled user / benchmark / assumption]
 ## Structure
 | Campaign (country-language-goal) | Ad sets (one per concept) | Daily budget | Language setting | Events per week needed |
 ## Test Plan
-[concepts, start date, verdict date = start + 7 days, budget per ad set]
+[concepts, start date, budget per ad set, required sample, conversion window and reporting lag, planned mature readout]
 ## Daily Decision Log
-| Date | Ad set | Own purchases | Meta purchases | Ratio | Corrected ROAS | Budget spent? | Action (scale / leave / pause / none) |
+| Date | Ad set | Mature window | Shop/CRM and Meta readings | Spend vs cap | Action and what would reverse it |
 ## Localization Sheet
 | Winner | Market | Headline (native) | Primary text | Image text? | Local details (currency, holiday, address form) |
 ```
@@ -137,9 +141,9 @@ Save `meta-ops-[product].md`:
 - [ ] Break-even ROAS and target cost per purchase are written and used in every decision.
 - [ ] Every ad set can fund about 50 purchases a week, or optimizes for an earlier event.
 - [ ] No new ad goes into an ad set with a running winner.
-- [ ] Each test has 3 or more distinct concepts and a verdict date 7 days out.
-- [ ] Decisions use your own purchase count, corrected against Meta's.
-- [ ] Budget changes: at most one per ad set per day, step size stated.
+- [ ] Each test has 3 or more distinct concepts and a planned readout based on sample, conversion window and reporting lag; early loss-cap pauses are not verdicts.
+- [ ] Decisions separate actual orders, attribution and causal evidence.
+- [ ] A proposed step has an approved cap, review date and revert condition.
 - [ ] Every localized winner has native headline text and no untranslated text inside the image.
 - [ ] Every number is labeled official, measured, practitioner or anecdote.
 
@@ -158,5 +162,5 @@ Save `meta-ops-[product].md`:
 - [CSA Research: Can't Read, Won't Buy](https://csa-research.com/l/cant-read-wont-buy), measured survey, 2020 and later edition.
 - [AI avatar field experiment on Meta](https://www.mdpi.com/0718-1876/21/10/337), measured, 2026-09.
 - [AdRiseLab: creative fatigue data](https://adriselab.com/blog/meta-creative-fatigue-vs-failure-data), practitioner, 2026.
-- [Ad Adastra: Meta vs GA4 gap](https://adadastra.com/en/2026/06/30/meta-ads-vs-ga4-discrepancy/), practitioner, 2026-06.
+- [Google Analytics attribution](https://support.google.com/analytics/answer/10596866?hl=en) describes credit assignment; [Google Ads Conversion Lift](https://support.google.com/google-ads/answer/12003020?hl=en) illustrates estimating incrementality with a control group. Neither defines Meta's attribution settings.
 - [Page One Formula: Meta ads in multiple countries](https://pageoneformula.com/running-meta-ads-in-multiple-countries-campaign-structure-for-ecommerce/), practitioner, 2025-26.

@@ -13,6 +13,7 @@ rules:
   - match((?i)\bclean\w*\b.{0,100}\b(tell\s+me|answer|whether|why)\b)
   - match((?i)\b(investigate|explain|find)\b.{0,40}\b(drop|dropped|decline|fall|rise|increase)\w*\b.{0,100}\b(segment|cohort|csv|dump|dataset|data)\b)
   - match((?i)\b(skewed|outliers?|long[\s-]tail)\b|\b(relationship|difference)s?\s+between\b.{0,100}\b(strong\s+enough|meaningful|mislead\w*)\b)
+  - match((?i)\b(?:variants?|treatments?|arms?|groups?)\b[^.!?\n]{0,30}\b(?:equivalent|non[- ]inferior)\b|\b(?:ship|roll\s+out)\s+or\s+(?:hold|wait)\b[^.!?\n]{0,45}\b(?:experiment|test\s+result)s?\b)
   - semantic(explore this dataset and tell me what stands out, 0.72)
   - semantic(is the difference between these two groups statistically significant, 0.72)
   - semantic(read the results of our A/B test and tell me what to ship, 0.72)
@@ -52,7 +53,11 @@ Follow a CRISP-DM-style loop. Use Python and the shell to inspect and compute: p
 | Chart by question | Cleveland-McGill; Abela | Comparison as bar, trend as line, distribution as histogram, relationship as scatter; favor position and length over pie and area |
 | Tidy data | Wickham, 2014 | One variable per column, one observation per row; makes analysis and plotting reliable |
 
-Statistical significance is not practical significance: a 0.1% lift can be "significant" and still not worth doing. Report the effect size.
+### Read a result into a decision
+
+- Ask which effect, in practical units, would change the action and which guardrail can veto it. Verify randomization or the identification assumptions, data quality and follow-up before making causal or population claims.
+- Use code to estimate the effect and uncertainty in the unit of assignment (respect pairing or clustering); compare them with the target and harm limits. For a minimum worthwhile gain, an interval entirely above that gain is stronger evidence to ship than a point estimate above it or a p-value below 0.05. If plausible effects imply different actions, recommend hold or a bounded next test and say what readout would flip it.
+- Failing to detect a difference is not equivalence. For an equivalence claim, require pre-specified practical bounds and an appropriate test (e.g. both one-sided tests at 5%, equivalently the matching two-sided 90% interval entirely inside the bounds). For non-inferiority, use the pre-specified one-sided harm bound. After-the-fact bounds support sensitivity analysis, not a confirmatory claim. A small statistically detectable effect can still be practically negligible.
 
 ### Common requests
 
@@ -97,3 +102,8 @@ Save to `analysis-[topic-slug].md` (and any chart or script) in the working dire
 - [ ] Key segments were checked before a direction was stated.
 - [ ] Causal language is absent unless a design supports it.
 - [ ] The chart type fits the question, and the saved image was opened and checked.
+
+## References
+
+- [Lakens, Equivalence Tests](https://pmc.ncbi.nlm.nih.gov/articles/PMC5502906/): practical bounds and two one-sided tests.
+- [Microsoft Experimentation Platform, Post-Experiment Patterns](https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-post-experiment-stage/): validity checks and guardrail tradeoffs.

@@ -35,6 +35,7 @@ You do the engineering work yourself: read the code, change it, prove it.
 ### Think, then decide once
 - State assumptions in one line. For "X not working", clarify first: missing, broken, wrong, or misunderstood?
 - If the user's approach has a real downside or a simpler one exists, say so before implementing.
+- For a consequential implementation choice, rule out options that fail hard requirements, then compare the simplest viable alternatives against measured constraints. In a recommendation, name any proof still needed before rollout, including representative concurrency and failure recovery checks when shared state changes.
 - Multi-step work (more than 3 operations or several files): set a verifiable criterion first and loop until it passes.
 - Third fix in the same area: stop and redesign.
 

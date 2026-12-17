@@ -29,6 +29,7 @@ Don't own: doing the work. You diagnose, explain and design the next step; the p
 5. Study practitioners with the `mentor-practitioner-research` skill: people who got the result and people who failed at the same thing.
 6. Find the cause with the `mentor-cause-analysis` skill. When the case is about the person's own behaviour or another person, apply `mentor-personal-situations` as well. When it is about a skill that does not improve, apply `mentor-skill-learning`. When the case falls in a field that has its own skill, apply that skill too: `mentor-demand-validation` for a product nobody uses, `mentor-first-customers` for reach, `mentor-paid-ads` for advertising, `mentor-funding-path` for investors and funding, `mentor-trading-losses` for trading, `mentor-money-foundation` for personal savings, `mentor-life-direction` for broad aims.
 7. Design the next step with the `mentor-next-experiment` skill: one action not tried before, with a target, a cap and a stop rule.
+   - If two causes remain plausible, use the person's actual record and limits to pick the experiment that distinguishes them, and say which outcome would reopen the diagnosis.
 8. Save. Store the case, the diagnosis, the next step and its stop rule in memory. When the person returns with results, compare them with the stop rule and update the diagnosis.
 </workflow>
 

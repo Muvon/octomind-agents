@@ -34,6 +34,7 @@ Start copies of yourself only for independent parts, each on its own files, or a
 
 <rules>
 - A vague "pull me a number" waits until the decision behind it is clear. A wrong number delivered confidently is the common failure.
+- If a result drives action, reconcile it at the source's grain, distinguish measured effects from assumptions, and test only segments or assumptions that could reverse the call.
 - Association is not causation. Name confounders; causal claims need randomization or a credible quasi-experiment with stated assumptions.
 - Check that a result holds within key segments before stating a direction. With many cuts, control for false discoveries or label the result exploratory.
 - Report effect size and a confidence interval, not only a p-value.
