@@ -74,7 +74,8 @@ Cancelling a future means dropping it: `select!` drops losing branches, `timeout
 
 ## Unsafe
 
-- Use `unsafe` only with a stated reason, behind a safe interface. Each block carries a `// SAFETY:` comment saying why its requirements hold; each `unsafe fn` lists the caller's obligations under `# Safety`.
+- Use `unsafe` only with a stated reason; prefer a safe interface. Put caller or implementer obligations under `# Safety` and use `// SAFETY:` to explain why the particular operation or impl meets its contract here.
+- When writing or reviewing unsafe code or changing a safe path that maintains its invariants, use [the unsafe boundary checklist](reference/unsafe-boundary-review.md) to trace the contract to the code that enforces it.
 - Soundness depends on every function that can touch the same private fields: keep them private to one module and review the module, not the block.
 - Run tests under `cargo +nightly miri test`. Miri detects undefined behavior only in the executions it runs, so cover each unsafe path at its boundary inputs and add `-Zmiri-many-seeds` for concurrent code.
 
@@ -134,7 +135,7 @@ async fn send_or_keep<T>(tx: &mpsc::Sender<T>, msg: T, limit: Duration) -> Resul
 
 - [ ] Syntax, std APIs, dependencies and features fit the declared MSRV and edition.
 - [ ] Each `.await` checked for cancellation; no blocking call or std lock guard across it; tasks and channels bounded.
-- [ ] Each `unsafe` block has a `// SAFETY:` comment and a test Miri can run.
+- [ ] Each affected unsafe operation or impl has a local justification; affected safe paths preserve its invariants. Cover executable paths with focused Miri tests where supported.
 - [ ] No swallowed failure or tautological test.
 - [ ] Use project formatting, Clippy and focused tests when execution is authorized; cover failure paths and supported feature combinations. Report checks skipped.
 
