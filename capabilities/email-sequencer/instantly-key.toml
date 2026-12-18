@@ -1,0 +1,25 @@
+# capabilities/email-sequencer/instantly-key.toml
+# Capability: email-sequencer
+# Provider: instantly-key
+# Title: Instantly MCP – Cold Email Campaign Analytics (Read-Only)
+# Description: Read Instantly cold email campaign analytics, lead status, and mailbox warmup stats via the official MCP server. Read-only. Requires INSTANTLY_API_KEY.
+# https://developer.instantly.ai/mcp/quickstart
+# Env: INSTANTLY_API_KEY — Instantly API v2 key created with only the `all:read` scope
+# (app.instantly.ai → Settings → Integrations → API Keys), sent as the raw Authorization
+# value the MCP docs recommend. Every V2 endpoint requires a scope (activate needs
+# campaigns:update), so writes fail even if a write tool is reached.
+# allowed_tools is the second gate: the server exposes one tool per V2 endpoint named
+# {action}_{resource} (list_campaigns, get_campaign_analytics), so list_*/get_* are the reads.
+# Select instantly-key in [capabilities] email-sequencer for existing API-key integrations.
+
+[roles.mcp]
+server_refs = ["instantly"]
+allowed_tools = ["instantly:list_*", "instantly:get_*"]
+
+[[mcp.servers]]
+name = "instantly"
+type = "http"
+url = "https://mcp.instantly.ai/mcp"
+headers = { Authorization = "{{ENV:INSTANTLY_API_KEY}}" }
+timeout_seconds = 300
+tools = []

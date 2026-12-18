@@ -11,7 +11,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 CAP = ROOT / "capabilities/seo-data"
 PROVIDERS = {"public", "dataforseo", "ahrefs", "semrush", "seranking",
-             "serpstat", "search-console", "free-seo"}
+             "dataforseo-key", "ahrefs-key", "semrush-key", "seranking-key",
+             "serpstat", "serpstat-oauth", "search-console", "free-seo"}
 
 
 def load(provider):
@@ -71,20 +72,76 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(resolver("seo-data", str(ROOT))["server_refs"],
                          [])
 
-    def test_hosted_auth_headers_are_exact(self):
+    def test_hosted_oauth_and_key_contracts(self):
         specs = {
-            "ahrefs": ("https://api.ahrefs.com/mcp/mcp", "Authorization", "Bearer {{ENV:AHREFS_MCP_TOKEN}}"),
-            "semrush": ("https://mcp.semrush.com/v2/mcp", "Authorization", "Apikey {{ENV:SEMRUSH_API_KEY}}"),
-            "seranking": ("https://api.seranking.com/mcp", "X-Api-Key", "{{ENV:SERANKING_API_KEY}}"),
-            "dataforseo": ("https://mcp.dataforseo.com/v3/mcp", "Authorization", "Basic {{ENV:DATAFORSEO_AUTH}}"),
+            "ahrefs": ("seo-data", "https://api.ahrefs.com/mcp/mcp", "Authorization",
+                       "Bearer {{ENV:AHREFS_MCP_TOKEN}}", 120, ["*"]),
+            "semrush": ("seo-data", "https://mcp.semrush.com/v2/mcp", "Authorization",
+                        "Apikey {{ENV:SEMRUSH_API_KEY}}", 120, ["*"]),
+            "seranking": ("seo-data", "https://api.seranking.com/mcp", "X-Api-Key",
+                          "{{ENV:SERANKING_API_KEY}}", 120, ["*"]),
+            "dataforseo": ("seo-data", "https://mcp.dataforseo.com/v3/mcp", "Authorization",
+                          "Basic {{ENV:DATAFORSEO_AUTH}}", 300,
+                          ["docs_index", "docs_list_sections", "docs_search", "api_request"]),
+            "apollo": ("lead-enrichment", "https://mcp.apollo.io/mcp", "X-Api-Key",
+                       "{{ENV:APOLLO_API_KEY}}", 300, ["*"]),
+            "hunter": ("lead-enrichment", "https://mcp.hunter.io/mcp", "Authorization",
+                       "Bearer {{ENV:HUNTER_API_KEY}}", 300, ["*"]),
+            "instantly": ("email-sequencer", "https://mcp.instantly.ai", "Authorization",
+                          "{{ENV:INSTANTLY_API_KEY}}", 300, ["list_*", "get_*"]),
         }
-        for provider, (url, key, value) in specs.items():
-            with self.subTest(provider=provider):
-                server, = load(provider)["mcp"]["servers"]
-                self.assertEqual(server["type"], "http")
-                self.assertEqual(server["url"], url)
-                self.assertEqual(server["headers"], {key: value})
-                self.assertNotIn("deps", load(provider))
+        for name, (capability, url, header, value, timeout, tools) in specs.items():
+            for provider in (name, f"{name}-key"):
+                with self.subTest(provider=provider):
+                    path = ROOT / "capabilities" / capability / f"{provider}.toml"
+                    data = tomllib.loads(path.read_text())
+                    expected = {"name": name, "type": "http", "url": url,
+                                "timeout_seconds": timeout, "tools": []}
+                    if provider.endswith("-key"):
+                        expected["headers"] = {header: value}
+                        if name == "instantly":
+                            expected["url"] = "https://mcp.instantly.ai/mcp"
+                    self.assertEqual(data["mcp"]["servers"], [expected])
+                    self.assertEqual(data["roles"]["mcp"], {
+                        "server_refs": [name],
+                        "allowed_tools": [f"{name}:{tool}" for tool in tools],
+                    })
+                    self.assertNotIn("deps", data)
+
+    def test_opt_in_hosted_providers_expose_only_documented_reads(self):
+        specs = [
+            ("email-sequencer", "smartlead", "https://mcp.smartlead.ai/mcp", 300,
+             ["get_campaigns", "get_campaign_stats", "get_campaign_leads",
+              "get_email_accounts", "get_email_warmup_stats"]),
+            ("seo-data", "serpstat", "https://mcp.serpstat.com/mcp", 120,
+             ["get_keywords_info", "get_keyword_suggestions", "get_domain_keywords",
+              "get_domain_competitors", "get_backlinks_summary", "get_referring_domains",
+              "get_credits_stats"]),
+        ]
+        for capability, name, url, timeout, tools in specs:
+            with self.subTest(provider=name):
+                directory = ROOT / "capabilities" / capability
+                path = directory / f"{name}-oauth.toml"
+                self.assertNotEqual((directory / "default.toml").resolve(), path)
+                provider = tomllib.loads(path.read_text())
+                self.assertNotIn("deps", provider)
+                self.assertEqual(provider["mcp"]["servers"], [{
+                    "name": name, "type": "http", "url": url,
+                    "timeout_seconds": timeout, "tools": tools,
+                }])
+                self.assertEqual(provider["roles"]["mcp"], {
+                    "server_refs": [name],
+                    "allowed_tools": [f"{name}:{tool}" for tool in tools],
+                })
+
+    def test_sales_defaults_keep_canonical_providers(self):
+        setup = (ROOT / "scripts/setup-symlinks.sh").read_text()
+        for capability, provider in (("lead-enrichment", "apollo"), ("email-sequencer", "instantly")):
+            with self.subTest(capability=capability):
+                directory = ROOT / "capabilities" / capability
+                self.assertTrue((directory / "default.toml").is_symlink())
+                self.assertEqual((directory / "default.toml").resolve(), directory / f"{provider}.toml")
+                self.assertIn(f'link "{capability}" "{provider}.toml"', setup)
 
     def test_search_console_is_read_only(self):
         provider = load("search-console")

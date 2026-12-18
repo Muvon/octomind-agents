@@ -4,6 +4,8 @@ Official PayPal MCP server. Manage invoices, payments, refunds, disputes, subscr
 
 ## MCP Server
 
+The companion dependency script supports the local stdio package below, not the hosted endpoint.
+
 - **Package**: `@paypal/mcp`
 - **Transport**: stdio
 - **Command**: `npx -y @paypal/mcp --tools=all`
@@ -31,6 +33,21 @@ OAuth 2.0 Access Token
 | `create_shipment_tracking` | Track shipment |
 
 ## Configuration Example
+
+### Hosted OAuth (no local dependency)
+
+Add this [official PayPal endpoint](https://developer.paypal.com/ai-tools/mcp-server) to your Octomind config, set `auto_bind` to the exact role tags that should use it, and authorize in your browser when prompted. No dependency script or token header is needed. This example uses sandbox. For live accounts, use `https://mcp.paypal.com/mcp`. Use `/mcp` for Streamable HTTP; it publishes [OAuth discovery metadata](https://mcp.paypal.com/.well-known/oauth-protected-resource/mcp).
+
+```toml
+[[mcp.servers]]
+name = "paypal-oauth"
+type = "http"
+url = "https://mcp.sandbox.paypal.com/mcp"
+timeout_seconds = 60
+tools = []
+```
+
+### Local stdio
 
 ```toml
 [[mcp.servers]]

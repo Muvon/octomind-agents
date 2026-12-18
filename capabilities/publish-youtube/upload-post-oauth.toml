@@ -1,0 +1,19 @@
+# capabilities/publish-youtube/upload-post-oauth.toml
+# Capability: publish-youtube
+# Provider: Upload-Post OAuth — official hosted MCP
+# Title: YouTube Publishing (Upload-Post OAuth)
+# Description: Publish and schedule YouTube videos by HTTPS URL with metadata and disclosures, and track status and post analytics through Upload-Post browser OAuth.
+# https://docs.upload-post.com/guides/mcp-server-integration
+# Auth: Browser OAuth; no API key or local server required.
+# Keep the server block identical across both hosted publishing providers.
+
+[roles.mcp]
+server_refs = ["upload-post-oauth"]
+allowed_tools = ["upload_video", "get_status", "get_job_status", "list_scheduled", "edit_scheduled", "cancel_scheduled", "create_media_upload", "complete_media_upload", "get_media_upload", "list_users", "get_history", "get_post_analytics"]
+
+[[mcp.servers]]
+name = "upload-post-oauth"
+type = "http"
+url = "https://mcp.upload-post.com/mcp"
+timeout_seconds = 600
+tools = []

@@ -4,17 +4,11 @@ Supabase MCP server. Manage projects, databases, migrations, Edge Functions, sto
 
 ## MCP Server
 
-- **Package**: `Remote: https://mcp.supabase.com/mcp`
-- **Transport**: stdio
-- **Command**: `Remote HTTP endpoint (or local: http://localhost:54321/mcp)`
+Supabase hosts this server over Streamable HTTP. The companion script only provides `npx`; it is not needed for this endpoint.
 
 ## Authentication
 
-OAuth 2.1 (automatic prompt during setup)
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| — | — | No environment variables required |
+Sign in with your Supabase account via OAuth; no API token or environment variable is needed for the hosted server.
 
 ## Available Tools
 
@@ -29,17 +23,22 @@ OAuth 2.1 (automatic prompt during setup)
 
 ## Configuration Example
 
+### Hosted OAuth (no local dependency)
+
+Add this [official Supabase endpoint](https://supabase.com/docs/guides/ai-tools/mcp) to your Octomind config, set `auto_bind` to the exact role tags that should use it, and authorize in your browser when prompted. No dependency script or token header is needed. Use `?project_ref=…&read_only=true` to scope access to a single project and restrict writes. Avoid connecting to production data.
+
 ```toml
 [[mcp.servers]]
-name = "supabase"
-type = "stdio"
-command = "npx"
-args = ["-y", "Remote: https://mcp.supabase.com/mcp"]
+name = "supabase-oauth"
+type = "http"
+url = "https://mcp.supabase.com/mcp"
 timeout_seconds = 60
 tools = []
 ```
 
-**Notes:** 40+ tools. Remote endpoint recommended. Supports ?read_only=true and ?features= query params.
+### Local development
+
+For the Supabase CLI's local stack, use `http://localhost:54321/mcp` over HTTP instead. It is a separate endpoint and does not use browser OAuth.
 
 ## Links
 

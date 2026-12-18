@@ -4,6 +4,8 @@ Airtable database MCP server. Full CRUD operations, schema management, batch pro
 
 ## MCP Server
 
+The companion dependency script supports the local stdio package below, not the hosted endpoint.
+
 - **Package**: `@rashidazarang/airtable-mcp`
 - **Transport**: stdio
 - **Command**: `npx -y @rashidazarang/airtable-mcp`
@@ -30,6 +32,21 @@ Personal Access Token (PAT) with scopes: data.records:read/write, schema.bases:r
 | `whoami` | Identity verification |
 
 ## Configuration Example
+
+### Hosted OAuth (no local dependency)
+
+Add this [official Airtable endpoint](https://airtable.com/developers/agents/mcp/getting-started) to your Octomind config, set `auto_bind` to the exact role tags that should use it, and authorize in your browser when prompted. No dependency script or token header is needed. Choose which bases and workspaces to authorize.
+
+```toml
+[[mcp.servers]]
+name = "airtable-oauth"
+type = "http"
+url = "https://mcp.airtable.com/mcp"
+timeout_seconds = 60
+tools = []
+```
+
+### Local stdio
 
 ```toml
 [[mcp.servers]]

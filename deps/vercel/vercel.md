@@ -4,17 +4,15 @@ Vercel deployment and project management MCP server.
 
 ## MCP Server
 
-- **Package**: `vercel-mcp`
+The companion dependency script supports the local stdio package below, not the hosted endpoint.
+
+- **Package**: `vercel-mcp` (community package)
 - **Transport**: stdio
-- **Command**: `npx -y vercel-mcp`
+- **Command**: `npx -y vercel-mcp@0.0.7` plus a `VERCEL_API_KEY=…` argument
 
 ## Authentication
 
-Vercel API token
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `VERCEL_TOKEN` | Yes | Vercel API token |
+The community package only reads `VERCEL_API_KEY=…` from its command-line arguments, not `VERCEL_TOKEN` from the environment. That can expose the token in the process list; prefer hosted OAuth.
 
 ## Available Tools
 
@@ -24,18 +22,18 @@ Vercel API token
 
 ## Configuration Example
 
+### Hosted OAuth (no local dependency)
+
+Add this [official Vercel endpoint](https://vercel.com/docs/agent-resources/vercel-mcp) to your Octomind config, set `auto_bind` to the exact role tags that should use it, and authorize in your browser when prompted. No dependency script or token header is needed.
+
 ```toml
 [[mcp.servers]]
-name = "vercel"
-type = "stdio"
-command = "npx"
-args = ["-y", "vercel-mcp"]
+name = "vercel-oauth"
+type = "http"
+url = "https://mcp.vercel.com/"
 timeout_seconds = 60
-env = { VERCEL_TOKEN = "your-value" }
 tools = []
 ```
-
-**Notes:** Package availability unverified — may not exist on npm.
 
 ## Links
 

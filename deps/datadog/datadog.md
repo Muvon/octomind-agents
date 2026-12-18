@@ -4,6 +4,8 @@ Datadog monitoring and observability MCP server. Query metrics, logs, incidents,
 
 ## MCP Server
 
+The companion dependency script supports the local stdio package below, not the hosted endpoint.
+
 - **Package**: `@winor30/mcp-server-datadog`
 - **Transport**: stdio
 - **Command**: `npx -y @winor30/mcp-server-datadog`
@@ -32,6 +34,21 @@ API key + Application key
 | `get_rum_events` | RUM events |
 
 ## Configuration Example
+
+### Hosted OAuth (no local dependency)
+
+Add this [official Datadog endpoint](https://docs.datadoghq.com/mcp_server/setup/) to your Octomind config, set `auto_bind` to the exact role tags that should use it, and authorize in your browser when prompted. No dependency script or token header is needed. This example is for US1; use the endpoint for your Datadog site.
+
+```toml
+[[mcp.servers]]
+name = "datadog-oauth"
+type = "http"
+url = "https://mcp.datadoghq.com/api/unstable/mcp-server/mcp"
+timeout_seconds = 60
+tools = []
+```
+
+### Local stdio
 
 ```toml
 [[mcp.servers]]

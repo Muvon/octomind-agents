@@ -4,6 +4,8 @@ Official Notion MCP server. Query data sources, manage pages, edit content in Ma
 
 ## MCP Server
 
+The companion dependency script supports the local stdio package below, not the hosted endpoint.
+
 - **Package**: `@notionhq/notion-mcp-server`
 - **Transport**: stdio
 - **Command**: `npx @notionhq/notion-mcp-server`
@@ -29,6 +31,21 @@ Notion integration token (Bearer)
 | `list_templates` | List templates |
 
 ## Configuration Example
+
+### Hosted OAuth (no local dependency)
+
+Add this [official Notion endpoint](https://developers.notion.com/guides/mcp/get-started-with-mcp) to your Octomind config, set `auto_bind` to the exact role tags that should use it, and authorize in your browser when prompted. No dependency script or token header is needed.
+
+```toml
+[[mcp.servers]]
+name = "notion-oauth"
+type = "http"
+url = "https://mcp.notion.com/mcp"
+timeout_seconds = 60
+tools = []
+```
+
+### Local stdio
 
 ```toml
 [[mcp.servers]]

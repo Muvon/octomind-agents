@@ -2,11 +2,10 @@
 # Capability: seo-data
 # Provider: seranking
 # Title: SE Ranking MCP: Keyword, SERP and Backlink Data
-# Description: Official hosted SE Ranking MCP for keywords, SERPs, backlinks, and domain research. Requires SERANKING_API_KEY and API access.
+# Description: Use SE Ranking's hosted MCP with OAuth for keyword, SERP, backlink, and domain research. Requires an API-enabled subscription.
 # https://seranking.com/api/integrations/mcp
-# Env: SERANKING_API_KEY — Data API key from the SE Ranking or SE Visible API Dashboard.
-# Header auth avoids interactive OAuth. Available tools depend on the subscription.
-# Confirm scope/budget before billable calls; changes to projects require explicit authorization.
+# Confirm scope and budget before billable calls; project changes require explicit authorization.
+# To keep existing header authentication, set seo-data = "seranking-key" in [capabilities].
 
 [roles.mcp]
 server_refs = ["seranking"]
@@ -16,6 +15,5 @@ allowed_tools = ["seranking:*"]
 name = "seranking"
 type = "http"
 url = "https://api.seranking.com/mcp"
-headers = { X-Api-Key = "{{ENV:SERANKING_API_KEY}}" }
 timeout_seconds = 120
 tools = []

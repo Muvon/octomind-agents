@@ -1,0 +1,19 @@
+# capabilities/image-gen/replicate-oauth.toml
+# Capability: image-gen
+# Provider: Image Generation (Replicate OAuth) — official hosted MCP
+# Title: Image Generation (Replicate OAuth)
+# Description: Generate images with Replicate-hosted models, inspect model inputs, and poll predictions for output URLs. Predictions are billed to your account.
+# https://replicate.com/docs/reference/mcp
+# Auth: Browser OAuth; no API key or local server required.
+# Use an image model and pass its native inputs; the hosted tools do not include Flux/Recraft shortcuts.
+
+[roles.mcp]
+server_refs = ["replicate-image"]
+allowed_tools = ["get_models", "create_models_predictions", "create_predictions", "get_predictions", "list_predictions"]
+
+[[mcp.servers]]
+name = "replicate-image"
+type = "http"
+url = "https://mcp.replicate.com/mcp"
+timeout_seconds = 600
+tools = []

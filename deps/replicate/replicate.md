@@ -29,16 +29,14 @@ API token
 
 ## Configuration Example
 
+Select the hosted provider in your Octomind config and sign in with browser OAuth:
+
 ```toml
-[[mcp.servers]]
-name = "replicate"
-type = "stdio"
-command = "npx"
-args = ["-y", "replicate-flux-mcp"]
-timeout_seconds = 60
-env = { REPLICATE_API_TOKEN = "your-value" }
-tools = []
+[capabilities]
+image-gen = "replicate-oauth"
 ```
+
+Use `replicate-flux` to keep the pinned stdio server, `REPLICATE_API_TOKEN`, and Flux/Recraft shortcuts. The hosted option uses native model inputs and returns prediction URLs; it does not provide batch or SVG shortcuts. Predictions are billed to the signed-in account.
 
 ## Links
 

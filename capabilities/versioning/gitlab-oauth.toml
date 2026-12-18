@@ -1,0 +1,18 @@
+# capabilities/versioning/gitlab-oauth.toml
+# Capability: versioning
+# Provider: Version Control (GitLab.com) — official hosted MCP
+# Title: Version Control (GitLab.com)
+# Description: Find GitLab.com projects and branches, read repository files, and create issues through GitLab's hosted MCP server using OAuth.
+# https://docs.gitlab.com/user/model_context_protocol/mcp_server/
+# Auth: Browser OAuth; no API key or local server required.
+
+[roles.mcp]
+server_refs = ["gitlab"]
+allowed_tools = ["list_projects", "get_project", "list_branches", "get_repository_file", "create_issue"]
+
+[[mcp.servers]]
+name = "gitlab"
+type = "http"
+url = "https://gitlab.com/api/v4/mcp"
+timeout_seconds = 60
+tools = []

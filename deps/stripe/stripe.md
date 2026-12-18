@@ -24,18 +24,14 @@ Stripe secret key
 
 ## Configuration Example
 
+Select the hosted provider in your Octomind config and sign in with browser OAuth:
+
 ```toml
-[[mcp.servers]]
-name = "stripe"
-type = "stdio"
-command = "npx"
-args = ["-y", "@stripe/mcp"]
-timeout_seconds = 60
-env = { STRIPE_SECRET_KEY = "your-value" }
-tools = []
+[capabilities]
+payments = "stripe"
 ```
 
-**Notes:** Package may not exist on npm — verify before use. Alternatives may be available.
+Use `stripe-key` to keep the pinned stdio server and `STRIPE_SECRET_KEY`, including its write tools. The hosted provider allows API discovery and reads only; Stripe's hosted write tool can also perform unrelated mutations.
 
 ## Links
 

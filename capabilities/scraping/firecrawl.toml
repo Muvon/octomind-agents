@@ -1,21 +1,18 @@
 # capabilities/scraping/firecrawl.toml
 # Capability: scraping
-# Provider: Firecrawl — web scraping, crawling, and site mapping
+# Provider: Web Scraping — official hosted MCP
 # Title: Web Scraping
-# Description: Scrape single pages, crawl whole sites, and map a site's URLs into clean content with Firecrawl. Needs FIRECRAWL_API_KEY.
-
-[deps]
-require = ["firecrawl/firecrawl"]
+# Description: Scrape individual pages, crawl a site, or map its URLs into clean content using the official Firecrawl hosted MCP server and browser OAuth.
+# https://docs.firecrawl.dev/quickstarts/lm-studio
+# Auth: Browser OAuth; no API key or local server required.
 
 [roles.mcp]
 server_refs = ["firecrawl"]
-allowed_tools = ["firecrawl:*"]
+allowed_tools = ["firecrawl_scrape", "firecrawl_crawl", "firecrawl_check_crawl_status", "firecrawl_map", "firecrawl_search"]
 
 [[mcp.servers]]
 name = "firecrawl"
-type = "stdio"
-command = "npx"
-args = ["-y", "firecrawl-mcp@3.34.1"]
+type = "http"
+url = "https://mcp.firecrawl.dev/v2/mcp-oauth"
 timeout_seconds = 120
-env = { FIRECRAWL_API_KEY = "{{ENV:FIRECRAWL_API_KEY}}" }
 tools = []

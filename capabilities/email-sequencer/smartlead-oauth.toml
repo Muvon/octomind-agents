@@ -1,0 +1,19 @@
+# capabilities/email-sequencer/smartlead-oauth.toml
+# Capability: email-sequencer
+# Provider: smartlead-oauth
+# Title: Smartlead OAuth MCP – Campaign Reporting
+# Description: Read Smartlead campaign statistics, lead status, sending accounts, and mailbox warmup through its hosted MCP server with browser-based OAuth.
+# https://api.smartlead.ai/mcp/tools.md
+# Opt in with email-sequencer = "smartlead-oauth" under [capabilities]; smartlead remains the local provider.
+# The lists below restrict Octomind's tool exposure, not the permissions granted via OAuth.
+
+[roles.mcp]
+server_refs = ["smartlead"]
+allowed_tools = ["smartlead:get_campaigns", "smartlead:get_campaign_stats", "smartlead:get_campaign_leads", "smartlead:get_email_accounts", "smartlead:get_email_warmup_stats"]
+
+[[mcp.servers]]
+name = "smartlead"
+type = "http"
+url = "https://mcp.smartlead.ai/mcp"
+timeout_seconds = 300
+tools = ["get_campaigns", "get_campaign_stats", "get_campaign_leads", "get_email_accounts", "get_email_warmup_stats"]

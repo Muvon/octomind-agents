@@ -4,6 +4,8 @@ Calendly scheduling MCP server. Manage events, invitees, event types, and availa
 
 ## MCP Server
 
+The companion dependency script supports the local stdio package below, not the hosted endpoint.
+
 - **Package**: `calendly-mcp-server`
 - **Transport**: stdio
 - **Command**: `npx calendly-mcp-server`
@@ -31,6 +33,21 @@ Personal Access Token or OAuth 2.0
 | `schedule_event` | Schedule event (paid plan) |
 
 ## Configuration Example
+
+### Hosted OAuth (no local dependency)
+
+Add this [official Calendly endpoint](https://developer.calendly.com/docs/mcp/calendly-mcp-server) to your Octomind config, set `auto_bind` to the exact role tags that should use it, and authorize in your browser when prompted. No dependency script or token header is needed.
+
+```toml
+[[mcp.servers]]
+name = "calendly-oauth"
+type = "http"
+url = "https://mcp.calendly.com/"
+timeout_seconds = 60
+tools = []
+```
+
+### Local stdio
 
 ```toml
 [[mcp.servers]]

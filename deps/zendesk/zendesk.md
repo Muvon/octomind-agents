@@ -4,6 +4,8 @@ Zendesk customer support MCP server. Manage tickets, users, organizations, macro
 
 ## MCP Server
 
+The companion dependency script supports the local stdio package below, not the hosted endpoint.
+
 - **Package**: `zendesk-mcp-server`
 - **Transport**: stdio
 - **Command**: `npx -y zendesk-mcp-server`
@@ -31,6 +33,21 @@ API token + email
 | `search` | Full search |
 
 ## Configuration Example
+
+### Hosted OAuth (no local dependency)
+
+Add this [official Zendesk endpoint](https://mcp.zendesk.com/.well-known/oauth-protected-resource/mcp) to your Octomind config, set `auto_bind` to the exact role tags that should use it, and authorize in your browser when prompted. No dependency script or token header is needed. Requires an Octomind version with CIMD support. The endpoint advertises OAuth but returned `account not found` without credentials; access for a given Zendesk account is not confirmed.
+
+```toml
+[[mcp.servers]]
+name = "zendesk-oauth"
+type = "http"
+url = "https://mcp.zendesk.com/mcp"
+timeout_seconds = 60
+tools = []
+```
+
+### Local stdio
 
 ```toml
 [[mcp.servers]]

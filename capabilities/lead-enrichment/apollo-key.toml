@@ -1,0 +1,20 @@
+# capabilities/lead-enrichment/apollo-key.toml
+# Capability: lead-enrichment
+# Provider: apollo-key
+# Title: Apollo MCP Server – B2B Lead Enrichment and Email Finder
+# Description: Connect to the Apollo MCP server for B2B lead enrichment, verified email finding, and prospect lists. Requires APOLLO_API_KEY set to a master API key.
+# https://docs.apollo.io/docs/apollo-mcp#connect-a-headless-or-server-side-client
+# Env: APOLLO_API_KEY — Apollo master API key, sent in the documented X-Api-Key header.
+# This legacy header does not suppress Octomind's OAuth discovery; a headless run may still need sign-in.
+
+[roles.mcp]
+server_refs = ["apollo"]
+allowed_tools = ["apollo:*"]
+
+[[mcp.servers]]
+name = "apollo"
+type = "http"
+url = "https://mcp.apollo.io/mcp"
+headers = { X-Api-Key = "{{ENV:APOLLO_API_KEY}}" }
+timeout_seconds = 300
+tools = []

@@ -4,9 +4,9 @@ Exa AI-powered web search MCP server. Semantic search, code search, company rese
 
 ## MCP Server
 
-- **Package**: `Remote: https://mcp.exa.ai/mcp`
+- **Package**: `exa-mcp-server`
 - **Transport**: stdio
-- **Command**: `Remote HTTP endpoint (or npx @exa-ai/mcp-server locally)`
+- **Command**: `npx -y exa-mcp-server`
 
 ## Authentication
 
@@ -27,18 +27,14 @@ API key
 
 ## Configuration Example
 
+Select the hosted provider in your Octomind config and sign in with browser OAuth:
+
 ```toml
-[[mcp.servers]]
-name = "exa"
-type = "stdio"
-command = "npx"
-args = ["-y", "Remote: https://mcp.exa.ai/mcp"]
-timeout_seconds = 60
-env = { EXA_API_KEY = "your-value" }
-tools = []
+[capabilities]
+websearch = "exa"
 ```
 
-**Notes:** Hosted endpoint recommended. Paid API.
+Use `exa-key` to keep the pinned stdio server and `EXA_API_KEY`. Both tap providers expose only `web_search_exa`; DuckDuckGo remains the default for `websearch`.
 
 ## Links
 

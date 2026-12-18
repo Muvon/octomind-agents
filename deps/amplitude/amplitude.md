@@ -4,17 +4,11 @@ Amplitude product analytics MCP server. Query charts, dashboards, cohorts, exper
 
 ## MCP Server
 
-- **Package**: `Remote server only (no npm package)`
-- **Transport**: stdio
-- **Command**: `Remote HTTP: https://mcp.amplitude.com/mcp`
+Amplitude hosts this server over Streamable HTTP. The companion script only provides `npx`; it is not needed for this endpoint.
 
 ## Authentication
 
-OAuth 2.0 (completed through client interface)
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| — | — | No environment variables required |
+Sign in with your Amplitude account via OAuth; no API token or environment variable is needed.
 
 ## Available Tools
 
@@ -29,17 +23,18 @@ OAuth 2.0 (completed through client interface)
 
 ## Configuration Example
 
+### Hosted OAuth (no local dependency)
+
+Add this [official Amplitude endpoint](https://amplitude.com/docs/amplitude-ai/amplitude-mcp) to your Octomind config, set `auto_bind` to the exact role tags that should use it, and authorize in your browser when prompted. No dependency script or token header is needed. EU organizations use `https://mcp.eu.amplitude.com/mcp`.
+
 ```toml
 [[mcp.servers]]
-name = "amplitude"
-type = "stdio"
-command = "npx"
-args = ["-y", "Remote server only (no npm package)"]
+name = "amplitude-oauth"
+type = "http"
+url = "https://mcp.amplitude.com/mcp"
 timeout_seconds = 60
 tools = []
 ```
-
-**Notes:** Remote server only — no local installation. EU endpoint: https://mcp.eu.amplitude.com/mcp. 24+ tools.
 
 ## Links
 

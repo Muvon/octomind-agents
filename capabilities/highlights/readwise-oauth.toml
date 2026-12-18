@@ -1,0 +1,18 @@
+# capabilities/highlights/readwise-oauth.toml
+# Capability: highlights
+# Provider: Highlights (Readwise OAuth) — official hosted MCP
+# Title: Highlights (Readwise OAuth)
+# Description: Search and list reading highlights through the hosted Readwise MCP server with OAuth. This provider does not expose editing or deletion tools.
+# https://readwise.io/mcp
+# Auth: Browser OAuth; no API key or local server required.
+
+[roles.mcp]
+server_refs = ["readwise"]
+allowed_tools = ["readwise_search_highlights", "readwise_list_highlights"]
+
+[[mcp.servers]]
+name = "readwise"
+type = "http"
+url = "https://mcp2.readwise.io/mcp"
+timeout_seconds = 60
+tools = []

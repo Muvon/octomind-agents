@@ -4,9 +4,9 @@ GitLab integration MCP server. Manage repositories, merge requests, issues, and 
 
 ## MCP Server
 
-- **Package**: `@yoda.digital/gitlab-mcp-server`
+- **Package**: `@modelcontextprotocol/server-gitlab`
 - **Transport**: stdio
-- **Command**: `npx -y @yoda.digital/gitlab-mcp-server`
+- **Command**: `npx -y @modelcontextprotocol/server-gitlab`
 
 ## Authentication
 
@@ -14,33 +14,31 @@ Personal Access Token
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `GITLAB_URL` | Yes | GitLab instance URL |
-| `GITLAB_PRIVATE_TOKEN` | Yes | Personal access token |
+| `GITLAB_API_URL` | For self-managed instances | GitLab API URL |
+| `GITLAB_PERSONAL_ACCESS_TOKEN` | Yes | Personal access token |
 
 ## Available Tools
 
 | Tool | Description |
 |------|-------------|
-| `list_projects` | List projects |
-| `get_repository` | Get repo |
-| `manage_issues` | Issue management |
-| `manage_merge_requests` | MR management |
+| `search_repositories` | Find repositories |
+| `get_file_contents` | Read repository files |
+| `create_issue` | Create an issue |
+| `create_merge_request` | Create a merge request |
 
 ## Configuration Example
 
+Select the hosted provider in your Octomind config and sign in with browser OAuth:
+
 ```toml
-[[mcp.servers]]
-name = "gitlab"
-type = "stdio"
-command = "npx"
-args = ["-y", "@yoda.digital/gitlab-mcp-server"]
-timeout_seconds = 60
-env = { GITLAB_URL = "your-value", GITLAB_PRIVATE_TOKEN = "your-value" }
-tools = []
+[capabilities]
+versioning = "gitlab-oauth"
 ```
+
+Use `gitlab` to keep the pinned stdio server and configure `GITLAB_PERSONAL_ACCESS_TOKEN` and `GITLAB_API_URL` for a self-managed instance. The hosted option connects only to GitLab.com and does not expose merge request or repository mutations.
 
 **Notes:** Supports self-hosted GitLab and gitlab.com.
 
 ## Links
 
-- [Homepage](https://www.npmjs.com/package/@yoda.digital/gitlab-mcp-server)
+- [Homepage](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/gitlab)

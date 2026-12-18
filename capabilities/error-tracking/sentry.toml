@@ -1,21 +1,18 @@
 # capabilities/error-tracking/sentry.toml
 # Capability: error-tracking
-# Provider: Sentry — official error tracking MCP server
+# Provider: Error Tracking (Sentry) — official hosted MCP
 # Title: Error Tracking (Sentry)
-# Description: Look up Sentry issues, error events, and releases to triage production errors via the Sentry MCP server. Needs SENTRY_ACCESS_TOKEN.
-
-[deps]
-require = ["sentry/sentry"]
+# Description: Investigate Sentry issues, error events, and releases with the official hosted MCP server using OAuth to access your Sentry organization.
+# https://mcp.sentry.dev/
+# Auth: Browser OAuth; no API key or local server required.
 
 [roles.mcp]
 server_refs = ["sentry"]
-allowed_tools = ["sentry:*"]
+allowed_tools = ["find_organizations", "find_projects", "search_issues", "search_errors", "get_issue_details", "search_issue_events", "get_event_stacktrace", "find_releases", "get_release_details"]
 
 [[mcp.servers]]
 name = "sentry"
-type = "stdio"
-command = "npx"
-args = ["-y", "@sentry/mcp-server@0.42.0"]
+type = "http"
+url = "https://mcp.sentry.dev/mcp"
 timeout_seconds = 60
-env = { SENTRY_ACCESS_TOKEN = "{{ENV:SENTRY_ACCESS_TOKEN}}" }
 tools = []
