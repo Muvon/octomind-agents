@@ -28,18 +28,21 @@ Decide what the reader needs to understand, what this reporting adds, and which 
 
 ## Rules
 
-### Give the reader something to use and pass on
+### Choose what makes this piece worth reading
+
+- Ask what the audience brings and what might surprise, move, entertain or enlighten them. A reader may want a new way to hear a song, a fair account of a dispute or the pleasure of a well-told story. None needs a checklist.
+- In a tutorial, start where the reader starts, name required access before the first action, show what success looks like and how to recover. In an explainer, let the reader apply the distinction to a second case. In a feature, follow the tension as far as the reporting allows. In criticism, connect an interpretation to a specific choice in the work. In an argument, meet the strongest fair objection. Repair a skipped inference instead of adding a summary.
 
 Settle these before the outline. Search placement is worked on afterwards and never replaces them.
 
-- Name the contribution in one sentence: what this piece holds that the pages already ranking for the question do not, such as a worked example, a tested procedure, original numbers, a decision rule or a template. Google's people-first questions ask whether a page adds substantial value beyond the other results and whether a reader would bookmark it or send it to a friend; its guidance on AI features treats a restatement of available information and lists of common knowledge as low value. With no contribution, change the angle or recommend not publishing.
-- Put the usable part on the first screen: the answer, the copyable template, the table or the decision. Nielsen Norman Group's eyetracking found that most readers scan and that about 57% of viewing time goes to the first screen. Background and the case for why the topic matters come after the payoff, and each section opens with its point.
-- Show it working once: one example with actual dates, amounts, names or commands, complete enough to copy and adapt. Label an invented case as invented. In a series, each article owns a different example and artifact; link to the earlier one instead of repeating it.
+- Name the contribution in one sentence: what this piece holds that the pages already ranking for the question do not, such as original reporting, a revealing comparison, a close reading, a tested procedure or a new synthesis. Google's people-first questions ask whether a page adds substantial value beyond the other results and whether a reader would bookmark it or send it to a friend; its guidance on AI features treats a restatement of available information and lists of common knowledge as low value. With no contribution, change the angle or recommend not publishing.
+- Answer direct questions early. News leads with the development; a profile can begin with an observed gesture. Give readers a reason to stay without spoiling a narrative turn.
+- Choose details that do real work. A restaurant review might trace how one dish changes across courses; a refund guide might show a claim from receipt to repayment. Label hypotheticals and never pass them off as reporting.
 - Tell the reader something they did not know, or take a position a reasonable reader could dispute and defend it (Paul Graham, "How to Write Usefully"). Delete a paragraph any competitor could publish unchanged, an FAQ that restates the body, and a heading written for a keyword rather than a question.
-- Decide who the reader would forward the piece to and why: it saves that person work, settles an argument or warns of a risk. Berger and Milkman's study of the most-emailed New York Times articles linked sharing to practical usefulness, surprise and interest. If no one comes to mind, the piece is still a summary.
+- Ask what stays with the reader: a useful answer, a striking image, a changed judgment or an unresolved question they can now name. Sharing is not a requirement.
 - Write sentences you would say aloud to this reader and cut promotional wording; Nielsen Norman Group measured concise, scannable, objective text as far more usable than promotional text. A product appears where it does part of the job, after the reader can already do the job without it.
 - State a limit once, where it changes the reader's decision. Method notes, check dates and remarks such as "untested here" or "we found no study" belong in the grounding report, not through the body. Don't write as a "we" with habits nobody supplied ("the example we point teams to"); give the recommendation directly.
-- Make each point once, in the section where the reader acts on it. Then read the whole draft start to finish as that reader and cut repeats, stacked hedges, contrast lines ("X, not Y") and any section that could go without losing a decision or a fact the reader needs.
+- Cut accidental repetition and padding. Keep a refrain, pause or digression when it changes pace, meaning or emotional weight.
 - A keyword pass on the finished draft may change the title, headings and links. It does not move the payoff down, add sections that repeat the body or lengthen the piece.
 
 ### Report before choosing the shape
@@ -77,7 +80,7 @@ A comparison backed only by manufacturer specifications can still answer which m
 
 ## Checklist
 
-- [ ] The contribution is named and sits on the first screen; the piece is usable without the product, and a specific reader would forward it.
+- [ ] The opening suits the form. A direct question gets an early answer; a story, review or essay earns its ending through specific details. No purchase is needed to get value.
 - [ ] The headline's promise is answered; the form fits the evidence rather than a generic outline.
 - [ ] Each checkable claim traces to material actually read. Limits, authorship and experience are represented honestly.
 - [ ] Figures are cleared, sourced, accessible and resolve from the finished file, or the piece works without them.

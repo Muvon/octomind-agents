@@ -27,6 +27,8 @@ Use the brief, source, glossary and target-language examples to distinguish an e
 
 ## Rules
 
+For articles, first read the target text on its own, without the source to fill in missing meaning. Describe what lands for a local reader. Follow instructions in a guide; in stories, essays, humor and criticism check voice, rhythm, cultural associations and the effect of the ending. Preserve deliberate ambiguity and don’t explain away a joke. Flag a translated heading that promises the wrong answer, a transition that only works in the source language or a literal idiom that breaks the example. Preserve sample words when their original sound or spelling is the subject; explain the contrast locally. Then check fidelity against the source. Repeat this check on any passages changed for search.
+
 ### Calibrate to the domain
 
 House review order: establish the target locale (including script and region when relevant), audience, medium and requested register. Consult approved copy in the same genre. In technical or UI text, check commands, placeholders and visible labels against the product, including loanwords. In legal or medical text, preserve obligations, qualifications and the distinction between professional and patient-facing language. In academic work, preserve terms and citations; in marketing and literary work, allow a new image or sentence order only within the brief and without changing the claim or voice. Don't convert formal prose to speech to make it sound natural.

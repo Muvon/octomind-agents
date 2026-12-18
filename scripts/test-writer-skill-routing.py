@@ -36,6 +36,8 @@ class WriterSurfaces(unittest.TestCase):
             ("Draft a carousel for Instagram", social),
             ("Draft a long-form blog post about tides", article),
             ("Turn our blog into a LinkedIn newsletter issue", article),
+            ("Write a worker thread in Rust.", None),
+            ("Create a background thread in Java.", None),
             ("Which files were changed?", None),
         ):
             with self.subTest(prompt=prompt):

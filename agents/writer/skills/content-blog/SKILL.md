@@ -26,15 +26,18 @@ An opinion is the conclusion the author draws, not permission to invent the prem
 
 ### Make the post worth the reader's time
 
+- Read the opening without the title. Would someone new to this topic know what the thing is, why someone might care and what draws them onward? Replace an abstract instruction with the moment the reader faces. Instead of “Limit context exposure,” try “Your colleague needs the agreed price. Should they also see the most you were willing to pay?”
+- Follow the thread the opening starts. A personal essay can return to an image with a different meaning; a humor piece can land a joke without explaining it. Use only supplied experience for first-person accounts. Read the last sentence of each section into the next opening. If the reader would ask “How did we get here?”, supply the missing reason or move the section. Cut the second explanation, not the detail that makes the first one understandable. Leave the reader with the answer, not an obligatory pitch.
+
 Settle these before drafting. Search placement is worked on afterwards and never replaces them.
 
 - Finish this sentence: after reading, the reader can do or now knows something the posts already ranking for the topic do not give them. Google's people-first questions ask whether a page adds value beyond the other results and whether a reader would bookmark it or send it to a friend. With no answer, change the angle or say the post is not worth publishing.
-- Lead with that part: the verdict, the copyable snippet, the number or the step. Most readers scan, and most viewing time goes to the first screen (Nielsen Norman Group), so context follows the payoff.
-- Include one concrete case with actual dates, amounts, names or commands, labelled as invented when it is. Posts in a series each get a different one.
+- Give a direct answer early when one was promised. A story can unfold; an essay can discover its point in the telling. Establish the stakes or voice early instead of announcing a lesson.
+- Choose a telling detail that belongs to this piece: a line from the work under review, a documented moment in a match, or a worked example in a guide. Label invented illustrations.
 - Say something the reader did not know or could disagree with (Paul Graham, "How to Write Usefully"). Cut a paragraph any competitor could publish unchanged, and a closing FAQ or summary that repeats the post.
-- Name who the reader would forward it to and why. If no one comes to mind, the post is still a summary.
+- Ask what lingers after the last line. Recognition, delight and a better question count as much as a practical answer.
 - State a limit once, where it changes the reader's decision; checking notes go in the editor's handoff. Don't write as a "we" with habits nobody supplied.
-- Make each point once, then read the post start to finish as the reader and cut repeats, stacked hedges and contrast lines ("X, not Y").
+- Read for rhythm and meaning. Cut accidental echoes; preserve a deliberate callback, contrast or refrain.
 - A product appears where it does part of the job, after the reader can do the job without it. A later keyword pass may change the title and headings; it does not move the payoff down or pad the post.
 
 ### Choose the lead and voice
@@ -53,7 +56,7 @@ Settle these before drafting. Search placement is worked on afterwards and never
 
 These are editorial procedures, not findings about reader engagement.
 
-1. Read the brief, any voice samples and author material. Ask once if the audience or evidence gap matters. With no defined audience, write for an interested nonspecialist. Start with a few targeted searches for the claim and its strongest counterexample, not a quota of surprising facts. If verification fails, request a source, narrow the statement or cut it. Turn the finding into one concrete takeaway with its limit; cite the underlying source beside the claim.
+1. Read the brief, any voice samples and author material. Ask once if the audience or evidence gap matters. With no defined audience, write for an interested nonspecialist. Start with a few targeted searches for the claim and its strongest counterexample, not a quota of surprising facts. If verification fails, request a source, narrow the statement or cut it. Let the evidence shape the piece. Cite factual claims where they appear; do not turn a scene or reflection into a lesson.
 2. Draft without an outline approval. The usual 600–1500 words is a commissioning range; follow the brief and stop when the point lands. For recurring posts, vary the approach under a stable series scope; decline a proposed shape that would require invention.
 3. Read for accuracy and voice. On revision, fix the requested passage without flattening the rest. Keep missing-asset notes and unresolved claims in the editor's handoff, not publishable copy. If essential evidence is missing, deliver as a draft, not ready to publish.
 4. Save to the requested path or `[post-slug].md`; use site frontmatter if requested. Return the post or the artifact handoff required by the workflow. Keep confirmed audience or voice lessons in memory with their context, not the post or a time-sensitive claim. Publishing requires separate approval.
@@ -64,7 +67,7 @@ A reader deciding whether to update needs the change, its consequence and a link
 
 ## Checklist
 
-- [ ] The post leads with something the reader can use or did not know, and a specific reader would forward it.
+- [ ] The lead gives this audience a reason to read and the ending delivers on it, whether through insight, feeling, humor or a usable answer.
 - [ ] The take belongs to the author; its factual premises, quotes and tests have identifiable sources.
 - [ ] The lead and ending fit this post; neither imitates a human voice with invented quirks or experiences.
 - [ ] Each image earns its place, resolves, is cleared and has the appropriate text alternative.
