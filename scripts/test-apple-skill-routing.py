@@ -22,8 +22,11 @@ class AppleSkillRouting(unittest.TestCase):
         swift_deps = tomllib.loads((tap / "capabilities/programming-swift/default.toml").read_text())["deps"]["require"]
         self.assertTrue(fetch_tools)
         self.assertTrue(swift_deps)
-        for role, skills in {"developer": ["programming-ios", "programming-osx", "programming-swift"],
-                             "designer": ["design-apple-apps"]}.items():
+        skills_by_role = {
+            "developer": ["programming-ios", "programming-osx", "programming-swift", "programming-swiftui"],
+            "designer": ["design-apple-apps"],
+        }
+        for role, skills in skills_by_role.items():
             manifest = tomllib.loads((ROOT / role / "default.toml").read_text())
             self.assertIn("webfetch", manifest["capabilities"])
             self.assertNotIn("programming-swift", manifest["capabilities"])
@@ -41,6 +44,7 @@ class AppleSkillRouting(unittest.TestCase):
             "ios": ROOT / "developer/skills/programming-ios",
             "swift": ROOT / "developer/skills/programming-swift",
             "mac": ROOT / "developer/skills/programming-osx",
+            "ui": ROOT / "developer/skills/programming-swiftui",
             "ux": ROOT / "designer/skills/design-apple-apps",
         }
         cases = [
@@ -52,6 +56,11 @@ class AppleSkillRouting(unittest.TestCase):
             ("Fix the focused document in our Mac desktop app", {"mac"}),
             ("Debug AppKit window restoration", {"mac"}),
             ("Review an iOS app and a macOS app side by side", {"ios", "mac", "ux"}),
+            ("Review a macOS app and an iOS app side by side", {"ios", "mac", "ux"}),
+            ("Review the code in our iOS app", {"ios", "ux"}),
+            ("Review the code in our macOS app", {"mac", "ux"}),
+            ("Review implementation of an iOS app", {"ios", "ux"}),
+            ("Review an implementation for a macOS app", {"mac", "ux"}),
             ("Adapt the iPad layout for smaller windows", {"ux"}),
             ("Critique the Mac toolbar with Apple HIG", {"ux"}),
             ("iPhone navigation design review", {"ux"}),
@@ -69,6 +78,55 @@ class AppleSkillRouting(unittest.TestCase):
             ("Redesign the desktop website at mobile breakpoints", set()),
             ("Product brief: Mac owners and iPhone users", set()),
             ("Fix the build", set()),
+            ("Build a native iOS and macOS app", {"ios", "mac"}),
+            ("Build a native macOS/iOS app", {"ios", "mac"}),
+            ("Build an app for iOS and macOS", {"ios", "mac"}),
+            ("Build an app for macOS and iPadOS", {"ios", "mac"}),
+            ("Build a SwiftUI app for iOS and macOS", {"ios", "mac", "ui"}),
+            ("Build a native SwiftUI app", {"ui"}),
+            ("Build an iOS SwiftUI app", {"ios", "ui"}),
+            ("Build an iOS and macOS SwiftUI app", {"ios", "mac", "ui"}),
+            ("Refactor the SwiftUI app for iOS and macOS", {"ios", "mac", "ui"}),
+            ("Fix the app for iOS and macOS", {"ios", "mac"}),
+            ("Fix the app for macOS and iOS", {"ios", "mac"}),
+            ("Build an app for iOS, iPadOS, and macOS", {"ios", "mac"}),
+            ("Build an app for macOS, iPadOS, and iOS", {"ios", "mac"}),
+            ("Build an app for iOS with a separate brief for macOS", {"ios"}),
+            ("Fix SwiftUI navigation state", {"ui"}),
+            ("Fix SwiftData migration", {"ui"}),
+            ("Implement a sectioned SwiftData query", {"ui"}),
+            ("Profile a SwiftUI list that hitches", {"ui"}),
+            ("Fix NavigationStack path restoration", {"ui"}),
+            ("Fix MainActor isolation in our loader", {"swift"}),
+            ("Explain Sendable diagnostics", {"swift"}),
+            ("Fix actor reentrancy when a task is cancelled", set()),
+            ("Explain actor reentrancy in Orleans", set()),
+            ("Explain actor isolation", set()),
+            ("Explain Swift actor reentrancy", {"swift"}),
+            ("Explain actor reentrancy in Swift", {"swift"}),
+            ("Fix actor reentrancy when a task is cancelled.", set()),
+            ("In Orleans, fix actor reentrancy when a task is cancelled.", set()),
+            ("Fix actor reentrancy when a task is cancelled in Orleans", set()),
+            ("Fix cancellation in Swift concurrency code", {"swift"}),
+            ("Fix @concurrent isolation in our loader", {"swift"}),
+            ("Fix concurrent writes in PostgreSQL", set()),
+            ("Debug a concurrent Rust queue", set()),
+            ("Explain TaskGroup in Python", set()),
+            ("Explain TaskGroup", set()),
+            ("Fix TaskGroup cancellation in Swift", {"swift"}),
+            ("Review SwiftUI code for view invalidation", {"ui"}),
+            ("SwiftUI previews crash after switching schemes", {"ui"}),
+            ("Review a SwiftUI design brief", set()),
+            ("Update the iOS SwiftUI design brief", set()),
+            ("Review the design brief for an app for iOS and macOS", {"ux"}),
+            ("Review SwiftUI navigation design", set()),
+            ("Product brief: SwiftData migration is on the roadmap", set()),
+            ("Design a native iOS and macOS app", {"ux"}),
+            ("Product brief: SwiftUI and SwiftData for iOS and macOS", set()),
+            ("Build the website and mention SwiftUI in the footer", set()),
+            ("Fix iOS Safari CSS on our landing page", set()),
+            ("Fix macOS shell completion for our Rust CLI", set()),
+            ("Ship the Swift Response newsletter", set()),
         ]
         compiled = {}
         for key, directory in skills.items():
@@ -81,15 +139,34 @@ class AppleSkillRouting(unittest.TestCase):
                     self.assertEqual(guard, "Package.swift)")
                     line = pattern + ")"
                 self.assertTrue(line.startswith("- match(") and line.endswith(")"), line)
-                compiled[key].append((re.compile(line[len("- match("):-1]), bool(sep)))
+                regex = line[len("- match("):-1]
+                # Python accepts extensions that the runtime's Rust regex rejects.
+                self.assertNotRegex(regex, r"\(\?(?:[=!]|<[=!])|\\[1-9]")
+                compiled[key].append((re.compile(regex), guard[:-1] if sep else None))
+
+        def matches(prompt: str, files: frozenset[str]) -> set[str]:
+            return {key for key, rules in compiled.items()
+                    if any((not guard or guard in files) and regex.search(prompt)
+                           for regex, guard in rules)}
+
         for prompt, expected in cases:
             with self.subTest(prompt=prompt):
-                self.assertEqual({k for k, rules in compiled.items()
-                                  if any(r.search(prompt) for r, guarded in rules if not guarded)}, expected)
-        for prompt, expected in [("Fix the build", True), ("Implement a parser", True),
-                                 ("Suggest lunch nearby", False)]:
-            with self.subTest(prompt=prompt, project="Package.swift"):
-                self.assertEqual(any(r.search(prompt) for r, _ in compiled["swift"]), expected)
+                self.assertEqual(matches(prompt, frozenset()), expected)
+        for project, prompt, expected in [
+            ("Package.swift", "Fix the build", {"swift"}),
+            ("Package.swift", "Implement a parser", {"swift"}),
+            ("Package.swift", "Fix actor reentrancy when a task is cancelled", {"swift"}),
+            ("Package.swift", "Fix actor reentrancy when a task is cancelled.", {"swift"}),
+            ("Package.swift", "Explain actor isolation", {"swift"}),
+            ("Package.swift", "Suggest lunch nearby", set()),
+            ("Package.swift", "Product brief: SwiftUI and SwiftData", set()),
+            ("Package.swift", "Fix SwiftData migration", {"ui"}),
+            ("App.xcodeproj", "Fix SwiftUI navigation state", {"ui"}),
+            ("App.xcodeproj", "Suggest lunch nearby", set()),
+            ("Cargo.toml", "Fix the build", set()),
+        ]:
+            with self.subTest(prompt=prompt, project=project):
+                self.assertEqual(matches(prompt, frozenset({project})), expected)
 
 
 if __name__ == "__main__":
