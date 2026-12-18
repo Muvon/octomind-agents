@@ -26,6 +26,8 @@ class WriterSurfaces(unittest.TestCase):
             ("Write a researched article about how to write a LinkedIn post", article),
             ("Write a researched article explaining a quote tweet", article),
             ("Draft a playful LinkedIn post announcing our launch", social),
+            ("I need you to draft a LinkedIn post about the launch.", social),
+            ("Draft a technical LinkedIn post about the launch.", social),
             ("Write a 900-word LinkedIn post", social),
             ("Turn our release notes into a long X thread", social),
             ("Write a LinkedIn post from our blog post", social),
