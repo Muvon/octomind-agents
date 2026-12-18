@@ -31,6 +31,7 @@ These are editorial formats, not claims about what earns reach.
 | Requested surface | Drafting decision |
 |---|---|
 | Short feed post, caption or bio | Give one supported point, scene or useful detail. Keep any qualification or disclosure that changes its meaning in the post itself. |
+| Short video and post copy | Identify the viewer's question or story tension, show the evidence or story turn, and deliver the payoff in the video. Keep any material condition beside the claim in the caption; don't make the viewer engage or leave to get the answer. |
 | Developed feed post, thread or carousel | Give the reader a reason to continue: a sequence, contrast or worked example. Make each part useful; place evidence and limitations beside the claim rather than only in the last installment. |
 | Platform article or newsletter issue | Use article-level research and structure and verify the venue's publishing rules. A feed introduction is a separate short draft, not a substitute for the piece. |
 

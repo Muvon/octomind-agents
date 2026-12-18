@@ -16,7 +16,7 @@ rules:
 
 ## Overview
 
-Captions support the audio and decide whether a short looks edited or amateur. Audio leads: most Reels views are sound-on, so captions serve the sound-off minority, noisy settings, accessibility, and search. This skill is the one caption pipeline: real word timings, a vetted renderer with platform-tuned presets, and a libass burn. It replaces hand-written frame-by-frame text drawing (PIL, moviepy, OpenCV) and plain `force_style` SRT burns, which produce the flat, mistimed captions viewers read as low effort.
+Captions make speech and meaningful sounds accessible when viewers can't hear them. This skill is the caption pipeline: real word timings, a vetted renderer with platform-tuned presets, and a libass burn. It replaces hand-written frame-by-frame text drawing (PIL, moviepy, OpenCV) and plain `force_style` SRT burns, which can miss the intended timing or style.
 
 ## Mental model
 
@@ -70,7 +70,7 @@ Transcription services that return text only can't time captions. An `.srt` inpu
 | `box` | TikTok-native white box, black text, active word red | Lo-fi, native creator look |
 | `clean` | Sentence case, 1–2 lines on a translucent box | 16:9 explainers, long-form, accessibility cuts |
 
-Override per brand with `--highlight "#RRGGBB"`, `--color`, `--outline-color`, `--case`, `--max-words`, `--size`. Keep one accent color per video and white text on a dark outline for contrast. Keep pages short: TikTok's creative guidance caps on-screen text at 5–10 words per second, and the default pages follow speech word by word.
+Override per brand with `--highlight "#RRGGBB"`, `--color`, `--outline-color`, `--case`, `--max-words`, `--size`. Keep one accent color per video and white text on a dark outline for contrast. Keep pages short and readable at phone size; the default pages follow speech word by word. TikTok's 5–10 words/sec is guidance for performance-ad overlays, not caption speed or a universal cap. Set captions to the audio and adjust grouping, layout or the edit if a cue is hard to read.
 
 ### Placement
 
@@ -87,8 +87,8 @@ Keep the block out of the 9:16 UI bands: Meta Reels reserves the top 14% and bot
 
 ### Captions and audio
 
-- Audio leads, captions support. Over 75% of Reels views are sound-on (Meta, 2024-11, official), so the script must work when heard; captions mirror it for the sound-off minority.
-- Don't write a hook that only works silently, and don't rely on the caption to deliver the hook the voice misses.
+- Sync captions to speech and meaningful sounds. Make essential information understandable with the sound off; if the cut uses narration, check that the spoken line also makes sense when heard.
+- Keep the editorial hook independent of captions; don't rely on captions to supply context missing from the opening.
 - For TikTok Search Ads, show keywords as on-screen text or overlays and put keywords in the title and description (TikTok Search Ads creative tips, 2026-01, official, ads-scoped). When the claim allows it, put the searchable topic keyword in the `--hook` line.
 
 ### Fonts
@@ -140,7 +140,7 @@ All five are SIL Open Font License. For a brand font, put its `.ttf`/`.otf` in `
 - [ ] Preset matches the format; one accent color.
 - [ ] Three extracted frames checked (face clear, block inside the safe zone, highlight on the spoken word), or reported to the user as unchecked.
 - [ ] `captions.ass`, `captions.srt`, and `vo.json` saved under `./video-out/<slug>/captions/`.
-- [ ] Script works heard; captions mirror the voice rather than carry the hook alone.
+- [ ] Essential information works muted; where used, narration makes sense when heard. Captions are readable at phone size, synchronized, and don't carry the hook alone.
 - [ ] Searchable topic keyword in the on-screen hook text when the claim allows it.
 
 ## Composition / References
@@ -149,5 +149,4 @@ All five are SIL Open Font License. For a brand font, put its `.ttf`/`.otf` in `
 - [ffmpeg `ass` and `subtitles` filters](https://ffmpeg.org/ffmpeg-filters.html#ass)
 - [TikTok creative best practices](https://ads.tiktok.com/help/article/creative-best-practices)
 - [Remotion captions](https://www.remotion.dev/docs/captions/)
-- [Meta for Developers: Reel ads](https://developers.facebook.com/blog/post/2024/11/07/unlock-the-power-of-reel-ads) — over 75% of Reels views sound-on (official, 2024-11).
 - [TikTok Search Ads creative tips](https://ads.tiktok.com/help/article/search-ads-creative) — keywords as on-screen text or overlays; keywords in title and description (official, ads-scoped, 2026-01).

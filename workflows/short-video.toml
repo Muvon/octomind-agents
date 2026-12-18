@@ -7,26 +7,27 @@
 # visuals are timed to the real audio and not to a guess. The cut is then checked
 # frame by frame in a second fix and review loop.
 #
-# Both reviews carry the checks that separate a video with a point of its own from
-# a mass-produced one: an angle the sources do not have, every fact traced to a
-# source, no slideshow, nothing reused without commentary.
+# Both reviews check the viewer promise, sourced evidence, original contribution
+# and a payoff the viewer can use or understand.
 #
 # Operates on the current directory, under ./video-out/<slug>/. Visuals are HTML
 # motion graphics and files the brief supplies; no paid generation step. Narration
 # is added only when the brief asks for it and a voice tool is available;
-# otherwise the video is text-led. Nothing is uploaded.
+# otherwise the video is text-led, with any planned supplied audio. Nothing is uploaded.
 #
 # Note: chains several agent runs — token/time-heavy by design.
 
-name        = "short-video"
-description = "Faceless video workflow for Shorts, TikTok and Reels: judged hook and script, motion graphics timed to narration, originality review, cover, post copy."
+name            = "short-video"
+description     = "Faceless video workflow for Shorts, TikTok and Reels: judged hook and script, motion graphics timed to narration, originality review, cover, post copy."
+entry           = "script"
+max_transitions = 7
 
 # ── 1. Write ⇄ judge loop ────────────────────────────────────────────────────
 [[steps]]
 name           = "script"
 loop           = true
 max_iterations = 3
-exit_when      = { output = "judge", matches = '(?m)^SCRIPT-PASS' }
+exit_when      = { output = "judge", matches = '^HOOK: [1-5]\r?\nSCRIPT-PASS[\r\n]*$' }
 
   [[steps.run]]
   name    = "write"
@@ -39,28 +40,53 @@ On a later round you receive the judge's findings: fix exactly those and change
 nothing else.
 
 Write script.md with these parts:
-- Angle: one sentence on what this video says that its sources and the channel's
-  earlier videos do not. Take it from the brief. If the brief gives none, propose
-  one and mark it as assumed.
-- Approach: the approach and the form picked for this video, different from
-  the ones the channel's recent videos used.
+- Viewer and payoff: who it's for, the question or tension they bring, and the
+  action, decision, insight or story outcome they get in this video.
+- Angle and approach: what the demonstration, observation, analysis or story adds
+  to its sources and any earlier videos named in the brief. Mark any assumed angle.
 - Hooks: five variants of the first two seconds, each with its line and what is
-  on screen.
-- Script: line by line, with the word count and the target duration.
-- Sources: every fact, number, quote and name in the script, with where it comes
-  from (the brief, a file the brief names, or a page you opened). Cut a claim
-  that has no source, or mark it `creator's claim` for the person to confirm.
+  on screen. This is the workflow's drafting window, not a platform rule.
+- Script: line by line, with word count and target duration. Show the evidence and
+  its relevant conditions before drawing a conclusion. For a review, show the
+  observed tradeoff, who it's for and what wasn't tested when it affects the
+  decision. Deliver the payoff before any useful next step or optional ad CTA from the brief.
+  Don't make the viewer follow, comment or click for the promised answer.
+- Sources: trace facts, numbers, quotes and names to the brief, a supplied file
+  or a page you opened. Don't invent experience or a result. Keep unverified
+  claims out of spoken and on-screen assertions, including the hook and payoff.
+  Log outstanding checks in the Sources section of script.md with each claim's
+  source and what needs confirming; use `creator's claim` only for claims the
+  creator actually supplied. These notes are for verification, not production copy.
 
 Before saving, check the script for AI writing tells and repeated openings, and
 fix what the check flags.
 
-Write beats.md: one row per beat with its start and end time, its line, what the
-viewer sees, and its source, exactly one of:
+Write beats.md: one row per beat after beat 1, and five alternative rows for
+beat 1. Give each row's start and end time, line, what the viewer sees, and
+exactly one source type:
 - motion: an HTML motion graphic (kinetic text, chart, diagram, list). Give the copy and the numbers.
 - footage: a video or image file the brief supplies. Give the file and the part used.
 
-State the platform, the aspect ratio (9:16 unless the brief says otherwise) and
-whether the brief asks for narration.
+For beat 1, give five complete alternatives numbered 1–5 to match script.md,
+all in the same planned hold and with the same transition into beat 2 (if any).
+For each, record the line, what is on screen, the motion composition direction
+or supplied footage file and segment, exact editorial overlay text or none,
+planned narration and any retained speech or meaningful sounds with their
+source segments, and the caption treatment (including existing captions or
+why none is needed). Make each hook work silently. Beats 2 onward are shared.
+The chosen variant replaces the entire draft opening, not just the spoken line.
+
+State the platform and aspect ratio (9:16 unless the brief says otherwise).
+Plan the full timeline within the brief's hard duration bounds, when given.
+In beats.md, record separately whether the brief asks for generated narration
+and the caption plan: synchronized captions by default unless the brief
+explicitly opts out. For each beat, identify planned narration, supplied speech
+and meaningful sounds to keep (with source segments for supplied audio); note
+any existing captions and which on-screen text is an editorial overlay rather
+than a caption. Mark beats with no audio needing captions. Plan the essential
+action, conditions and payoff to work without audio, with enough time to follow
+and read them. For narration, describe essential visual details that would
+otherwise go unexplained.
 
 End with the paths of script.md and beats.md.
 
@@ -89,17 +115,20 @@ files, never from the writer's report.
 </writer_report>
 
 Rubric, in order:
-1. Angle: the script adds commentary, analysis or a narrative of its own. It is not a reading of the source, a list of facts with no point, or the storyline of the earlier videos the brief lists with the words swapped.
-2. Facts: every fact, number, quote and name in the script is in the sources list. Nothing is invented.
-3. Hook: at least one of the five states the payoff or the tension within two seconds, in words the audience uses, with no greeting, channel name or setup before it.
-4. Body: each beat moves the point forward, no beat repeats the one before, and the last line lands the payoff and stops.
-5. Length: the word count fits the target duration at a natural speaking pace.
-6. No request for likes, follows or comments in exchange for something, and no promised result the sources do not support.
-7. Every beat marked `footage` names a file the brief supplies.
+1. Viewer and angle: the intended viewer and payoff are clear. The script adds a demonstration, observation, analysis or story of its own, not a reading of the source or a reskin of earlier videos.
+2. Evidence: trace facts, numbers, quotes and names to sources. Unverified claims belong only in the Sources section of script.md, with their source and what needs confirming, not in spoken or displayed assertions, including hooks and payoff. No invented experience or unsupported payoff. Show the relevant conditions with the result; a review explains the tradeoff and who it suits.
+3. Hook: all five first-beat alternatives are fully specified in beats.md and match their numbered script.md hooks. Pick the strongest that makes the payoff or tension clear within the workflow's two-second window, before any greeting or preamble, with and without audio.
+4. Body: each beat advances the point. The ending delivers the promised action, decision, insight or story outcome without padding or making the viewer engage or leave to get it.
+5. Length and access: the complete beat timeline meets the brief's hard duration bounds (e.g. 10–12s); never widen them with a tolerance. The lines fit their allotted holds at a natural pace where voiced. The visual sequence and text carry the essentials without audio and have time to be understood.
+6. CTA and claims: a next step, including an ad CTA, does not replace the payoff. No engagement bait or promised result beyond the evidence.
+7. Every beat or first-beat alternative marked `footage` names a file the brief supplies and identifies the segment used.
+8. The caption plan respects the brief, identifies supplied speech and meaningful sounds, and does not depend on whether generated narration is available.
 
-List each failing item with the exact fix. If every item passes, do not invent
-new criteria. End with exactly two lines: `HOOK: <number of the strongest
-variant>`, then `SCRIPT-PASS` or `SCRIPT-FAIL`. Nothing after them.
+If every item passes, reply with exactly two plain-text lines and nothing else:
+HOOK: <number of the strongest variant, one digit from 1 to 5>
+SCRIPT-PASS
+If any item fails or a required input cannot be read, list each failing item
+with the exact fix, then end with SCRIPT-FAIL. Do not include SCRIPT-PASS.
 """
 
 # ── 2. Narration ─────────────────────────────────────────────────────────────
@@ -109,20 +138,35 @@ role    = "producer"
 skills  = ["video-editing", "video-captions"]
 session = "fresh"
 prompt  = """
-Voice the judged script if the brief asks for narration. Read script.md at the
-path the writer names below, and open with the hook the judge picked.
+Voice the judged script if the brief asks for narration. Read script.md and
+beats.md at the paths the writer names below. Use the selected HOOK number's
+beat 1 narration line and audio plan instead of the draft opening.
 
-If the brief asks for no narration, or no voice tool is available, reply
+If the brief does not ask for narration, or no voice tool is available, reply
 `No narration.` and do nothing else: the video is then text-led and keeps the
-planned beat times.
+planned beat times. This status refers only to generated narration, not to
+supplied audio or the caption plan.
 
-Otherwise generate the narration, one audio file per beat, under
-./video-out/<slug>/vo/, all in one stock voice. Do not clone a person's voice.
-Then measure the word timings of the finished audio and save them next to it.
-Voice a line again when its audio runs more than a second past its beat.
+Otherwise, use only beats marked for generated narration in the effective plan
+after selecting the hook. If none are marked, reply `No narration.` and stop.
+Generate one audio file per generated-narration beat under ./video-out/<slug>/vo/,
+all in one stock voice. Do not clone a person's voice. Generate nothing for silent
+or supplied-audio-only beats. Measure each finished audio file's word timings and
+save them next to it. Verify each full duration is positive and fits its planned
+beat hold. For any overrun (even a 2.4s take for a 2s hook), retake at a natural
+pace and remeasure. Do not clip audio, arbitrarily speed it up or extend the
+beat. If the approved line
+cannot fit naturally, output only `RENDER-BLOCKED: <beat, measured duration,
+planned hold, and line to shorten>`; shorten and reapprove the line before rendering.
 
-End with the path and duration of each audio file and the path of the word
-timings.
+Only when every generated-narration beat has a fitting take and its audio and
+measured word-timing files exist and are readable, reply in plain text with
+VOICE-READY on the first line and one line per generated-narration beat
+(duration in seconds, paths starting ./video-out/):
+Beat <number> | <final audio path> | <duration>s | <measured word-timing path>
+If a required input, output or measurement is missing, reply only with one line:
+RENDER-BLOCKED: <affected beat, missing artifact or check, and fix>
+Do not use `No narration.` for a failed or incomplete generation.
 
 <brief>
 {{input}}
@@ -144,18 +188,31 @@ role    = "producer"
 skills  = ["video-motion-graphics", "video-spec-sheet"]
 session = "fresh"
 prompt  = """
-Build every beat marked `motion` as an HTML motion graphic at the plan's aspect
-ratio, 30 frames per second. Read script.md and beats.md at the paths the writer
-names below. Use their lines and numbers exactly, and put the hook the judge
-picked in the first beat. Add no label, number or name the script does not have.
+Read script.md and beats.md at the paths the writer names below and check the
+narration files when voiced. Use only the selected HOOK number's beat 1 source,
+line, editorial overlay, audio and caption plan, not the draft opening. Build
+every beat marked `motion` in that effective plan as an HTML motion graphic at
+the plan's aspect ratio, 30 frames per second. If the effective plan has no
+motion beats, reply only with `No motion beats.` Use the planned lines and
+numbers exactly. Add no label, number or name the script does not have.
 
-When narration exists, each beat lasts as long as its audio and its words appear
-on the measured word timings. Otherwise use the planned times. Keep text inside
-the safe area of the platform the plan names. Give neighbouring beats different
-layouts and entrances, so the video does not read as a slideshow. Look at still
-frames at phone size before the full render.
+Use measured word timings to sync spoken-word text, not to set shot length.
+Keep the planned beat holds even when narration ends early.
+Use the planned beat times where there is no generated narration.
+Follow the caption plan in beats.md. Keep editorial overlays distinct from
+captions and leave room for captions where needed. If synchronized text in the
+composition serves as a caption, identify it and its timing in the clip report
+so assembly does not duplicate it. Keep text inside the safe area of the platform
+the plan names. Give neighbouring beats different layouts and entrances, so the
+video does not read as a slideshow. Look at still frames at phone size before
+the full render.
 
-End with the path of each rendered clip and its size, frame rate and duration.
+Save and check each editable composition and rendered clip under
+./video-out/<slug>/. Reply in plain text with VISUALS-READY on the first line
+and one mapping line per motion beat (paths starting ./video-out/):
+Beat <number> | <editable composition path> | <rendered clip path> | <width>x<height> | 30 fps | <duration>s | <embedded caption text and timing, or none>
+If any required input or render artifact is missing or unusable, reply only
+with one line: RENDER-BLOCKED: <affected beat, blocker, and fix>
 
 <writer_report>
 {{write}}
@@ -179,14 +236,49 @@ session = "fresh"
 prompt  = """
 Cut the motion clips below and the footage the brief supplies into one video in
 the beat order of beats.md (its path is in the writer's report), at the plan's
-aspect ratio.
+aspect ratio. Use the selected HOOK number's complete beat 1 plan instead of
+the draft opening. For a footage hook, use that source and segment and apply
+its editorial overlay even when there is no narration. Use only the selected
+variant's line, overlays, planned audio and caption treatment. Verify the
+required footage, motion clips and generated narration files before editing.
+Check that the supplied mapping covers every motion beat in this effective
+plan; accept `No motion beats.` only when it confirms there are none.
+For VOICE-READY, verify the mapping has exactly one entry per generated-narration
+beat in the effective plan and no other entries. Verify each audio file's measured
+duration is positive, agrees with its reported duration and fits its beat hold;
+verify its word-timing file is readable. For `No narration.`, keep planned beat
+holds and retained supplied audio; do not expect generated voice files.
 
-With narration: lay it under the picture, mix to the platform's loudness target,
-and burn captions from the measured word timings. Without narration: the lines
-are already on screen, so add no captions. Add music only when the brief supplies
-the file or names a source the account may use.
+Lay any generated narration under the picture, retain the planned supplied speech
+and meaningful sounds, and mix to the platform's loudness target. Add music only
+when the brief supplies the file or names a source the account may use.
 
-Save the master under ./video-out/<slug>/cuts/.
+Follow the caption plan in beats.md. Once the cut and mix are locked, align one
+caption treatment to the actual cut: use measured word timings for included
+speech (generated or supplied) and time meaningful sound cues to the sounds.
+Reuse existing captions, including synchronized composition text, only if they
+match the retained audio and final timings and are allowed by the caption plan.
+Burn missing captions onto footage only. For built beats, flag any missing,
+incorrect, mistimed or opted-out composition captions for finish to fix at the
+source. In the handoff to finish, give the master path and carry forward the
+beat-to-composition and clip mapping, with each clip's source and final cut
+ranges and each flagged caption's target text and start/end times on the final
+cut timeline (or removal). Do not cover incorrect captions with a second layer
+or treat editorial overlays as captions. Flag any baked-in footage captions that
+cannot be corrected or conflict with an explicit opt-out.
+
+Save the master as an MP4 under ./video-out/<slug>/cuts/. Check that the master
+and all required source, clip and audio files are readable and the handoff is
+complete. Reply in plain text with these lines:
+ASSEMBLY-READY
+Master: <MP4 path starting ./video-out/>
+Beat <number> | <mapping, source and final cut ranges, and caption flags or none>
+Include one mapping line per beat with the repair details above. Identify the
+selected HOOK number and its source, overlay, audio and caption choices in the
+beat 1 line. Planned composition-caption repairs for finish belong in that
+handoff, not in a blocker.
+If any required input or output is missing or unusable, or the cut cannot be
+assembled, reply only with one line: RENDER-BLOCKED: <affected beat or stage, blocker, and fix>
 
 <brief>
 {{input}}
@@ -195,6 +287,10 @@ Save the master under ./video-out/<slug>/cuts/.
 <writer_report>
 {{write}}
 </writer_report>
+
+<judge>
+{{judge}}
+</judge>
 
 <narration>
 {{voice}}
@@ -210,7 +306,7 @@ Save the master under ./video-out/<slug>/cuts/.
 name           = "polish"
 loop           = true
 max_iterations = 3
-exit_when      = { output = "review", matches = '(?m)^REVIEW-PASS' }
+exit_when      = { output = "review", matches = '^(?:REVIEW-PASS|RENDER-BLOCKED: [^\s][^\r\n]*)[\r\n]*$' }
 
   [[steps.run]]
   name    = "finish"
@@ -218,16 +314,66 @@ exit_when      = { output = "review", matches = '(?m)^REVIEW-PASS' }
   skills  = ["video-editing", "video-captions", "video-motion-graphics"]
   session = "continue"
   prompt  = """
-Prepare the master cut under ./video-out/<slug>/cuts/ for review. On a later
-round you receive the reviewer's findings: fix exactly those, re-rendering a beat
-when a cut cannot repair it, and change nothing else.
+<assembly_report>
+{{assemble}}
+</assembly_report>
+
+Use assembly's master and beat map on the first round only. On later rounds,
+load ./video-out/<slug>/cuts/repair-map.md for the last reviewed master's path
+and current beat map. Verify it matches the master named in the previous
+handoff. Verify the current master, map and needed inputs are readable. Fix
+exactly the reviewer's findings without undoing prior repairs, re-rendering
+a beat when a cut cannot repair it.
+
+Preserve the selected HOOK number and its full plan, not the draft opening.
+Follow that variant's caption plan and the shared plan for later beats. Before
+exporting review, fix outstanding composition-caption flags in the editable
+source, re-render and reinsert the corresponding clips in their current mapped
+cut ranges. After retiming picture or audio, realign affected captions to the
+final audio at the source for built beats, or on footage as appropriate. Replace
+rather than burn or add a second layer over composition captions. If a required
+composition fix cannot be made, output only `RENDER-BLOCKED: <beat and fix>`.
 
 Then export the review set to ./video-out/<slug>/review/: one frame from the
 first second of each beat and one from its middle, named by beat number, the
 frame at 0.5 seconds as hook.png, plus probe.txt with the container, codecs,
-pixel format, size, frame rate and duration of the master.
+pixel format, size, frame rate and duration of the master. Give each reviewed
+export a new master filename and regenerate every review artifact from that exact
+file each round. Record its path in probe.txt and timing.md; in probe.txt list
+all extracted frames with their source master and exact final-cut timestamps.
+Record the actual first-beat source or composition, line, visible overlay and
+retained audio (or its absence) in timing.md. Check playback across the full
+selected hook window (from 0s through the earlier of 2s and the selected beat 1
+end). Record timestamped observations of the opening, when the hook lands with
+and without audio, and when any delayed overlay appears. Include timestamped
+frames showing the hook and any planned overlay not shown in hook.png, and list them with the other frames in probe.txt.
 
-End with the path of the master and of the review folder.
+Persist the new master path and its complete updated beat map in
+./video-out/<slug>/cuts/repair-map.md each round, including the selected hook,
+current sources, final cut ranges and remaining caption flags.
+
+Refresh review/timing.md for the exported master each round. Record each overlay
+and caption's beat, text, and visible start/end times from the actual final cut
+timeline. Alternatively, check the exported master in muted playback and record
+by beat (with timestamps) whether its overlays and captions stay visible long
+enough to read and follow the action.
+
+Separately verify caption sync after any retiming. For each captioned beat,
+record timestamped sound-on observations of the exported master comparing the
+visible captions to the speech and meaningful sounds, or compare the actual
+final audio's measured speech and sound-cue times with the visible caption times.
+Record the caption choice and why sync does not apply to any beat without required
+captions. If a required hold-time or sync check cannot be made, record
+`Timing unverified` for the affected beats and why; do not reuse a prior cut's
+evidence or substitute the planned beat times.
+
+After exporting, verify the master, repair-map.md, required frames, probe.txt
+and timing.md are present and readable. Report a missing or unusable artifact
+with only one line: RENDER-BLOCKED: <affected beat or stage, missing artifact, and fix>
+Otherwise reply in plain text with exactly these three lines:
+REVIEW-READY
+Master: <MP4 path under ./video-out/<slug>/cuts/>
+Review: <path ./video-out/<slug>/review/>
 
 <writer_report>
 {{write}}
@@ -241,9 +387,25 @@ End with the path of the master and of the review folder.
   readonly = true
   prompt   = """
 You are an independent reviewer in a fresh session. You did not make this video.
-Open every frame in the review folder named below, read probe.txt, and read
-script.md and beats.md at the paths in the writer's report. Judge from the frames
-and the files, never from the maker's report.
+If the maker report below starts with `RENDER-BLOCKED:`, repeat it verbatim
+and stop before looking for any files. There is no review set for this attempt.
+Otherwise require a REVIEW-READY handoff with Master and Review paths. Confirm
+that the exact master file exists by inspecting its directory entry; do not
+open the binary MP4. Open every required frame and read probe.txt in the review
+folder, and read script.md and beats.md at the writer's paths. Verify the probe
+names that exact master and lists each required frame with its matching source
+and timestamp. If the handoff is malformed, the master is absent, or a required
+frame, probe, script or beat plan is missing, unreadable or mismatched, reply
+only with one line:
+RENDER-BLOCKED: <affected beat or stage, missing or unusable item, and fix>
+Read timing.md and require it to name that same master and contain current
+final-cut evidence. Missing, stale or incomplete timing evidence is a review
+finding under the rubric below. Judge from these files, not the maker's report;
+for beat 1 use the full selected HOOK alternative, never the draft opening.
+
+<brief>
+{{input}}
+</brief>
 
 <writer_report>
 {{write}}
@@ -252,31 +414,41 @@ and the files, never from the maker's report.
 <maker_report>
 {{finish}}
 </maker_report>
+<judge>
+{{judge}}
+</judge>
 
 Rubric, in order:
-1. The file matches the plan: aspect ratio, length within 10%, H.264 video in MP4.
-2. hook.png shows the picked hook. No logo, greeting or blank frame comes before it.
-3. Every beat of beats.md is present, in order. On-screen words and numbers match script.md, and no label, number or name appears that the script does not have.
-4. Text is sharp and readable at phone size. Nothing is cut off, overlapping, outside the frame or under the platform's interface areas.
-5. With narration, captions match the script.
-6. It is not a slideshow: neighbouring beats differ in layout and motion, and the frames carry the script's point from the first beat to the last.
+1. The current master's probe matches the planned aspect ratio and H.264 video in MP4. Measured duration must satisfy the original brief's hard duration bounds (e.g. 10–12s); apply ±10% of the planned duration only when the brief gives no hard duration requirement.
+2. Check the selected hook's source and line against hook.png, any later hook frames, and timestamped opening observations across the full selected hook window (from 0s through the earlier of 2s and the selected beat 1 end). hook.png is a 0.5s preview, not a deadline. Verify the hook lands within that window with and without audio, any planned overlay appears as timed, and no logo, greeting or blank frame comes before the hook. Check audio and captions against the timing evidence, including a silent or caption-free opener when planned. Absent or unmatched evidence fails review.
+3. Every beat of the selected plan is present, in order. Editorial overlays match the selected hook and shared script, with no label, number or name the script does not have. The demonstration or story turn is visible, with material conditions and review tradeoffs intact.
+4. Text is sharp and readable at phone size. Nothing is cut off, overlapping, outside the frame or under the platform's interface areas. Use the final-cut hold intervals or timestamped muted playback observations in timing.md to check that overlays and captions can be read and processed. If timing evidence is absent, stale or incomplete, flag `Timing unverified` for the affected beats and end with REVIEW-FAIL. Planned times and sampled stills alone are not evidence of hold duration.
+5. The master follows the selected hook's caption plan and the shared beats' caption plan. Captions match the voiced script, retained supplied speech and meaningful sounds as applicable, without duplicates or confusion with editorial overlays; respect an explicit opt-out. Confirm sync using timestamped sound-on observations or actual final audio timings compared with visible caption times in timing.md. Muted playback can verify holds, not sync. Out-of-sync captions fail review. If required sync evidence is absent, stale or incomplete, flag `Timing unverified` for the affected beats and end with REVIEW-FAIL. With or without captions or narration, the visible sequence and text make the essential point understandable without audio.
+6. It is not a slideshow: neighbouring beats differ in layout and motion, and each advances the viewer's understanding or the story rather than padding it.
 7. Supplied footage appears with the commentary the script adds, and shows no other app's watermark or logo.
-8. The last beat holds the payoff, with no empty frames after it.
+8. The ending delivers the promised payoff without empty frames. A useful next step or an optional ad CTA from the brief may follow after the payoff, but it must not replace the answer or make the viewer engage or leave to get it.
 
-List each failing item with the beat number and the exact fix. If every item
-passes, do not invent new criteria. End with exactly one line: REVIEW-PASS or
-REVIEW-FAIL. Nothing after it.
+If every item passes, reply with exactly one plain-text line: `REVIEW-PASS`.
+If any item fails, list each failing item with the beat number and exact fix,
+then end with REVIEW-FAIL. Do not include REVIEW-PASS.
 """
 
 # ── 6. Package ───────────────────────────────────────────────────────────────
 [[steps]]
-name     = "disclosures"
-role     = "writer"
-skills   = ["content-disclosure"]
-readonly = true
-prompt   = """
+name        = "disclosure-gate"
+conditional = true
+condition   = { output = "finish", matches = '^REVIEW-READY\r?\nMaster: \./video-out/[^/\r\n]+/cuts/[^\r\n]+\.mp4\r?\nReview: \./video-out/[^/\r\n]+/review/[\r\n]*$' }
+on_match    = ["disclosures"]
+
+  [[steps.run]]
+  name     = "disclosures"
+  role     = "writer"
+  skills   = ["content-disclosure"]
+  readonly = true
+  prompt   = """
 Review the publication disclosures for the short described below. Use the script,
-beats and review files named in the reports. For the intended platform, identify
+beats and review files named in the reports. Consider only the selected HOOK
+variant for beat 1, not unused drafts. For the intended platform, identify
 paid relationships and AI-generated media separately. Give the required wording,
 placement and platform settings, or identify the missing fact that prevents a
 decision. Do not infer consent or treat an unresolved requirement as approval.
@@ -287,6 +459,12 @@ decision. Do not infer consent or treat an unresolved requirement as approval.
 <script_report>
 {{write}}
 </script_report>
+<judge>
+{{judge}}
+</judge>
+<maker_report>
+{{finish}}
+</maker_report>
 <review_report>
 {{review}}
 </review_report>
@@ -300,23 +478,26 @@ role    = "producer"
 skills  = ["video-thumbnails", "video-spec-sheet"]
 session = "fresh"
 prompt  = """
-The review loop is finished. Prepare the reviewed short for the platform the
-plan names, under ./video-out/<slug>/. Upload nothing.
+Prepare the reviewed short for the platform the plan names, under
+./video-out/<slug>/. Use the selected HOOK variant and reviewed cut, not the
+draft opening, for cover, post copy and source credits. Upload nothing.
 
 Make:
-- a cover for the platform, from a frame of the master.
-- meta/post.md: title where the platform has one, caption and hashtags, within the platform's limits.
-- meta/publish-checklist.md: the angle; each `creator's claim` the person must confirm; the disclosures, platform settings and unresolved questions from the editorial review below; the source of every footage file and of the music.
+- a cover for the platform, from a frame of the master that accurately signals the question, demonstration or story.
+- meta/post.md: title where the platform has one, caption and hashtags, within the platform's limits. Write for the viewer named in the script; match the reviewed cut's payoff and keep any material caveat beside the claim. Don't add unsupported claims or ask for engagement to get the answer.
+- meta/publish-checklist.md: the viewer, payoff and angle; every outstanding claim check from script.md, including each `creator's claim` with its source and what the person must confirm; the disclosures, platform settings and unresolved questions from the editorial review below; the source of every footage file and of the music. Do not promote unverified claims into the cover or post copy.
 
 Then report in under 150 words: the path of the master, its size, frame rate and
 duration, the paths of the cover and the two files, and what the person must
-check before publishing. If the final review does not end in `REVIEW-PASS`, start
-with one line — `Unverified: the reviewer still flagged items:` — followed by the
-remaining findings as a short list.
+check before publishing.
 
 <writer_report>
 {{write}}
 </writer_report>
+
+<judge>
+{{judge}}
+</judge>
 
 <maker_report>
 {{finish}}
@@ -330,3 +511,107 @@ remaining findings as a short list.
 {{disclosures}}
 </disclosure_checklist>
 """
+
+# ── Failure reports and routes ────────────────────────────────────────────────
+[[steps]]
+name     = "script-hold"
+role     = "producer"
+readonly = true
+prompt   = """
+Report that the script did not receive a final SCRIPT-PASS and production did
+not start. Use the final judge report below to list the remaining fixes in order,
+or flag a missing or malformed verdict and say what must be checked. Do not create
+or modify files.
+
+<final_judge>
+{{judge}}
+</final_judge>
+"""
+
+[[steps]]
+name     = "review-hold"
+role     = "producer"
+readonly = true
+prompt   = """
+Report that packaging was withheld. Lead with any RENDER-BLOCKED report and
+the needed fix. Otherwise list the review's outstanding fixes by beat, or flag
+a missing or malformed maker handoff or review verdict and say what must be
+checked. Use only the reports below; do not look for, create, reuse or present
+any files as deliverables.
+
+<maker_report>
+{{finish}}
+</maker_report>
+
+<final_review>
+{{review}}
+</final_review>
+"""
+
+# Loop exhaustion is not approval. Route on the final verdict, not loop completion.
+[[edges]]
+from = "script"
+to   = "voice"
+when = { output = "judge", matches = '^HOOK: [1-5]\r?\nSCRIPT-PASS[\r\n]*$' }
+
+[[edges]]
+from = "script"
+to   = "script-hold"
+
+# Advance only on a complete handoff; otherwise end with the stage's report.
+[[edges]]
+from = "voice"
+to   = "visuals"
+when = { matches = '^(?:No narration\.|VOICE-READY(?:\r?\nBeat [1-9][0-9]* \| \./video-out/[^/|\r\n]+/[^|\r\n]*[^/|\s] \| [0-9]+(?:\.[0-9]+)?s \| \./video-out/[^/|\r\n]+/[^|\r\n]*[^/|\s])+)[\r\n]*$' }
+
+[[edges]]
+from = "voice"
+to   = "$end"
+
+[[edges]]
+from = "visuals"
+to   = "assemble"
+when = { matches = '^(?:No motion beats\.|VISUALS-READY(?:\r?\nBeat [1-9][0-9]* \| \./video-out/[^/|\r\n]+/[^|\r\n]*[^/|\s] \| \./video-out/[^/|\r\n]+/[^|\r\n]*[^/|\s] \| [1-9][0-9]*x[1-9][0-9]* \| 30 fps \| [0-9]+(?:\.[0-9]+)?s \| [^\s][^\r\n]*)+)[\r\n]*$' }
+
+[[edges]]
+from = "visuals"
+to   = "$end"
+
+[[edges]]
+from = "assemble"
+to   = "polish"
+when = { matches = '^ASSEMBLY-READY\r?\nMaster: \./video-out/[^/\r\n]+/cuts/[^\r\n]+\.mp4(?:\r?\nBeat [1-9][0-9]* \| [^\s][^\r\n]*)+[\r\n]*$' }
+
+[[edges]]
+from = "assemble"
+to   = "$end"
+
+[[edges]]
+from = "polish"
+to   = "disclosure-gate"
+when = { output = "review", matches = '^REVIEW-PASS[\r\n]*$' }
+
+[[edges]]
+from = "polish"
+to   = "review-hold"
+
+[[edges]]
+from = "disclosure-gate"
+to   = "package"
+when = { output = "finish", matches = '^REVIEW-READY\r?\nMaster: \./video-out/[^/\r\n]+/cuts/[^\r\n]+\.mp4\r?\nReview: \./video-out/[^/\r\n]+/review/[\r\n]*$' }
+
+[[edges]]
+from = "disclosure-gate"
+to   = "review-hold"
+
+[[edges]]
+from = "package"
+to   = "$end"
+
+[[edges]]
+from = "script-hold"
+to   = "$end"
+
+[[edges]]
+from = "review-hold"
+to   = "$end"

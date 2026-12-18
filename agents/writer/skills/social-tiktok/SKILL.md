@@ -16,11 +16,11 @@ Write a TikTok that can be filmed or assembled: the first frame, spoken lines, d
 
 ## Mental model
 
-TikTok for Business's Creative Best Practices for TikTok Ads uses a hook, body and close. Borrow that structure when it helps the viewer follow a demonstration; ad guidance doesn't set organic runtime, opening seconds or completion targets.
+TikTok for Business's Creative Best Practices for TikTok Ads uses a hook, body and close. Borrow that structure when it helps the viewer follow a demonstration; ad guidance doesn't set organic thresholds. TikTok Newsroom’s “TikTok Next 2026: Our Trend Forecast for the Year Ahead” (January 2026) emphasized real stories and process: use it as a creative hypothesis, not policy. TikTok for Business’s TikTok Next trend report page rolls forward to the latest forecast.
 
 ## Rules
 
-- For a demo, pair the opening line with the actual fault or result. Show the input, action, output and any condition that changes its meaning. For a buyer question, quote or paraphrase the real question and show the answer. For an object comparison, still images may do the job. These are house applications of creative guidance.
+- Start from a real viewer question; Creator Search Insights surfaces searched topics and content gaps where available, not guarantees of demand or reach (TikTok Newsroom, “Get inspired with Creator Search Insights,” March 2024). Pair the opener with the actual fault or result; show the input, action, output and any condition that changes its meaning. For a review, show who it suits and an observed tradeoff. Leave a usable answer or decision in the clip; keep the same scope in the caption instead of asking for engagement to unlock the answer.
 - Separate spoken lines, overlay, caption, sound cue and optional next step. Preview text clear of the interface and read the line aloud. Correct subtitles and supply photo descriptions where available (TikTok Newsroom, Building an Accessible and Inclusive TikTok; W3C WAI media guidance).
 - Name what viewers can see. Use a relevant tag to identify the subject, not to promise search placement. TikTok's How TikTok recommends videos #ForYou describes personalized interactions and video information, not a fixed test audience or recipe.
 - TikTok Business Help, How to turn on the Commercial Content Disclosure setting in TikTok: for promotion turn on disclosure and select Your brand or Branded content as applicable. TikTok's Commercial use of music on TikTok recommends the Commercial Music Library for promotion because general music licenses do not cover commercial use. Integrity and Authenticity requires labeling realistic AI-generated or significantly edited scenes or people and prohibits harmful or misleading uses even with a label.

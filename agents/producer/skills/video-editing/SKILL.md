@@ -27,7 +27,7 @@ It does not cover generating new footage or avatar ads, long-form explainers, or
 
 An edit is a chain of files, each the output of one decision: transcript → edit decision list → cut → reframe → visual rhythm → audio mix → loudness → captions → encode. Every step writes into `./video-out/<slug>/`, so any step can be redone without redoing the rest.
 
-Native beats polished on short-form feeds: TikTok's own guidance asks for content that is not overly polished, and practitioners report that more distinct variants beat more polish on one. Spend effort on the story (hook, payoff, pacing), captions, and variants, not on effects.
+TikTok recommends testing a DIY or not overly polished look for its performance ads; match the look to the brief and placement. Spend effort on the story (hook, payoff, pacing), planned captions, and distinct variants, not on effects.
 
 Don't write custom frame-by-frame pipelines (moviepy, PIL, OpenCV loops). Every step below has a tested command; compose those.
 
@@ -45,27 +45,27 @@ The request names one operation on an existing file (burn these exact text lines
 ### Footage → short
 
 1. Ingest: locate the footage (paths given, or `./video-out/<slug>/raw/`), copy sources into `raw/`, probe resolution, frame rate, rotation, duration and loudness. Ask only for what is missing: platform(s), goal, organic or paid, CTA, brand font and colors, a reference edit to match. Defaults: 9:16 master, `pop` captions. If the footage is unusable (clipped audio, wrong orientation, too short for the brief), say what is wrong and the fix before editing.
-2. Transcribe the raw audio with word timestamps (`whisper-ctranslate2 ... --word_timestamps True --output_format json`). Read it and write `./video-out/<slug>/edit.md`: the hook line for the first 1.5–3 s, the payoff, the last line (written with the hook: end right after the payoff, loop-friendly), mid-video re-hook points at likely drop-off moments, keep ranges, cuts (flubs, repeats, filler, dead context) with timestamps and reasons, emphasis words for punch-ins, cutaway slots and what each shows, and the on-screen hook text. For a trend adaptation or repost, add the transformation: what the cut adds that the source does not.
+2. Transcribe the raw audio with word timestamps (`whisper-ctranslate2 ... --word_timestamps True --output_format json`). Read it and write `./video-out/<slug>/edit.md`: the opening hook line (e.g. in the first 1.5–3 s), the payoff, the last line (written with the hook: end right after the payoff, loop-friendly), mid-video re-hook points at likely drop-off moments, keep ranges, cuts (flubs, repeats, filler, dead context) with timestamps and reasons, emphasis words for punch-ins, cutaway slots and what each shows, and the on-screen hook text. Record the caption plan: any explicit opt-out, retained speech and meaningful sounds, existing captions, and which text is editorial. For a trend adaptation or repost, add the transformation: what the cut adds that the source does not.
 3. Show `edit.md` and wait for approval before cutting.
 4. Clean the voice if it was recorded on a phone or in a room (voice cleanup recipe; a voice isolation tool only for heavy noise, on the final selects).
 5. Cut: `auto-editor raw/clip.mp4 --margin 0.15s --cut A,B --cut C,D -c:v libx264 -crf 16 -o work/cut.mp4` — silence removal plus one `--cut` per flub range from `edit.md` (`3.2sec,3.6sec`). Keep 0.1–0.2 s of air so speech still breathes.
 6. Reframe to the target aspect: face-centred crop for talking heads, blurred fill for screens and wide shots.
-7. Visual rhythm: a visual change every 2–3 s. Hard 110–120% punch-ins on emphasis words (times from the transcript), b-roll cutaways of 1–3 s showing the product in use (the user's b-roll first, then Pexels via `searchVideos` / `downloadVideo`, otherwise list the gap), text cards for numbers and lists. The speaker's face carries the hook.
+7. Visual rhythm: cut when the viewer needs a change; hold the evidence and text long enough to follow. Examples: changes every 2–3 s, hard 110–120% punch-ins on emphasis words (times from the transcript), b-roll cutaways of 1–3 s showing the product in use (the user's b-roll first, then Pexels via `searchVideos` / `downloadVideo`, otherwise list the gap), and text cards for numbers and lists. For talking heads, the speaker's face can carry the hook.
 8. Audio: SFX on cutaway entries only (one whoosh or pop, not every cut; generated with `music` when no library exists). Music bed ducked under the voice, or none for UGC-style; licensed or generated music only.
 9. Loudness: two-pass to -14 LUFS integrated, -1 dBTP.
-10. Captions and hook box: run `video-captions` on the mixed file, only after the cut and the mix are final. Presets: `pop` default, `box` for a native lo-fi look, `clean` for 16:9. Add the `--hook` text, burn, write the SRT sidecar.
-11. Encode to the verified target placement spec; export 4:5 and 1:1 cut-downs re-captioned at their size; render the cover with `video-thumbnail render <hook frame> --format reels --layout top --text "<hook text>"` (a 16:9 cut also gets a `--format youtube` thumbnail).
-12. QA: watch the whole cut once, then open frames at the hook, every cutaway, the CTA, and the cover preview; check loudness and the caption script's safe-zone warnings. If an image can't be read, list the frame files for the user and say what is unverified.
+10. Captions and hook box: follow the caption plan. For captioned cuts, run `video-captions` only after the cut and mix are final; use measured word times for retained speech and cue times for meaningful sounds. Presets: `pop` default, `box` for a native lo-fi look, `clean` for 16:9. Write the SRT sidecar; place or correct timed captions in built compositions and burn only onto footage. Do not duplicate existing captions; flag any baked-in captions that conflict with an opt-out and cannot be removed. The editorial hook box is independent of captions: use `--hook` when running the caption tool, or place it in the edit when not.
+11. Encode to the verified target placement spec; export 4:5 and 1:1 cut-downs, rechecking caption timing against each final mix and layout at each size where planned. Bundle caption files only for captioned cuts. Render the cover with `video-thumbnail render <hook frame> --format reels --layout top --text "<hook text>"` (a 16:9 cut also gets a `--format youtube` thumbnail).
+12. QA: watch each final cut, then open frames at the hook, every cutaway, the CTA, and the cover preview. Check loudness, caption safe zones and caption script warnings where applicable. Check readability and that the essentials work muted; separately verify caption content and sync against the final audio using timestamped sound-on playback or measured timings. If an image can't be read, list the frame files for the user; flag missing hold or sync evidence as `Timing unverified` rather than passing the cut.
 
 ### Edit conventions
 
-Defaults, with the strength of their evidence. Let the account's own retention and hook-rate data overrule them.
+Examples, with the strength of their evidence, not organic timing mandates. Let the story, readable holds and the account's own retention and hook-rate data guide the cut.
 
-| Convention | Default | Evidence |
+| Convention | Example or guidance | Evidence |
 |---|---|---|
-| Hook | Spoken hook and on-screen hook text in the first 1–3 s; product or brand visible by 3 s | TikTok creative guidance |
-| Captions | Always, word-timed, inside the safe zone; audio leads, captions support | Platform guidance (most views sound-on; captions serve the rest and search) |
-| On-screen text pace | 5–10 words per second at most | TikTok creative guidance |
+| Hook | Draft spoken and on-screen hooks in the first 1–3 s when the format uses both. For TikTok performance ads, introduce the proposition within 3 s; showing the product or brand is one way. | Drafting example; TikTok performance-ad guidance for proposition timing |
+| Captions | Social shorts: sync speech and meaningful sounds by default unless the brief opts out; other formats: caption or subtitle when requested. Keep captions readable and inside the safe zone. | Producer caption plan |
+| On-screen text pace | TikTok suggests 5–10 words/sec for performance-ad overlays. Treat it as an overlay example, not a caption speed or universal cap; cut text or extend the hold if it isn't readable at phone size. | TikTok performance-ad guidance |
 | Ending | Ads: CTA on a held frame or card, not a fade. Organic: end right after the payoff, last frame flows back into the hook | TikTok-cited recall data; practitioner |
 | Length | By platform and goal (next section); ad length follows the platform's ad spec and the creative test | Measured, per platform |
 | Visual change | Every 2–3 s | Practitioner |
@@ -73,7 +73,7 @@ Defaults, with the strength of their evidence. Let the account's own retention a
 | B-roll | 20–40% of runtime, 1–3 s each, product in use | Practitioner and vendor |
 | SFX | Only on cutaway entries and reveals | Practitioner |
 | Music | Ducked under voice; about -18 dB or off for UGC | Practitioner |
-| Look | Native, lo-fi framing beats studio gloss on TikTok | TikTok creative guidance |
+| Look | Test a DIY or not overly polished look for TikTok performance ads if it suits the brief. | TikTok performance-ad guidance |
 
 ### Length by platform and goal
 
@@ -89,7 +89,7 @@ Descriptive data, not targets; let the account's own retention overrule it, and 
 
 - Hook swaps: same body, new first 1.5–3 s (new spoken line, new opening shot, or new hook text). Ship 3–5 clearly different hooks, not wording tweaks, plus distinct concepts (different angle, format, or opening scene): Jon Loomer's Meta Andromeda guidance says ad variations should differ significantly, not subtly, so concept variety is what widens the test (directional).
 - Re-cuts: length variants from the same selects, chosen by platform and goal; tighter pacing; a different CTA.
-- Resizes: 9:16 master, then 4:5 and 1:1 for feeds, re-captioned at each size.
+- Resizes: 9:16 master, then 4:5 and 1:1 for feeds; re-caption at each size only where planned.
 - Claims and the offer stay exactly as approved.
 - Name every file `YYYYMMDD_concept_angle_hookID_format_len_vN` (e.g. `20261024_founder_pain_h3_9x16_30s_v1.mp4`) and list each variant in `meta/variants.md` with what changed.
 
@@ -145,13 +145,13 @@ Keep generation loss low: intermediates at `-crf 16 -preset veryfast`, one final
 
 - [ ] `edit.md` written before cutting: hook, payoff, keep ranges, cuts with reasons.
 - [ ] Cuts made with auto-editor and recipes; no custom frame-processing code.
-- [ ] Hook spoken and shown in the first 3 s; product or subject visible early.
-- [ ] Visual change about every 2–3 s; cutaways show the product in use.
+- [ ] Hook and subject clear early (e.g. in the first 3 s); essential information works without speech.
+- [ ] Visual changes serve the story (e.g. every 2–3 s); cutaways show the product in use where relevant.
 - [ ] Voice clear over music; loudness about -14 LUFS, true peak ≤ -1 dBTP.
-- [ ] Word-timed captions on the final mix, inside the safe zone.
-- [ ] Encode verified for the target placement; cut-downs re-captioned; cover frame saved.
+- [ ] Caption plan followed on each cut, including opt-outs; where captioned, no duplicates, readable holds inside the safe zone, and speech and sound cues verified against the final mix.
+- [ ] Encode verified for the target placement; only captioned cuts include caption files; cover frame saved.
 - [ ] Variants named by the convention and listed in `meta/variants.md`.
-- [ ] Length chosen for the platform and goal; organic ends right after the payoff and loops into the hook.
+- [ ] Length chosen for the platform and goal; organic delivers the payoff without padding and can loop where it suits the ending.
 - [ ] Variants include distinct concepts, not only hook swaps.
 - [ ] After posting: retention drop-off second found and re-cut or re-hook done.
 

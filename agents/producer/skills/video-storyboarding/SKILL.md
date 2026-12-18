@@ -25,9 +25,9 @@ This skill turns a brief or a finished script into a frame-accurate storyboard: 
 
 ### Workflow
 
-1. Intake. Read the script at `./video-out/<slug>/script.md` if one exists. If not, ask for the brief (product, audience, platform, length, framework, hooks), or ask the user to provide or generate the script first. Recall brand voice and tone notes from memory.
-2. Use the first beat to show or state the concrete hook. Verify aspect, fps, safe zones and caption position for the placement. Match pacing to the script’s framework (an HSO body is longer than a PAS body), and carry the approved tone into the voiceover direction.
-3. Decompose the script into discrete beats. One beat = one camera setup or one cut; if you write "and then…" inside a beat, it's two beats. Typical short-form: 8–18 beats per 30 s; long-form: about 15–30 beats per minute. Self-correct: fewer than 8 beats in 30 s means stretch one or two; more than 18 means collapse adjacent ones.
+1. Intake. Read the script at `./video-out/<slug>/script.md` if one exists. If not, ask for the brief (subject, audience, platform, length, and any framework or hook), or ask the user to provide or generate the script first. Recall brand voice and tone notes from memory. A framework is optional for non-ads.
+2. Use the opening beat to orient viewers and make the reason to keep watching clear. Verify aspect, fps and safe zones for the placement. For social shorts, reserve a safe-zone caption area and plan captions synchronized to speech and other audio needed for understanding unless the brief explicitly says otherwise; for other formats, follow the brief. Plan voiceover, music or sound effects only when they serve the story; carry the approved tone into any voiceover. See [W3C WAI on planning accessible audio and video](https://www.w3.org/WAI/media/av/av-content/) and [synchronized captions](https://www.w3.org/WAI/media/av/captions/).
+3. Break the script into beats at meaningful changes in action or information. Use one camera setup or cut per shot entry; split an “and then” when the framing, action or cue changes. A 1.5–3s opening, 8–18 beats per 30s for a short or 15–30 beats per minute for long-form are optional drafting examples, not quotas. Hold each setup long enough to read, follow a step or understand a result. Cut or combine beats that add nothing; never pad or speed through a needed hold to hit a count.
 4. Design each beat: framing (close / medium / wide), motion (static, zoom-in, push-in, whip-pan, handheld, dolly), subject, on-screen text and position, transition into the next beat, audio cue. Present the beat list and wait for sign-off before generating frames.
 5. Music and sound design: brief the soundtrack (genre / BPM / mood / where it ducks) and the SFX layer (whooshes on cuts, risers on the offer, impacts on stat reveals).
 6. Asset checklist: enumerate every asset that must exist before render: stock clips (Pexels), AI-generated frames, AI-generated clips, voiceover lines, music track, captions.
@@ -65,47 +65,62 @@ Save to `./video-out/<slug>/storyboard.md`:
 
 ## Beats
 
-### Beat 01 — <name> · 0:00–0:01.5 · Hook
-- Framing: <close-up | medium | wide | extreme close>
-- Subject: <person | product | text | screen | b-roll>
-- Camera: <static | zoom-in 0→100 | push-in | whip-pan | handheld>
-- On-screen text: `<text>` — position: <upper-third center | center | etc.>
-- Voiceover: "<line>"
-- Transition out: <hard cut | whip-pan | match-cut | dip-to-white>
-- Audio cue: <SFX, music swell, drop>
-- Reference frame: `frames/beat-01.png` (or "tbd")
-- Generation source: <stock | flux | recraft-svg | video-gen-i2v | live-action>
+### Beat 01 — Fit question · 0:00–0:01.5 · Hook
+- Framing: overhead close-up.
+- Subject: rigid lunchbox at the bag opening.
+- Camera: short push-in toward the rim.
+- On-screen text: `Will it fit?` — upper third, clear of the bag opening.
+- Voiceover: “Will it fit?”
+- Transition out: hard cut to the tape across the rim.
+- Audio cue: duck the bed under the question.
+- Reference frame: `frames/beat-01.png` if approved and generated; otherwise TBD.
+- Generation source: live-action shot; record the reference source separately if generated.
 
-### Beat 02 — …
+### Beat 02 — Measure the opening · 0:01.5–0:04 · Test condition
+- Framing / subject: macro on the tape across the inner rim of the bag.
+- Camera: static; hold the scale readable before the cut.
+- On-screen text: `Opening, not exterior` — upper third, clear of tape and captions.
+- Voiceover: “Measure the opening, not outside.”
+- Transition out: hard cut to the overhead packing attempt on the action.
+- Audio cue: duck any bed under the line; no SFX over the measurement.
+- Reference frame: TBD if requested. Generation source: live-action.
 
-### Beat NN — CTA · X:XX–end
+### Beat 03 — Packing attempt · 0:04–0:08 · Demonstration
+- Static medium overhead on box insertion and zip attempt, bottle visible in the side pocket. Overlay: `Bottle in side pocket` in the upper third. VO: “Try it with the bottle in.” Cut on the zip pull to the comparison; keep the real handling sound below VO.
+
+### Beat 04 — Hold the observed zip result · 0:08–0:12 · Payoff
+- Side close-up on the actual zip attempts; match-cut at the same zipper position to compare bottle placements. Overlay: `Try bottle inside if it catches` in the upper third. VO: “If it catches, try the bottle inside.” Hold the result with the original zip sound. End here unless the brief calls for the ad CTA.
+
+### Beat 05 — Hold on the size guide · 0:12–0:16 · CTA (illustrative ad ending only)
+- Static screen insert on the approved size guide. Center `Size guide` clear of captions; VO: “Check the size guide.” Hold the CTA and end without another cutaway.
 
 ## Music brief
 
 - Genre: <e.g. minimal techno | lo-fi hip-hop | cinematic riser>
 - BPM: <range>
 - Energy curve: <flat | rises into offer | drops at hook then rises>
-- Mix: ducks -8 dB under VO, full at silent beats and at the offer
+- Mix: try ducking the bed by 8 dB under VO; listen back for clear speech and meaningful sounds. Bring the bed back only where it helps.
 - Track sources, in order of preference: ElevenLabs Music → curated stock library
 
 ## Sound design layer
 
 | t | SFX | Reason |
 |---|---|---|
-| 0:00 | whoosh + sub-impact | hook reveal |
-| 0:03 | riser | building toward problem |
-| 0:18 | drop + texture | solution reveal |
-| 0:28 | UI click | CTA emphasis |
+| 0:01.5 | none | Keep the measurement line clear on the cut. |
+| 0:04–0:12 | original handling and zip sounds | Let viewers hear the actual attempts; caption if meaningful. |
+| 0:12 | optional UI click on ad cut | Mark the size-guide reveal only if it doesn't mask the CTA. |
 
 ## Asset checklist
 
 | ID | Beat | Type | Source | Status |
 |---|---|---|---|---|
-| F01 | 01 | still | flux | TODO |
-| C02 | 02 | clip | video-gen-i2v from F01 | TODO |
-| V01 | 01–14 | voiceover | elevenlabs | TODO |
-| M01 | full | music | elevenlabs | TODO |
-| S01 | 01,03,18,28 | sfx | local lib / freesound | TODO |
+| F01 | 01 | optional reference still | approved generation or supplied frame | TBD |
+| C01 | 01–04 | clips | live-action packing test | TODO |
+| V01 | 01–04 (+05 for ad) | voiceover | approved recording | TODO |
+| M01 | full | optional music | approved track | TBD |
+| S01 | 03–04 | production sound | original handling and zip audio | TODO |
+| T01 | 01–04 (+05 for ad) | captions | sync to final audio | TODO |
+| C05 | 05 (ad only) | screen insert | approved size-guide capture | TBD |
 ```
 
 Save the asset checklist as a standalone file too: `./video-out/<slug>/asset-checklist.md` (same table, expanded with prompts and seeds for each generated asset).
@@ -113,8 +128,8 @@ Save the asset checklist as a standalone file too: `./video-out/<slug>/asset-che
 ## Checklist
 
 - [ ] Script read, or the brief confirmed.
-- [ ] One beat per camera setup; beat count in range for the length.
-- [ ] One aspect ratio across all beats; text inside the safe zone.
+- [ ] Opening orients the viewer; beat times cover the approved runtime without gaps or padding and leave time to read and understand each step or story turn.
+- [ ] One aspect ratio across all beats; text inside the safe zone; synchronized captions planned for meaningful audio in social shorts unless the brief says otherwise.
 - [ ] Beat list approved before any frame generation.
-- [ ] Music brief, sound design layer and asset checklist complete; AI-generated sources flagged.
+- [ ] Music brief and sound design layer complete when applicable; asset checklist complete and AI-generated sources flagged.
 - [ ] `storyboard.md` and `asset-checklist.md` saved.

@@ -90,11 +90,11 @@ Master the final mix to about -14 LUFS integrated with a true peak at or below -
 
 ### Captions in a composition
 
-Add captions only when the brief asks for captions or subtitles; a piece whose lines already show as on-screen text needs none. When asked, captions for a piece you build here are HTML clips in the composition. Burning them afterwards puts them on top of a layout that left no room for them.
+For social shorts, plan synchronized captions for speech and meaningful sounds by default unless the brief explicitly opts out. For other formats, add captions or subtitles when the brief asks. Build captions here as HTML clips in the composition. Burning them afterwards puts them on top of a layout that left no room for them.
 
 - Caption lane: on 1080x1920 reserve 1040 to 1248 px down, inside the safe zone, before you lay out the scene. Nothing else enters the lane in any beat; other text stays in 288 to 1000. On other sizes the lane is the bottom fifth of the safe zone.
-- One caption page per spoken phrase, at most 5 words, starting and ending with its words. Word times: `npx hyperframes@0.10.1 transcribe assets/voice/l1.wav --model small.en --json` returns `start` and `end` per word, relative to the file; add the clip's start. A piece with no voice takes its pages from the beat sheet, each held for its reading time.
-- A caption repeats the voice. Words already shown as a title or in a speech bubble at that moment are not captioned again.
+- One caption page per spoken phrase, at most 5 words, starting and ending with its words. Word times: `npx hyperframes@0.10.1 transcribe assets/voice/l1.wav --model small.en --json` returns `start` and `end` per word, relative to the file; add the clip's start. For a piece with no voice, take editorial text pages from the beat sheet and hold each for its reading time. Time meaningful sound captions to the sounds.
+- A caption reproduces speech or identifies a meaningful sound. A title, speech bubble or other editorial overlay replaces a caption only if it covers the corresponding speech or sound completely and is synchronized to that audio. Do not duplicate text that meets both conditions.
 - Take a snapshot at the middle of every caption page and look: the page sits in the lane and covers nothing.
 
 ### Delivery encode
@@ -193,7 +193,7 @@ A 1080x1920, 8 s stat reveal with an end card. Rendered and checked with HyperFr
 - [ ] One snapshot read at 360 px wide: the subject is centred on the frame, the bottom third is not empty, every line reads, captions cover nothing.
 - [ ] Faces sit between 14% and 65% down; no empty band over 15% of the frame inside the scene.
 - [ ] Every voice line transcribed and matched to the script, brand names included; final mix near -14 LUFS, true peak at or below -1 dBTP.
-- [ ] Voice is a signed-in service or Kokoro, never a system voice; captions only when the brief asked, in their own lane, with a snapshot of each page read.
+- [ ] Voice is a signed-in service or Kokoro, never a system voice. Captions follow the brief and social-short default above; check speech and sound sync, keep captions in their own lane, and read a snapshot of each page.
 - [ ] Final number held 2 s or more; last line held 2 s or more.
 - [ ] Master probed with `ffprobe` (codec, pixel format, fps, duration) and matches the delivery target.
 - [ ] Overlay checked over a contrasting background, not a player that shows black behind alpha.

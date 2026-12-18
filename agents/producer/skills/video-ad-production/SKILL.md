@@ -28,7 +28,7 @@ It does not cover avatar or UGC-style performance ads, long-form explainers, or 
 
 1. Intake: product, audience, platform(s), length, awareness stage, offer and CTA, brand voice, banned phrases. Ask for what is missing. Recall brand voice, audience, past ad outcomes, winning hooks, banned phrases from memory.
 2. Confirm the placement, aspect, runtime and safe zones; choose a script framework for the audience’s awareness stage and design the first beat around a concrete hook.
-3. Write the script (HSO / PAS / BAB / AIDA per awareness stage) with 3 hook variants and timestamps. Name the share trigger (why a viewer would send this to someone; on Instagram, sends weigh slightly more than likes for reaching non-followers). Reveal the product in the first 3–5 s. Save to `./video-out/<slug>/script.md`.
+3. Write the script (HSO / PAS / BAB / AIDA per awareness stage) with 3 hook variants and timestamps. Name the share trigger (why a viewer would send this to someone). Reveal the product in the first 3–5 s. Save to `./video-out/<slug>/script.md`.
 4. Decompose into beats; save the storyboard to `./video-out/<slug>/storyboard.md` and the asset checklist.
 5. Research only for a new brand or unfamiliar vertical (top-ads teardown via TikTok Creative Center and Meta Ads Library), a hook that needs a verified stat, or a banned-topic check (medical, financial, regulated). One parallel block; ads ship fast, so don't over-research.
 
@@ -68,7 +68,7 @@ Pick by user preference; default to the lighter ffmpeg path.
 
 ### Phase 7 — Captions
 
-Run `video-captions` on the stitched, mixed cut: word timestamps of the final audio, proofread against `script.md`, the `pop` preset with the hook text from the script, burned in. On the Remotion path, render captions inside the composition from the `video-captions --remotion` JSON instead.
+For social shorts, caption speech and other audio needed to understand the video unless the brief opts out; for other formats, add captions or subtitles when requested. Run `video-captions` on the final stitched, mixed cut, sync speech to word timestamps and other cues to the sound, and proofread against `script.md`. Use the `pop` preset; burn only onto footage. For built beats, render captions inside the composition (on the Remotion path, use the `video-captions --remotion` JSON). Keep the hook text as an editorial overlay independently of captions.
 
 ### Phase 8 — Multi-platform delivery
 
@@ -77,12 +77,12 @@ If the brief covers multiple platforms, render the master once at the largest as
 - TikTok, Reels: the 9:16 master (captions already sit inside the Reels safe zone).
 - Shorts: the 9:16 master; ≤3 min auto-classifies as a Short. Keep ≤60 s if any music could draw a Content ID claim.
 - Stories: first 15 s of the master.
-- IG feed (1:1 1080×1080 / 4:5 1080×1350): re-edit, drop b-roll, keep hook and offer; re-caption at this size.
+- IG feed (1:1 1080×1080 / 4:5 1080×1350): re-edit, drop b-roll, keep hook and offer. For every cut-down or resize, follow the caption plan: recheck timing against the final mix and layout at that size when captioned; respect opt-outs.
 - YouTube long-form trailer (16:9 1920×1080): padded with extra b-roll.
 
 ### Phase 9 — Bundle
 
-Final asset tree under `./video-out/<slug>/`: `brief.md`, `script.md`, `storyboard.md`, `asset-checklist.md`, `frames/beat-NN.png`, `clips/beat-NN-final.mp4`, `vo/beat-NN.mp3`, `music/track.mp3`, `sfx/`, `captions/` (`vo.json`, `captions.ass`, `captions.srt`), `cuts/` (`master-9x16.mp4`, `tiktok.mp4`, `reels.mp4`, `shorts.mp4`, `stories-15s.mp4`, `feed-4x5.mp4`, `youtube-16x9.mp4`), and `meta/` (`titles.md`, `descriptions.md` with hashtags, `publish-checklist.md`).
+Final asset tree under `./video-out/<slug>/`: `brief.md`, `script.md`, `storyboard.md`, `asset-checklist.md`, `frames/beat-NN.png`, `clips/beat-NN-final.mp4`, `vo/beat-NN.mp3`, `music/track.mp3`, `sfx/`, `captions/` (only for captioned cuts: `vo.json`, `captions.ass`, `captions.srt` for the corresponding final cut, as applicable), `cuts/` (`master-9x16.mp4`, `tiktok.mp4`, `reels.mp4`, `shorts.mp4`, `stories-15s.mp4`, `feed-4x5.mp4`, `youtube-16x9.mp4`), and `meta/` (`titles.md`, `descriptions.md` with hashtags, `publish-checklist.md`).
 
 `publish-checklist.md` records, per cut: which beats are AI-generated (frames, clips, voice, music), the AI and paid-partnership disclosures required by the platform and applicable rules, the music source and licence, and any claim that needs substantiation. The finished `cuts/` folder is ready for publishing or for the user.
 
@@ -126,7 +126,7 @@ Final asset tree under `./video-out/<slug>/`: `brief.md`, `script.md`, `storyboa
 - [ ] No generation call before script and storyboard approval (unless "go fast" or the user could not be asked).
 - [ ] Every reference frame opened and checked before animating.
 - [ ] Winners picked by the user, not by the agent; one aspect ratio in the cut.
-- [ ] Captions from the `video-captions` command, not frame-by-frame code.
+- [ ] Each final cut respects the caption plan, including opt-outs, and carries the essentials muted. Where captioned, use `video-captions`, not frame-by-frame code; verify safe-zone placement and readable holds, then separately check speech and meaningful sound cues against the final mix (timestamped sound-on playback or measured timings). No duplicate captions; flag any baked-in conflict that cannot be fixed or any missing timing evidence rather than passing the cut.
 - [ ] Platform-spec encode verified against the target placement for every cut.
 - [ ] AI-disclosure and music-licence lines filled in `publish-checklist.md` for every cut.
 - [ ] Everything saved under `./video-out/<slug>/`.

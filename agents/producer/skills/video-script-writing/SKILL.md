@@ -1,7 +1,7 @@
 ---
 name: video-script-writing
 title: "Video Script Writing: Hooks, Beats and CTAs"
-description: "Write short-form and long-form video scripts: three hook variants, timestamped beats, voiceover, on-screen text, b-roll cues, one CTA. Use for scripts."
+description: "Write short- and long-form video scripts with hook options, timestamped beats, voiceover, on-screen text, b-roll cues and a CTA when the brief needs one."
 license: Apache-2.0
 compatibility: "Stack-agnostic; web search for stats and competitor ads is optional."
 capabilities: websearch variety
@@ -22,130 +22,132 @@ rules:
 
 ## Overview
 
-This skill writes video scripts that hook, hold and convert: not corporate fluff, not AI-sounding narration. It writes for the platform, the audience, and the algorithm, in that order. Audio carries the script and captions support it. The deliverable is a text artifact: script, beat sheet, on-screen text, voiceover lines, b-roll cues. It does not generate media, plan shots, or publish.
+Write for one viewer and one outcome. In a practical short, start from a real question or decision, show an original demonstration or observation under the conditions that matter, and leave the viewer able to do, decide or understand something. A story, joke or performance can instead deliver a revelation, laugh or emotional turn. The deliverable is a text artifact: script, beat sheet, on-screen text, voiceover and visual cues. It does not generate media, plan shots or publish.
+
+## Mental model
+
+The hook makes a promise, the body earns it, and the ending delivers it. Write what the picture proves and what the words explain. If the asset or evidence doesn't exist yet, specify what to capture and mark the outcome unverified; don't write the expected result as a fact.
 
 ## Rules
 
 ### Workflow
 
-1. Clarify. Confirm product, audience, platform (TikTok / Reels / Shorts / Stories / IG feed / YouTube long / LinkedIn), goal, target length, awareness stage (unaware / problem-aware / solution-aware / product-aware / most-aware), and the offer and CTA. Choose length from the platform’s current cap and the goal, not a default number. Ask once for what is missing; don't repeat what was given.
-2. Recall brand voice, target audience, framework preferences, past scripts and banned phrases from memory.
-3. Research only when needed: an unfamiliar vertical (medical, legal, niche B2B), a specific stat in the hook that must be verified, or a request for "what's working now". Run one or two parallel web searches: TikTok Creative Center top ads, Meta Ads Library (search competitor names), YouTube top views in the vertical (last 30 days). Cite stats inline as `(Source: name, year)`. Never fabricate numbers; if none is found, write "TBD — verify before publish". Skip research for a routine script in an existing brand voice.
-4. Pick the framework by audience awareness, not preference. One framework per script: HSO (hook, story, offer) for cold audiences; PAS (problem, agitate, solution) for problem-aware viewers; BAB (before, after, bridge) when the change is visible; AIDA (attention, interest, desire, action) for solution-aware viewers who need a push; FAB (feature, advantage, benefit) when the product needs explaining.
-5. Draft. Name the share trigger first: why a viewer would send this to someone (on Instagram, sends weigh slightly more than likes for reaching non-followers). Write the hook and the last line before the body; end right after the payoff, loop-friendly. Write three hook variants and pick one (or ship two for A/B). Write the full script with timestamps and a re-hook at each likely drop point.
-6. Originality. Every trend adaptation or repost names its transformation: what this adds that the source does not. Reused material with nothing new is not publishable (TikTok guidelines, YouTube Shorts originality update of 2026-10-01, Instagram aggregator rules); watermarks and credits don't count.
-7. Polish. Read at 1.5× cadence; if it sounds scripted, rewrite. Run the 4Us check on every claim. Use the approved voice for brand work; replace stock language and repetitive cadence when the draft sounds AI-like.
-8. Save the Markdown to disk.
+1. Establish the viewer, their need, the platform and placement, goal, available evidence, and whether narration or a CTA serves the brief. Choose the shortest duration that still lets people follow the action and read the text; check the current placement limits. Ask once for missing essentials; don't repeat the brief. Recall relevant brand voice, banned phrases, past scripts and approved claims.
+2. Use real viewer questions, supplied footage or records, or primary sources to ground the angle. For how-tos, show the starting point, action and observable result. For comparisons, keep test conditions comparable or explain what differed. For reviews, say who it's for, the observed upside and a meaningful tradeoff or untested case. Attribute experience to the person who actually had it; never invent a test, quote or testimonial. Cite verified stats inline as `(Source: name, year)`. Cut unsupported details or mark them `TBD — verify before publish`; never voice them as facts. For a request about current creative, sample the relevant library (e.g. TikTok Creative Center or Meta Ads Library) for examples, not proof of what performs.
+3. Open on the result, problem or story tension. Draft the hook and final line before the body; identify the share trigger up front if sharing is a goal. Draft three distinct hooks by default for standalone scripts unless the brief specifies otherwise; the short-video workflow calls for five variants of the first two seconds, each with its line and what is on screen. For standalone scripts, recommend a hook the body can deliver. Use timestamps per beat and cut greetings, repeated claims and padding. In long-form, vary the pace with the material; at chapter turns or likely drop points, use a new question, reveal or example to renew attention, not a reset or filler. For a share trigger, say who would send it to whom and why. Don't impose fixed organic hook, length, pacing or retention thresholds.
+4. Use overlays to label the action or result. For social shorts, plan synchronized captions for speech and meaningful sounds by default unless the brief explicitly opts out; for other formats, add captions or subtitles when the brief asks. An editorial overlay substitutes only when it covers the corresponding audio completely and is synchronized to it. For narrated clips, describe essential visual details in the narration where possible. For silent or muted viewing, make the essential sequence, conditions and result understandable without audio; provide a text alternative for essential visual information when needed. Preview at phone size and leave time to read and process.
+5. Deliver the payoff in the video, not behind a follow, comment or link. End on the result, necessary caveat or earned story beat. A visual or verbal loop is optional; keep it only if the ending still lands. For an ad, match the offer to the brief and give one specific CTA after the value is clear; check claims and required disclosures. For organic video, add a next step only when it helps. If packaging copy is requested, adapt it to the destination and match its promise and limitations to what the cut actually delivers.
+6. Use the approved brand voice. Replace stock phrasing, repetitive cadence and vague superlatives ("fast", "the best") with concrete, supported detail. Use the 4 Us (useful, unique, ultra-specific, urgent) as a copy pass, not a reason to invent urgency or a claim.
 
-### Content rules
+### Timing and read-through
 
-- Open with substance. Never "Hi guys", "In this video", "Today I'll show you", "Welcome back".
-- Never fabricate stats or quotes; mark `TBD`.
-- Never write invented first-person results for an actor or AI avatar ("I lost 10 lbs"); the FTC treats that as a fake testimonial. Use presenter framing, or a real customer quote the user has permission to use.
-- Stay inside the platform length cap for the chosen placement.
-- Specifics or nothing: no "fast", "powerful", "the best".
-- No engagement-bait CTAs ("like and follow to…"); TikTok keeps them out of For You.
-- One specific CTA for ads, in the last 3–5 seconds; organic ends right after the payoff.
-- Three hook variants minimum; timestamps on every beat.
-- If the script has a paid creator, an AI avatar, a cloned voice or realistic AI scenes, verify the applicable disclosures and fill the Disclosures line.
-- If the brief requests distribution copy beyond the video, adapt the copy to the destination’s format and constraints.
+- For a standalone short, try a 1.5–3s opening if the viewer can read the overlay, hear the line and register the image in that time. This is a flexible drafting example, not a platform rule; the workflow's two-second hook window is separate.
+- Count only spoken words, including spoken disclosures. Expand numbers, units and symbols as they will be said (e.g. `2.5 cm` → “two point five centimeters,” four words). Budget per beat as well as for the whole cut. Net voiced seconds = allotted time minus planned pauses, silent action and other time reserved without VO. As English house estimates, try ~2.5 words/sec (wps) for a comfortable read or ~3.5 wps for an energetic one, not standards. In a 30s cut with 6s reserved without speech, 24s × 2.5 ≈ 60 words or 24s × 3.5 ≈ 84 words; these are rough budgets, not targets.
+- Time a real read aloud with the intended speaker and delivery, including pauses, emphasis, names and numbers. If a line overruns its beat or buries a visual, cut repeated or nonessential words, move the line or retime the shot; keep enough time for the payoff and any necessary condition, caveat or disclosure. Then read again. Check the overlay separately at phone size. Don't speed up the read to rescue a crowded draft.
+- At handoff, report the two checks separately: for a timed read, give the speaker or delivery used and measured time against the slot for each tight beat; for a phone-size preview, name what you previewed and the readability result. If a check wasn't done, mark it `pending` and say what needs checking; a word-count estimate or text-only card list is not evidence. Even when the total fits, flag each tight beat by timestamp with spoken word count, net VO time, and the needed adjustment or next check.
+- Use `no narration` when there is no VO; music, effects or supplied speech may still be present. Use `silent` only when there is no audio. Mark the narration read `not applicable` when there is no VO, but still report the phone-size preview status.
+
+### Ads and disclosures
+
+- For an ad, identify what the audience already knows (unaware, problem-aware, solution-aware, product-aware or ready to act). If a framework helps, pick one per script and explain why: HSO (hook, story, offer) to introduce an offer to a cold audience; PAS (problem, agitate, solution) for a known problem; BAB (before, after, bridge) for a demonstrable change; FAB (feature, advantage, benefit) to explain a product; AIDA (attention, interest, desire, action) to lead interested viewers to the next step. These are drafting options, not platform rules or organic defaults.
+- A final 3–5s CTA is one ad drafting option, not a mandatory slot. Leave enough time to say, read and understand the action; avoid engagement bait.
+- Paid creators, sponsorships, gifts and other material connections trigger a disclosure check. Check AI avatars, cloned voices, realistic AI-generated scenes and meaningfully altered media separately. Verify the intended platform, placement and jurisdiction; record wording, on-screen or spoken placement, and platform settings. For US endorsements requiring disclosure, include it in the video with the endorsement, not just in the post copy. Under 16 CFR § 255.0(f), disclose in the same modes as the representation: on screen if visual, aloud if audible, and both if the representation uses both. Never invent first-person results for an actor or AI avatar. Use neutral presenter framing or an authorized, documented testimonial without implying unsupported typical results.
+
+### Original contribution
+
+For reused media, separately verify permission and name what your demonstration, explanation or story adds. A crop, speed change, watermark or narration of the obvious is not a substantive contribution. [Meta's March 2026 originality update](https://about.fb.com/news/2026/03/rewarding-original-creators-on-facebook/) gives examples for Facebook Feed and Reels, not a rule for other platforms or a grant of reuse rights.
 
 ## Examples
 
-### Example 1: opener
-
-❌ "Hi guys, today I'm going to show you our new project tool."
-
-✅ "Your standup takes 40 minutes. This one takes four." — a specific claim in the first 1.5 s.
-
-### Example 2: testimonial
-
-❌ An AI avatar says "I tried this for a month and lost 10 lbs."
-
-✅ Presenter framing: "Here's what the program does," or a documented customer quote the user may use, with typical results stated.
+Illustrative review, not a test result: “Will this bag fit a rigid lunchbox and a water bottle?” Show a real packing take with the lunchbox dimensions and the bottle in its usual pocket. If the zip closes only with the bottle moved inside, show both arrangements. End with “Check your lunchbox against the opening; if you need the outside pocket free, check the fit with the bottle in place.” Say who the bag suits under that condition and don't claim durability from a packing test. Use the same limitation in the caption.
 
 ## Output format
 
-Always save to `./video-out/<slug>/script.md`:
+Save to `./video-out/<slug>/script.md` unless the brief or workflow gives its own format:
 
 ```markdown
-# Script — <product>, <platform>, <length>
+# Script — <subject>, <platform>, <length>
 
-**Audience:** <who>
-**Awareness stage:** <unaware | problem-aware | solution-aware | product-aware | most-aware>
-**Framework:** <HSO | PAS | BAB | AIDA | FAB>
-**Aspect:** <9:16 | 1:1 | 16:9 | 4:5>
-**Length:** <Xs>
-**Primary CTA:** <one sentence; no engagement bait>
-**Share trigger:** <why a viewer sends this to someone>
-**Ending:** <last line; loop-friendly or payoff-final>
-**Disclosures:** <paid creator: said + shown in the first seconds | AI avatar / cloned voice / realistic AI scenes | none>
-
----
+**Viewer and need:** <who and why they would watch>
+**Payoff and last line:** <decision, action, insight or story outcome; exact ending line or silent end frame>
+**Evidence and conditions:** <supplied assets, sources, limits or what to capture>
+**Aspect and length:** <format and duration>
+**CTA:** <one useful next step, or none>
+**Ad awareness and framework, if applicable:** <stage, approach and why>
+**Share rationale, if relevant:** <who sends it to whom and why>
+**Disclosures:** <wording, timing/placement and platform settings; none or pending verification>
 
 ## Hook variants
+Use this layout for each variant. Example budgets are ceilings to test, not targets:
 
-### Variant A — <pattern name>
-- Frame 1 visual: <description>
-- On-screen text: `<≤12 words>`
-- Voiceover: "<≤8 words>"
-- Motion device: <zoom-in | hard cut | pattern-interrupt | ...>
+### A — Fit question · 0–1.5s
+- Frame 1: tight overhead on the lunchbox at the bag opening.
+- Motion / device: short push-in; stop as the box meets the rim (show the obstacle).
+- On-screen text: `Will it fit?` (3 words; try 4 or fewer at 1.5s).
+- Voiceover: “Will it fit?” (3 words; ~3 comfortable or ~5 energetic at 1.5s before pauses).
 
-### Variant B — <pattern name>
-…
+### B — Result first · 0–2s
+- Frame 1: close-up of the zip and the bottle in its actual tested position.
+- Motion / device: static camera; hard cut from the zip outcome to the setup, only after capturing that outcome.
+- On-screen text: `Check the bottle position` (4 words; try 5 or fewer at 2s).
+- Voiceover: “The bottle changes the test.” (5 words; ~5 comfortable at 2s before pauses, and only if demonstrated).
 
-### Variant C — <pattern name>
-…
+### C — Measurement first · 0–3s
+- Frame 1: macro on the tape across the mouth of the bag.
+- Motion / device: rack focus from the bag rim to the scale (reveal the measurement).
+- On-screen text: `Measure the opening` (3 words; try 6 or fewer at 3s).
+- Voiceover: “Measure the opening, not the bag.” (6 words; ~7 comfortable at 3s before pauses).
 
-**Pick:** <which one and why, in one sentence>
+On a longer hold, even a draft cap of ~12 overlay words or ~8 spoken words needs its own read check. Retime the next beat if the selected hook changes length.
 
----
+**Provisional hook used in this draft:** A, because it asks the exact question the footage answers. **Runner-up:** C, because the measurement gives viewers a concrete starting point. Neither is user-approved.
 
 ## Script (timestamped)
-
-| t | Beat | Voiceover | On-screen text | B-roll / shot |
+| t | Beat | Voiceover if any | On-screen text | Visual / b-roll cue |
 |---|---|---|---|---|
-| 0–1.5s | Hook | "..." | "..." | <shot type, motion, subject> |
-| 1.5–4s | … | "..." | "..." | … |
-| … | … | … | … | … |
-| Xs–end | CTA | "..." | "..." | … |
+| 0–1.5s | Hook | “Will it fit?” | Will it fit? | Overhead close-up; push toward lunchbox at bag opening. |
+| 1.5–4s | Test condition | “Measure the opening, not outside.” | Opening, not exterior | Static macro; hold on tape across the inner rim. |
+| 4–8s | Demonstration | “Try it with the bottle in.” | Bottle in side pocket | Medium overhead; hold while the box goes in and the zip is tried. |
+| 8–12s | Payoff | “If it catches, try the bottle inside.” | Try bottle inside if it catches | Side close-up; match cut between the two actual zip attempts; hold the observed result. |
+| 12–16s | Optional ad CTA only | “Check the size guide.” | Size guide | Static screen insert; hold the approved destination and CTA. |
 
-**Total VO word count:** <N>  (target: ~2.5 wps comfortable, ~3.5 wps energetic)
+**Total VO word count:** 21 for the 12s cut, 25 with the optional 4s CTA (only if the guide exists). These are illustrative lines; confirm the footage, conditions and payoff before locking the cut.
 
----
+**Timing handoff:** Timed read — pending (intended speaker, including pauses and emphasis). Phone-size preview — pending (check each card in place against the action, captions and placement UI).
+- 0–1.5s hook: 3 spoken words in at most 1.5s before any pause. Check the line, text and first-frame action together; simplify the opening if crowded.
+- 1.5–4s test condition: 5 spoken words in at most 2.5s before the pause. If tight, try “Measure the inner opening.” Keep the result hold and the bottle-position payoff.
 
 ## On-screen text card list
-
-1. `<card 1>` — <when, position>
-2. `<card 2>` — <when, position>
-
----
+1. `Will it fit?` — 0–1.5s, upper third.
+2. `Opening, not exterior` — 1.5–4s, upper third, clear of the tape.
+3. `Bottle in side pocket` — 4–8s, upper third, clear of the pocket.
+4. `Try bottle inside if it catches` — 8–12s, upper third, away from the zip.
+5. `Size guide` — 12–16s, center (ad only). Check all cards against captions and placement UI.
 
 ## Production notes
-
-- Caption style: word-by-word reveal | full-card | per-beat
-- Audio bed: <music brief — genre, energy, BPM, where it ducks for VO>
-- Sound design cues: <whoosh on cut at 3s, riser at offer, thud on stat reveal>
-- Cuts: <pace — fast-cut every 1.0–1.5s | medium 2–3s | slow >3s>
-
----
-
-## Variant ideas (for A/B if requested)
-
-- Same body, different hook → swap hook A↔B
-- Same script, different CTA → "10 days free" vs "Start free, no card"
-- Different framework → re-cut as PAS instead of HSO
+- Captions: <word-by-word reveal, full-card or per-beat; synchronize and check readability>. Note essential visuals to describe.
+- Audio bed: e.g. light instrumental at 85–95 BPM, duck under VO; drop the bed if it masks the zip or narration.
+- SFX: e.g. no added whoosh on the 1.5s cut if it masks speech; keep the real zip sound at the payoff and caption it if meaningful.
+- Cut pace examples: fast every 1–1.5s, medium 2–3s, slow >3s. Here, use a fast opening cut and longer test/result holds. Name the shot type, motion, subject and capture/source; cut on a change the viewer needs to see, not to meet a pace target.
+- Open checks: <source, clearance or claim still to verify>
 ```
 
-After the draft, show timestamps and total VO word count, and offer: tighten, change framework, swap CTA, write a 1:1 cut-down. When hook variants are presented, wait for an explicit pick or approval to ship two. When the user cannot be asked, ship the strongest hook (noting the runner-up).
+For standalone text-only scripts, deliver the complete script even if the hook is undecided: use the recommended hook provisionally, name the runner-up and leave the final choice of one or two hooks to the user. Do not label a provisional hook user-approved; record the user's selection when they make it. If A/B is requested, hold the rest of the cut and test conditions steady while changing one hook or CTA; if more changes (e.g. recut HSO as PAS), label it a concept comparison. At handoff, surface the timestamps and VO count; useful revision options include tightening, swapping the CTA or adapting to a square cut-down.
 
 ## Checklist
 
-- [ ] Hook, last line and share trigger written before the body.
-- [ ] Three hook variants; one picked with a one-line reason.
-- [ ] One framework, matched to the awareness stage.
-- [ ] Timestamps on every beat; total VO word count stated.
-- [ ] One CTA for ads, no engagement bait; organic ends after the payoff.
-- [ ] Every stat sourced or marked `TBD`.
-- [ ] Disclosures line filled; no invented testimonials.
-- [ ] Saved to `./video-out/<slug>/script.md`.
+- [ ] The opener sets up a payoff the ending delivers without requiring engagement.
+- [ ] The evidence is visible or explained, with its relevant conditions and tradeoff; nothing is invented.
+- [ ] The script fits the brief's hook count and has timestamped beats without padding.
+- [ ] Essential information survives muted viewing; captions and visual description are planned as needed.
+- [ ] Total VO words counted as spoken; each tight beat has its own budget and next check or adjustment. Timed read and phone-size preview each have evidence or an explicit pending status (read not applicable without narration). Trims preserve the payoff. Card, audio, cut and b-roll cues are ready for handoff.
+- [ ] Any ad framework fits the awareness stage; the ad asks for one specific action after delivering value.
+- [ ] Claims, reuse permissions, disclosures and any optional next step are verified or flagged.
+- [ ] Script saved at the agreed output path; if the standalone hook is provisional, the runner-up is noted and no approval is implied.
+
+## References
+
+- [Voices: Words-to-Time Conversion](https://www.voices.com/tools/words_to_time_conversion) — estimate from the speaker's measured reading speed; time the intended read rather than treating the house rates as standards.
+- [W3C WAI: Audio Content and Video Content](https://www.w3.org/WAI/media/av/av-content/) — plan integrated visual description and time to process at scripting and recording.
+- [YouTube: Five tips to master Shorts](https://blog.youtube/creator-and-artist-stories/five-tips-to-master-shorts/) — creator advice on drawing on your own story and experience, not platform policy or a performance guarantee.
+- US FTC: [16 CFR § 255.0(f): clear and conspicuous disclosures](https://www.govinfo.gov/content/pkg/CFR-2026-title16-vol1/xhtml/CFR-2026-title16-vol1-sec255-0.html) and [fake reviews and testimonials rule](https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials); [YouTube's GenAI disclosure examples](https://support.google.com/youtube/answer/14328491?hl=en) apply to YouTube.

@@ -17,7 +17,7 @@ rules:
 
 ## Overview
 
-This skill turns a podcast episode, webinar, livestream, interview or conference talk into a ranked set of standalone vertical clips, each reframed, captioned and opened with a hook. Selection comes from the transcript, not from waveform peaks or a virality score: a clip earns its place when its first line stands alone and its payoff lands before it ends. Editing follows tested tools (auto-editor, vetted ffmpeg recipes, the `video-captions` script), never hand-written frame-processing code.
+This skill turns a podcast episode, webinar, livestream, interview or conference talk into a ranked set of standalone vertical clips, each reframed and opened with a hook, with captions by default for social shorts unless the brief explicitly opts out. Selection comes from the transcript, not from waveform peaks or a virality score: a clip earns its place when its first line stands alone and its payoff lands before it ends. Editing follows tested tools (auto-editor, vetted ffmpeg recipes, the `video-captions` script), never hand-written frame-processing code.
 
 It does not cover editing a single short from raw footage end to end, generating footage, or publishing.
 
@@ -27,18 +27,18 @@ It does not cover editing a single short from raw footage end to end, generating
 
 1. Locate the recording and probe it: resolution, layout (one speaker, two side by side, camera-switched, screen share), duration, loudness.
 2. Ask only for what is missing: how many clips, target platforms and goal, audience and topic focus, names to spell right, topics to avoid. Defaults: 10 clips, 9:16, length by platform and goal.
-3. Recall earlier preferences from memory: show name and hosts, caption style, clip length preferences, topics to avoid, clips that performed.
+3. Recall earlier preferences from memory: show name and hosts, caption style, clip length preferences, topics to avoid, clips that performed. Record the caption plan and any explicit opt-out; for formats other than social shorts, add captions or subtitles only when requested.
 
 ### Transcript
 
-Extract audio and transcribe once with word timestamps (`whisper-ctranslate2 ... --model medium --word_timestamps True --output_format json`; use `medium` or larger for multi-speaker audio; pass host and guest names with `--initial_prompt`). Save to `./video-out/<slug>/captions/full.json` and a readable `transcript.md` with a timestamp every sentence.
+Extract audio and transcribe once with word timestamps for selection, even if captions are off (`whisper-ctranslate2 ... --model medium --word_timestamps True --output_format json`; use `medium` or larger for multi-speaker audio; pass host and guest names with `--initial_prompt`). Save to `./video-out/<slug>/captions/full.json` and a readable `transcript.md` with a timestamp every sentence. These are selection artifacts, not per-clip captions.
 
 ### Selection
 
 1. Read the whole transcript. List 2–3× more candidates than requested.
 2. A candidate opens on a self-contained line (a claim, a surprising number, a question, a contrarian take) and ends right after its payoff sentence, loop-friendly where the cut allows. Write the hook and the last line first. Never end on a setup; never open on context the viewer lacks ("as I said earlier").
 3. Score each 1–5 on hook strength, standalone clarity, payoff, and quotability; drop anything under 12/20.
-4. Write `clips.md`: rank, start–end, length, first line, payoff line, re-hook points at likely drop-offs, transformation (what the clip adds: reframe, hook, edit, captions), score with one-line reasoning, suggested on-screen hook (≤8 words), suggested title.
+4. Write `clips.md`: rank, start–end, length, first line, payoff line, re-hook points at likely drop-offs, transformation (what the clip adds: reframe, hook, edit, captions if planned), score with one-line reasoning, suggested on-screen hook (≤8 words), suggested title.
 5. Show `clips.md` and wait for the user's picks ("1, 3, 4, 7"). When the user cannot be asked, render the top-ranked clips up to the requested count.
 
 ### Render each pick
@@ -47,14 +47,14 @@ For each clip, use the vetted `references/ffmpeg-recipes.md` from the editing pl
 
 1. Cut with 0.2–0.4 s padding at both ends; tighten internal silences with auto-editor (`--margin 0.15s`).
 2. Reframe by layout: face-centred crop for one speaker (tracking the active speaker per segment), stacked halves for two side-by-side speakers, blurred fill for screen share. When the layout changes mid-recording (camera switches, screen-share segments), reframe per segment and note it in `clips.md`.
-3. Land each re-hook point from `clips.md` with a punch-in, cutaway, or caption emphasis.
+3. Land each re-hook point from `clips.md` with a punch-in, cutaway, or caption emphasis where captions are planned.
 4. Two-pass loudness to -14 LUFS.
-5. Run `video-captions` on the cut clip: re-transcribe it, proofread names, render in `pop` (captions at `--y 0.5` on stacked layouts) with the `--hook` text, burn.
+5. Keep the editorial on-screen hook independent of captions. Where captions are planned, use `video-captions` on the final cut and mix: re-transcribe retained speech, proofread names, sync speech and meaningful sound cues, and burn with `pop` (`--y 0.5` on stacked layouts), passing `--hook` for the editorial hook. Don't duplicate existing captions. If captions aren't planned, skip the per-clip caption transcript, burn and sidecars; place the hook directly in the edit. Flag any baked-in captions that conflict with an opt-out and can't be removed.
 6. Render clips one by one and report progress; save as `cuts/clip-NN-9x16.mp4`.
 
 ### Deliver
 
-Encode against the target placement’s current specs. Render one cover per clip with `video-thumbnail render <frame> --format shorts --layout top --text "<hook text>"` from the hook frame (pull it with `video-thumbnail frames` or `ffmpeg -ss`; text stays inside the 3:4 grid crop, checked at feed size). Write `meta/clips-manifest.md`: file, source timestamps, hook text, title, suggested caption copy, any disclosure. QA frames at the hook and the payoff of every clip, and each cover, by opening the images; if an image can't be read, list the frame files for the user and say placement is unverified.
+Encode against the target placement’s current specs. Render one cover per clip with `video-thumbnail render <frame> --format shorts --layout top --text "<hook text>"` from the hook frame (pull it with `video-thumbnail frames` or `ffmpeg -ss`; text stays inside the 3:4 grid crop, checked at feed size). Write `meta/clips-manifest.md`: file, source timestamps, hook text, title, suggested post copy, timed-caption status, any disclosure. QA frames at the hook and the payoff of every clip, and each cover, by opening the images. Check readability at phone size and, where captioned, cue sync to the final mix and placement inside the safe zone. If an image can't be read, list the frame files for the user and say placement is unverified.
 
 ### Retention review (after posting)
 
@@ -88,7 +88,7 @@ After about 24–72 h, compare each clip’s retention curve with its transcript
 
 ## Output format
 
-`./video-out/<slug>/`: `transcript.md`, `clips.md`, `captions/` (`full.json`, per-clip `clip-NN.json`, `.ass`, `.srt`), `work/`, `cuts/clip-NN-9x16.mp4`, `meta/` (`clip-NN-cover.jpg`, `clips-manifest.md`).
+`./video-out/<slug>/`: `transcript.md`, `clips.md`, `captions/full.json` (source transcript for selection; per-clip `clip-NN.json`, `.ass`, and `.srt` only for captioned cuts), `work/`, `cuts/clip-NN-9x16.mp4`, `meta/` (`clip-NN-cover.jpg`, `clips-manifest.md`).
 
 ## Checklist
 
@@ -96,7 +96,7 @@ After about 24–72 h, compare each clip’s retention curve with its transcript
 - [ ] `clips.md` written and the user's picks received before rendering.
 - [ ] Each clip opens on a standalone line and ends after its payoff.
 - [ ] Each clip names its transformation; rights are clear.
-- [ ] Each cut clip re-transcribed for captions; names proofread.
+- [ ] Editorial hook retained independently of captions. Captioned cuts re-transcribed from the final mix, names proofread, and speech and meaningful sounds checked for sync and readability. Uncaptioned cuts have no new caption burn or per-clip caption assets; any unavoidable baked-in captions are flagged.
 - [ ] Loudness about -14 LUFS; verify the encode against the target placement.
 - [ ] One cover per clip; manifest written; QA frames opened.
 - [ ] Everything saved under `./video-out/<slug>/`.
