@@ -16,5 +16,5 @@ name = "dataforseo"
 type = "http"
 url = "https://mcp.dataforseo.com/v3/mcp"
 headers = { Authorization = "Basic {{ENV:DATAFORSEO_AUTH}}" }
-timeout_seconds = 120
+timeout_seconds = 300
 tools = []
