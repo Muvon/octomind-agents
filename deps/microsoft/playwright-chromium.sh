@@ -13,18 +13,20 @@ source "$DEPS_LIB/platform.sh"
 # Other deps reuse this prefix and pin; change both only together with them.
 PLAYWRIGHT_VERSION="1.65.1"
 PREFIX="${OCTOMIND_PLAYWRIGHT_DIR:-${HOME}/.local/share/octomind/playwright}"
-PLAYWRIGHT_CLI="${PREFIX}/node_modules/playwright/cli.js"
+NODE_PREFIX="$(native_path "$PREFIX")"
+PLAYWRIGHT_CLI="${NODE_PREFIX}/node_modules/playwright/cli.js"
 
 installed_version() {
-  node -p "require('${PREFIX}/node_modules/playwright/package.json').version" 2>/dev/null || true
+  node -p 'require(require("node:path").resolve(process.argv[1], "node_modules/playwright/package.json")).version' \
+    -- "$NODE_PREFIX" 2>/dev/null || true
 }
 
 # The package knows which Chromium revision it needs; ask it where that browser lives.
 have_chromium() {
-  node -e "
-    const { chromium } = require('${PREFIX}/node_modules/playwright');
-    process.exit(require('fs').existsSync(chromium.executablePath()) ? 0 : 1);
-  " 2>/dev/null
+  node -e '
+    const { chromium } = require(require("node:path").resolve(process.argv[1], "node_modules/playwright"));
+    process.exit(require("node:fs").existsSync(chromium.executablePath()) ? 0 : 1);
+  ' -- "$NODE_PREFIX" 2>/dev/null
 }
 
 # Chromium loads shared libraries (NSS, ATK, X11 and others) that a Linux server or
@@ -38,7 +40,8 @@ CHROMIUM_LIBS=(nss nspr atk-1.0 at-spi2-atk at-spi2-core cairo libcups dbus libe
 LAUNCHER="${PREFIX}/chromium"
 
 chromium_path() {
-  node -p "require('${PREFIX}/node_modules/playwright').chromium.executablePath()" 2>/dev/null
+  node -p 'require(require("node:path").resolve(process.argv[1], "node_modules/playwright")).chromium.executablePath()' \
+    -- "$NODE_PREFIX" 2>/dev/null
 }
 
 missing_libraries() {
@@ -65,7 +68,7 @@ fi
 if [[ "$(installed_version)" != "$PLAYWRIGHT_VERSION" ]]; then
   info "Installing playwright@${PLAYWRIGHT_VERSION} into ${PREFIX}..."
   mkdir -p "$PREFIX"
-  npm install --prefix "$PREFIX" --no-audit --no-fund --loglevel=error "playwright@${PLAYWRIGHT_VERSION}" >/dev/null ||
+  npm install --prefix "$NODE_PREFIX" --no-audit --no-fund --loglevel=error "playwright@${PLAYWRIGHT_VERSION}" >/dev/null ||
     die "npm install of playwright@${PLAYWRIGHT_VERSION} failed"
 fi
 

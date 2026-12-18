@@ -58,7 +58,7 @@ install_windows() {
   curl -fsSL --retry 3 -o "$tmp/pandoc.zip" \
     "https://github.com/jgm/pandoc/releases/download/${VERSION}/pandoc-${VERSION}-windows-x86_64.zip"
   [[ "$(sha256_of "$tmp/pandoc.zip")" == "$SHA_WINDOWS" ]] || die "pandoc download failed its checksum"
-  unzip -qo "$tmp/pandoc.zip" -d "$tmp"
+  extract_zip "$tmp/pandoc.zip" "$tmp"
   mkdir -p "$HOME/.local/bin"
   cp "$tmp/pandoc-${VERSION}/pandoc.exe" "$HOME/.local/bin/pandoc.exe"
   rm -rf "$tmp"

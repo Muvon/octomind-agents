@@ -158,10 +158,10 @@ Edit of a signed contract. Bad: stamp page numbers on a signed PDF and call it d
 
 Scope limits: making a PDF from another source and extracting tables or text are separate jobs.
 
-- pypdf: https://pypdf.readthedocs.io/en/stable/user/merging-pdfs.html , https://pypdf.readthedocs.io/en/stable/user/forms.html , https://pypdf.readthedocs.io/en/stable/user/encryption-decryption.html , https://pypdf.readthedocs.io/en/stable/user/metadata.html , https://pypdf.readthedocs.io/en/stable/user/add-watermark.html , https://pypdf.readthedocs.io/en/stable/user/file-size.html
-- qpdf manual: https://qpdf.readthedocs.io/en/stable/cli.html , https://qpdf.readthedocs.io/en/stable/encryption.html
-- PyMuPDF: https://pymupdf.readthedocs.io/en/latest/about.html , https://pymupdf.readthedocs.io/en/latest/page.html#Page.add_redact_annot
-- pyHanko, incremental update analysis: https://docs.pyhanko.eu/en/latest/lib-guide/validation/diff-analysis.html
-- W3C PDF3: https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF3
-- Structure tree lost on merge: https://github.com/pymupdf/PyMuPDF/issues/2469 , https://github.com/py-pdf/pypdf/discussions/2694
-- PDFlib, XFA deprecated in PDF 2.0: https://www.pdflib.com/pdf-knowledge-base/pdf-20/deprecated-features/
+- pypdf user guide: merging PDFs, forms, encryption and decryption, metadata, watermarking and file size.
+- qpdf manual: command-line interface and encryption.
+- PyMuPDF documentation: "About" and `Page.add_redact_annot`.
+- pyHanko library guide: incremental update analysis.
+- W3C WCAG technique PDF3.
+- Structure tree lost on merge: PyMuPDF GitHub issue #2469 and pypdf GitHub discussion #2694.
+- PDFlib, "Deprecated Features in PDF 2.0" (XFA).

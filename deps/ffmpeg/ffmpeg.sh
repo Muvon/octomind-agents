@@ -92,11 +92,13 @@ case "$OS" in
     TMP_DIR=$(mktemp -d)
     trap 'rm -rf "$TMP_DIR"' EXIT
     curl -fsSL --retry 3 "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -o "$TMP_DIR/ffmpeg.zip"
-    unzip -qo "$TMP_DIR/ffmpeg.zip" -d "$TMP_DIR"
-    # Archive contains a single directory like ffmpeg-8.0-essentials_build/
-    BIN_DIR=$(dirname "$(find "$TMP_DIR" -name "ffmpeg.exe" | head -1)")
+    extract_zip "$TMP_DIR/ffmpeg.zip" "$TMP_DIR"
+    # Archive contains a versioned directory with the tools in bin/.
+    FFMPEG_EXE="$(find "$TMP_DIR" -type f -name ffmpeg.exe -print -quit)"
+    [[ -n $FFMPEG_EXE ]] || die "ffmpeg.exe not found in the ffmpeg archive"
+    BIN_DIR="${FFMPEG_EXE%/*}"
     mkdir -p "${HOME}/.local/bin"
-    cp "$BIN_DIR/ffmpeg.exe" "${HOME}/.local/bin/ffmpeg.exe"
+    cp "$FFMPEG_EXE" "${HOME}/.local/bin/ffmpeg.exe"
     cp "$BIN_DIR/ffprobe.exe" "${HOME}/.local/bin/ffprobe.exe" 2>/dev/null || true
     export PATH="${HOME}/.local/bin:$PATH"
     ;;

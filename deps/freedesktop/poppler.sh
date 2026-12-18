@@ -15,18 +15,20 @@ WIN_RELEASE="v26.09.0-0"
 WIN_SHA="7a6f256a0ddf7536182246a5733331bf4677cbcc34f4663774947ad34556c8d0"
 
 install_windows() {
-  local tmp bin
-  tmp="$(mktemp -d)"
-  curl -fsSL --retry 3 -o "$tmp/poppler.zip" \
+  local bin pdftotext
+  POPPLER_TMP="$(mktemp -d)"
+  trap 'rm -rf "$POPPLER_TMP"' EXIT
+  curl -fsSL --retry 3 -o "$POPPLER_TMP/poppler.zip" \
     "https://github.com/oschwartz10612/poppler-windows/releases/download/${WIN_RELEASE}/Release-${WIN_RELEASE#v}.zip"
-  [[ "$(sha256_of "$tmp/poppler.zip")" == "$WIN_SHA" ]] || die "poppler download failed its checksum"
-  unzip -qo "$tmp/poppler.zip" -d "$tmp"
-  bin="$(dirname "$(find "$tmp" -name pdftotext.exe | head -1)")"
-  [[ -d $bin ]] || die "pdftotext.exe not found in the poppler archive"
+  [[ "$(sha256_of "$POPPLER_TMP/poppler.zip")" == "$WIN_SHA" ]] || die "poppler download failed its checksum"
+  extract_zip "$POPPLER_TMP/poppler.zip" "$POPPLER_TMP"
+  pdftotext="$(find "$POPPLER_TMP" -type f -name pdftotext.exe -print -quit)"
+  [[ -n $pdftotext && -f ${pdftotext%/*}/pdfinfo.exe ]] ||
+    die "pdftotext.exe or pdfinfo.exe not found in the poppler archive"
+  bin="${pdftotext%/*}"
   # The tools need the DLLs next to them.
   mkdir -p "$HOME/.local/bin"
   cp "$bin"/*.exe "$bin"/*.dll "$HOME/.local/bin/"
-  rm -rf "$tmp"
   export PATH="$HOME/.local/bin:$PATH"
 }
 

@@ -93,6 +93,30 @@ pkg_check() {
   command -v "$1" &>/dev/null
 }
 
+# Convert paths at the boundary between Bash and native Windows executables.
+native_path() {
+  if [[ $OS == "windows" ]]; then
+    cygpath -am "$1"
+  else
+    printf '%s\n' "$1"
+  fi
+}
+
+# Windows ships PowerShell even when Git Bash has no unzip. Pass paths as
+# data (not PowerShell source), and propagate extraction errors to Bash.
+extract_zip() {
+  local archive="$1" destination="$2"
+  if [[ $OS == "windows" ]]; then
+    archive="$(native_path "$archive")" || return
+    destination="$(native_path "$destination")" || return
+    OCTOMIND_ZIP_ARCHIVE="$archive" OCTOMIND_ZIP_DESTINATION="$destination" \
+      powershell.exe -NoProfile -NonInteractive -Command \
+      "\$ErrorActionPreference = 'Stop'; Expand-Archive -LiteralPath \$env:OCTOMIND_ZIP_ARCHIVE -DestinationPath \$env:OCTOMIND_ZIP_DESTINATION -Force"
+  else
+    unzip -qo "$archive" -d "$destination"
+  fi
+}
+
 sha256_of() {
   if pkg_check sha256sum; then
     sha256sum "$1" | cut -d' ' -f1

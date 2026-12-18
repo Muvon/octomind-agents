@@ -20,10 +20,28 @@ install_dep microsoft/playwright-chromium
 
 [[ -f $SCRIPT ]] || die "html-render script not found: $SCRIPT"
 
-# The script ships executable; chmod only if a checkout lost the bit (read-only mounts fail on chmod).
-[[ -x $SCRIPT ]] || chmod +x "$SCRIPT"
 mkdir -p "$BIN_DIR"
-ln -sf "$SCRIPT" "$LINK"
+if [[ $OS == "windows" ]]; then
+  # Git Bash can copy files instead of creating symlinks. Keep executing the
+  # original renderer, and give native Node the same prefix as the installer.
+  NATIVE_SCRIPT="$(native_path "$SCRIPT")"
+  TMP_LINK="$(mktemp "${LINK}.XXXXXX")"
+  trap 'rm -f "$TMP_LINK"' EXIT
+  {
+    printf '%s\n' '#!/usr/bin/env bash'
+    printf '%s\n' 'OCTOMIND_PLAYWRIGHT_DIR="$(cygpath -am "${OCTOMIND_PLAYWRIGHT_DIR:-$HOME/.local/share/octomind/playwright}")" || exit 1'
+    printf '%s\n' 'export OCTOMIND_PLAYWRIGHT_DIR'
+    printf 'exec node %q "$@"\n' "$NATIVE_SCRIPT"
+  } >"$TMP_LINK"
+  chmod 755 "$TMP_LINK"
+  if ! cmp -s "$TMP_LINK" "$LINK"; then
+    mv -f "$TMP_LINK" "$LINK"
+  fi
+else
+  # The script ships executable; chmod only if a checkout lost the bit (read-only mounts fail on chmod).
+  [[ -x $SCRIPT ]] || chmod +x "$SCRIPT"
+  ln -sf "$SCRIPT" "$LINK"
+fi
 export PATH="${BIN_DIR}:$PATH"
 
 if ! pkg_check html-render; then

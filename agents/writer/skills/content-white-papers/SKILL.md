@@ -172,14 +172,14 @@ Deliver the Markdown source, the template, the PDF, and release notes: page coun
 
 Blog-format case studies, plain Markdown to PDF or DOCX for submission rules, slide decks, chart design and SEO are separate jobs.
 
-- Purdue OWL, "White Papers": https://owl.purdue.edu/owl/subject_specific_writing/professional_technical_writing/white_papers/index.html
-- Michael Stelzner, "A White Paper on White Papers": https://acs.ist.psu.edu/ist413/papers/whitepapers.pdf
-- Gordon Graham's three kinds, as summarised by Copy Engineer: https://copyengineer.com/hybrid-white-paper-dos-and-donts-for-mixing-the-three-archetypes/
-- Nielsen Norman Group, "How Users Read on the Web": https://www.nngroup.com/articles/how-users-read-on-the-web/
-- FTC Endorsement Guides: https://www.law.cornell.edu/cfr/text/16/255.1 , https://www.law.cornell.edu/cfr/text/16/255.2 , https://www.law.cornell.edu/cfr/text/16/255.5
-- Butterick's Practical Typography: https://practicaltypography.com/line-length.html , https://practicaltypography.com/point-size.html , https://practicaltypography.com/line-spacing.html , https://practicaltypography.com/page-margins.html
-- Media Shower, "Best Practices for B2B Case Studies": https://www.mediashower.com/blog/best-practices-for-b2b-case-studies/
-- GitLab handbook, customer references: https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/product-and-solution-marketing/customer-advocacy/
-- Typst: https://typst.app/docs/reference/model/document/ , https://typst.app/docs/reference/pdf/ , https://typst.app/docs/reference/layout/page/
-- Pandoc manual: https://pandoc.org/MANUAL.html
-- W3C PDF techniques: https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF1 , https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF18
+- Purdue OWL, "White Papers".
+- Michael Stelzner, "A White Paper on White Papers".
+- Gordon Graham's three white paper types, as summarised in Copy Engineer's "Hybrid White Paper Dos and Don'ts for Mixing the Three Archetypes".
+- Nielsen Norman Group, "How Users Read on the Web".
+- FTC Endorsement Guides, 16 CFR §§ 255.1, 255.2 and 255.5.
+- Butterick's Practical Typography, "Line Length", "Point Size", "Line Spacing" and "Page Margins".
+- Media Shower, "Best Practices for B2B Case Studies".
+- GitLab handbook, Customer Advocacy, customer references.
+- Typst reference, "Document", "PDF" and "Page".
+- Pandoc User's Guide.
+- W3C WCAG techniques PDF1 and PDF18.

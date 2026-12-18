@@ -68,7 +68,7 @@ install_windows() {
   curl -fsSL --retry 3 -o "$tmp/typst.zip" \
     "https://github.com/typst/typst/releases/download/v${VERSION}/typst-${triple}.zip"
   [[ "$(sha256_of "$tmp/typst.zip")" == "$sha" ]] || die "typst download failed its checksum"
-  unzip -qo "$tmp/typst.zip" -d "$tmp"
+  extract_zip "$tmp/typst.zip" "$tmp"
   mkdir -p "$HOME/.local/bin"
   cp "$tmp/typst-${triple}/typst.exe" "$HOME/.local/bin/typst.exe"
   rm -rf "$tmp"
