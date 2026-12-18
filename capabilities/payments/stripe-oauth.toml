@@ -1,0 +1,20 @@
+# capabilities/payments/stripe-oauth.toml
+# Capability: payments
+# Provider: Payments (Stripe) — official hosted MCP
+# Title: Payments (Stripe)
+# Description: Look up Stripe customers, payments, subscriptions, and invoices using the official hosted MCP server and authorize access with Stripe OAuth.
+# https://docs.stripe.com/mcp
+# Auth: Browser OAuth; no API key or local server required.
+# Opt in with payments = "stripe-oauth" under [capabilities].
+# The hosted write tool covers arbitrary Stripe mutations; use the default stripe provider for stdio write tools.
+
+[roles.mcp]
+server_refs = ["stripe"]
+allowed_tools = ["stripe_api_search", "stripe_api_details", "stripe_api_read"]
+
+[[mcp.servers]]
+name = "stripe"
+type = "http"
+url = "https://mcp.stripe.com"
+timeout_seconds = 60
+tools = []

@@ -1,19 +1,21 @@
 # capabilities/payments/stripe.toml
 # Capability: payments
-# Provider: Payments (Stripe) — official hosted MCP
+# Provider: Stripe — official agent toolkit MCP server
 # Title: Payments (Stripe)
-# Description: Look up Stripe customers, payments, subscriptions, and invoices using the official hosted MCP server and authorize access with Stripe OAuth.
-# https://docs.stripe.com/mcp
-# Auth: Browser OAuth; no API key or local server required.
-# The hosted write tool covers arbitrary Stripe mutations; use stripe-key for the stdio write tools.
+# Description: Manage Stripe customers, charges, subscriptions, and invoices via the official @stripe/mcp server. Needs STRIPE_SECRET_KEY.
+
+[deps]
+require = ["stripe/stripe"]
 
 [roles.mcp]
 server_refs = ["stripe"]
-allowed_tools = ["stripe_api_search", "stripe_api_details", "stripe_api_read"]
+allowed_tools = ["stripe:*"]
 
 [[mcp.servers]]
 name = "stripe"
-type = "http"
-url = "https://mcp.stripe.com"
+type = "stdio"
+command = "npx"
+args = ["-y", "@stripe/mcp@0.3.3"]
 timeout_seconds = 60
+env = { STRIPE_SECRET_KEY = "{{ENV:STRIPE_SECRET_KEY}}" }
 tools = []

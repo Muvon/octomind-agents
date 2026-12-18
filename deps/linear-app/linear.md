@@ -32,10 +32,10 @@ Select the hosted provider in your Octomind config and sign in with browser OAut
 
 ```toml
 [capabilities]
-task-management = "linear"
+task-management = "linear-oauth"
 ```
 
-Use `linear-key` to keep the pinned stdio server and `LINEAR_API_KEY`. The hosted server uses different issue tools (for example, `save_issue` instead of `create_issue` or `update_issue`).
+The default `linear` provider keeps the pinned stdio server, `LINEAR_API_KEY`, and comment tools. The hosted provider does not expose comments and uses `save_issue` instead of `create_issue` or `update_issue`.
 
 ## Links
 

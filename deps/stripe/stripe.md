@@ -28,10 +28,10 @@ Select the hosted provider in your Octomind config and sign in with browser OAut
 
 ```toml
 [capabilities]
-payments = "stripe"
+payments = "stripe-oauth"
 ```
 
-Use `stripe-key` to keep the pinned stdio server and `STRIPE_SECRET_KEY`, including its write tools. The hosted provider allows API discovery and reads only; Stripe's hosted write tool can also perform unrelated mutations.
+The default `stripe` provider keeps the pinned stdio server and `STRIPE_SECRET_KEY`, including its write tools. The hosted provider allows API discovery and reads only; Stripe's hosted write tool can also perform unrelated mutations.
 
 ## Links
 

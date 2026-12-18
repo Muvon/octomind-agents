@@ -34,7 +34,7 @@ Connect the YouTube channel or TikTok account to a profile at app.upload-post.co
 
 ### Hosted OAuth (opt-in)
 
-Set either or both overrides in your Octomind config, then approve access in your browser when prompted:
+When both publishing capabilities are used in one session, set **both** overrides for hosted OAuth or leave **both** at their local defaults. Do not mix accounts or transports: both servers expose some of the same tool names, and Octomind routes each shared tool to the first server. If you use only one publishing capability, set its override alone. Approve access in your browser when prompted:
 
 ```toml
 [capabilities]

@@ -1,18 +1,21 @@
 # capabilities/task-management/linear.toml
 # Capability: task-management
-# Provider: Task Management (Linear) — official hosted MCP
+# Provider: Linear — issue tracking and project management via MCP
 # Title: Task Management (Linear)
-# Description: Find and update Linear issues and browse projects and teams in your workspace through Linear's hosted MCP server with browser-based OAuth.
-# https://linear.app/docs/mcp.md
-# Auth: Browser OAuth; no API key or local server required.
+# Description: Create, search, and update Linear issues, projects, and teams via the @tacticlaunch/mcp-linear server. Needs LINEAR_API_KEY.
+
+[deps]
+require = ["linear-app/linear"]
 
 [roles.mcp]
 server_refs = ["linear"]
-allowed_tools = ["list_issues", "get_issue", "save_issue", "list_projects", "get_project", "list_teams", "get_team"]
+allowed_tools = ["linear:*"]
 
 [[mcp.servers]]
 name = "linear"
-type = "http"
-url = "https://mcp.linear.app/mcp"
+type = "stdio"
+command = "npx"
+args = ["-y", "@tacticlaunch/mcp-linear@1.4.5"]
 timeout_seconds = 60
+env = { LINEAR_API_KEY = "{{ENV:LINEAR_API_KEY}}" }
 tools = []

@@ -1,0 +1,19 @@
+# capabilities/task-management/linear-oauth.toml
+# Capability: task-management
+# Provider: Task Management (Linear) — official hosted MCP
+# Title: Task Management (Linear)
+# Description: Find and update Linear issues and browse projects and teams in your workspace through Linear's hosted MCP server with browser-based OAuth.
+# https://linear.app/docs/mcp.md
+# Auth: Browser OAuth; no API key or local server required.
+# Opt in with task-management = "linear-oauth" under [capabilities].
+
+[roles.mcp]
+server_refs = ["linear"]
+allowed_tools = ["list_issues", "get_issue", "save_issue", "list_projects", "get_project", "list_teams", "get_team"]
+
+[[mcp.servers]]
+name = "linear"
+type = "http"
+url = "https://mcp.linear.app/mcp"
+timeout_seconds = 60
+tools = []

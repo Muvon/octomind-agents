@@ -35,7 +35,7 @@ Select the hosted provider in your Octomind config and sign in with browser OAut
 versioning = "gitlab-oauth"
 ```
 
-Use `gitlab` to keep the pinned stdio server and configure `GITLAB_PERSONAL_ACCESS_TOKEN` and `GITLAB_API_URL` for a self-managed instance. The hosted option connects only to GitLab.com and does not expose merge request or repository mutations.
+Use `gitlab` to keep the pinned stdio server and configure `GITLAB_PERSONAL_ACCESS_TOKEN` and `GITLAB_API_URL` for a self-managed instance. The hosted option connects only to GitLab.com and exposes only project, branch, and repository-file reads.
 
 **Notes:** Supports self-hosted GitLab and gitlab.com.
 

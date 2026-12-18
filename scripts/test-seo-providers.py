@@ -91,13 +91,15 @@ class ProviderTests(unittest.TestCase):
                           "{{ENV:INSTANTLY_API_KEY}}", 300, ["list_*", "get_*"]),
         }
         for name, (capability, url, header, value, timeout, tools) in specs.items():
-            for provider in (name, f"{name}-key"):
+            oauth_provider, key_provider = ((f"{name}-oauth", name) if name == "instantly"
+                                            else (name, f"{name}-key"))
+            for provider in (oauth_provider, key_provider):
                 with self.subTest(provider=provider):
                     path = ROOT / "capabilities" / capability / f"{provider}.toml"
                     data = tomllib.loads(path.read_text())
                     expected = {"name": name, "type": "http", "url": url,
                                 "timeout_seconds": timeout, "tools": []}
-                    if provider.endswith("-key"):
+                    if provider == key_provider:
                         expected["headers"] = {header: value}
                         if name == "instantly":
                             expected["url"] = "https://mcp.instantly.ai/mcp"
@@ -134,14 +136,112 @@ class ProviderTests(unittest.TestCase):
                     "allowed_tools": [f"{name}:{tool}" for tool in tools],
                 })
 
-    def test_sales_defaults_keep_canonical_providers(self):
+    def test_defaults_keep_canonical_providers(self):
         setup = (ROOT / "scripts/setup-symlinks.sh").read_text()
-        for capability, provider in (("lead-enrichment", "apollo"), ("email-sequencer", "instantly")):
+        defaults = (("lead-enrichment", "apollo"), ("email-sequencer", "instantly"),
+                    ("payments", "stripe"), ("task-management", "linear"))
+        for capability, provider in defaults:
             with self.subTest(capability=capability):
                 directory = ROOT / "capabilities" / capability
                 self.assertTrue((directory / "default.toml").is_symlink())
                 self.assertEqual((directory / "default.toml").resolve(), directory / f"{provider}.toml")
                 self.assertIn(f'link "{capability}" "{provider}.toml"', setup)
+
+    def test_canonical_keys_and_oauth_opt_ins(self):
+        specs = [
+            ("payments", "stripe", "stripe/stripe", "@stripe/mcp@0.3.3", "STRIPE_SECRET_KEY",
+             "https://mcp.stripe.com", ["stripe_api_search", "stripe_api_details", "stripe_api_read"]),
+            ("task-management", "linear", "linear-app/linear", "@tacticlaunch/mcp-linear@1.4.5",
+             "LINEAR_API_KEY", "https://mcp.linear.app/mcp",
+             ["list_issues", "get_issue", "save_issue", "list_projects", "get_project",
+              "list_teams", "get_team"]),
+        ]
+        for capability, name, dep, package, key, url, tools in specs:
+            with self.subTest(provider=name):
+                directory = ROOT / "capabilities" / capability
+                local = tomllib.loads((directory / f"{name}.toml").read_text())
+                self.assertEqual(local["deps"], {"require": [dep]})
+                self.assertEqual(local["roles"]["mcp"], {
+                    "server_refs": [name], "allowed_tools": [f"{name}:*"],
+                })
+                self.assertEqual(local["mcp"]["servers"], [{
+                    "name": name, "type": "stdio", "command": "npx", "args": ["-y", package],
+                    "timeout_seconds": 60, "env": {key: f"{{{{ENV:{key}}}}}"}, "tools": [],
+                }])
+                oauth = tomllib.loads((directory / f"{name}-oauth.toml").read_text())
+                self.assertNotIn("deps", oauth)
+                self.assertEqual(oauth["roles"]["mcp"], {
+                    "server_refs": [name], "allowed_tools": tools,
+                })
+                self.assertEqual(oauth["mcp"]["servers"], [{
+                    "name": name, "type": "http", "url": url, "timeout_seconds": 60, "tools": [],
+                }])
+        for capability, name in (("payments", "stripe"), ("task-management", "linear"),
+                                 ("email-sequencer", "instantly")):
+            self.assertFalse((ROOT / "capabilities" / capability / f"{name}-key.toml").exists())
+
+    def test_gitlab_oauth_exposes_only_reads(self):
+        path = ROOT / "capabilities/versioning/gitlab-oauth.toml"
+        provider = tomllib.loads(path.read_text())
+        self.assertNotIn("deps", provider)
+        self.assertEqual(provider["roles"]["mcp"], {
+            "server_refs": ["gitlab"],
+            "allowed_tools": ["list_projects", "get_project", "list_branches",
+                              "get_repository_file"],
+        })
+        self.assertEqual(provider["mcp"]["servers"], [{
+            "name": "gitlab", "type": "http", "url": "https://gitlab.com/api/v4/mcp",
+            "timeout_seconds": 60, "tools": [],
+        }])
+
+    def test_upload_post_pairs_deduplicate_end_to_end(self):
+        common = {"upload_video", "get_status", "get_job_status", "list_scheduled",
+                  "edit_scheduled", "cancel_scheduled", "create_media_upload",
+                  "complete_media_upload", "get_media_upload"}
+        expected_tools = {
+            "publish-tiktok": common | {"upload_photos", "retry_post", "unpublish_post"},
+            "publish-youtube": common | {"list_users", "get_history", "get_post_analytics"},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "bin").mkdir()
+            shutil.copy(ROOT / "bin/load", root / "bin/load")
+            (root / "agents/publish-test").mkdir(parents=True)
+            (root / "agents/publish-test/default.toml").write_text(
+                'capabilities = ["publish-tiktok", "publish-youtube"]\n'
+                '[[roles]]\nsystem = "fixture"\nwelcome = "fixture"\n')
+            for hosted in (False, True):
+                with self.subTest(hosted=hosted):
+                    name = "upload-post-oauth" if hosted else "upload-post"
+                    expected = {"name": name, "timeout_seconds": 600, "tools": []}
+                    if hosted:
+                        expected.update(type="http", url="https://mcp.upload-post.com/mcp")
+                    else:
+                        expected.update(type="stdio", command="npx",
+                                        args=["-y", "@upload-post/mcp@0.11.4"],
+                                        env={"UPLOAD_POST_API_KEY": "{{ENV:UPLOAD_POST_API_KEY}}"})
+                    for capability, tools in expected_tools.items():
+                        directory = root / "capabilities" / capability
+                        directory.mkdir(parents=True, exist_ok=True)
+                        source = ROOT / "capabilities" / capability / (
+                            "upload-post-oauth.toml" if hosted else "default.toml")
+                        provider = tomllib.loads(source.read_text())
+                        self.assertEqual(provider["mcp"]["servers"], [expected])
+                        self.assertEqual(set(provider["roles"]["mcp"]["allowed_tools"]), tools)
+                        default = directory / "default.toml"
+                        default.unlink(missing_ok=True)
+                        default.symlink_to(source)
+                    p = subprocess.run(["python3", str(root / "bin/load"), "publish-test"],
+                                       capture_output=True, text=True, check=True)
+                    merged = tomllib.loads(p.stdout)
+                    self.assertEqual(merged["mcp"]["servers"], [expected])
+                    self.assertEqual(merged["roles"][0]["mcp"]["server_refs"], [name])
+                    self.assertEqual(set(merged["roles"][0]["mcp"]["allowed_tools"]),
+                                     set.union(*expected_tools.values()))
+                    if hosted:
+                        self.assertNotIn("deps", merged)
+                    else:
+                        self.assertEqual(merged["deps"], {"require": ["upload-post/upload-post"]})
 
     def test_search_console_is_read_only(self):
         provider = load("search-console")

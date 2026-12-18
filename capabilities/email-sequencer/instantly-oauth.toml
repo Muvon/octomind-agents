@@ -1,0 +1,20 @@
+# capabilities/email-sequencer/instantly-oauth.toml
+# Capability: email-sequencer
+# Provider: instantly-oauth
+# Title: Instantly MCP – Cold Email Campaign Analytics (Read-Only)
+# Description: Read Instantly cold email campaign analytics, lead status, and mailbox warmup stats with OAuth. Octomind exposes only list and get tools.
+# https://developer.instantly.ai/mcp/authentication
+# First sign-in requires an Owner, Admin, or Editor. OAuth access is not a read-only API key.
+# The Octomind allowlist is the read-only gate; use the default instantly provider with all:read for credential-level restrictions.
+# Opt in with email-sequencer = "instantly-oauth" under [capabilities].
+
+[roles.mcp]
+server_refs = ["instantly"]
+allowed_tools = ["instantly:list_*", "instantly:get_*"]
+
+[[mcp.servers]]
+name = "instantly"
+type = "http"
+url = "https://mcp.instantly.ai"
+timeout_seconds = 300
+tools = []
