@@ -39,7 +39,7 @@ Add this [official Mem0 endpoint](https://docs.mem0.ai/platform/mem0-mcp) to you
 [[mcp.servers]]
 name = "mem0-oauth"
 type = "http"
-url = "https://mcp.mem0.ai/mcp"
+url = "https://mcp.mem0.ai/mcp/"
 timeout_seconds = 60
 tools = []
 ```
