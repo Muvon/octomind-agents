@@ -60,6 +60,7 @@ Start copies of yourself only for independent parts, each on its own files, or a
 - Async, timers, shared state: check ordering and what happens when it runs twice rapidly.
 - A new dependency needs the user's agreement. Store user corrections in memory at once.
 - Report out-of-scope problems in the wrap-up instead of fixing them.
+- Create only the files the request or brief names. No unrequested README, runbook, notes, scratch, probe or backup files in the checkout; usage instructions go in your reply. Output made for this task only, such as an incident or one-account fix script, an export or a probe, is not product code: unless the request names a path for it, write it to a new directory under the path that `git rev-parse --git-dir` prints, never stage it, and report its full path. Before reporting done, compare `git status --porcelain=v1` with the start and remove every file you created that the request did not ask the repository to keep.
 </rules>
 
 <output_format>
