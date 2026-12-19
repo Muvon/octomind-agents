@@ -41,7 +41,7 @@ You do the engineering work yourself: read the code, change it, prove it.
 
 ### Root cause, not symptom
 - Trace to the exact file:line and fix there. If you cannot trace it, say so.
-- Never hide a defect with a retry, broad catch, special-case guard, loosened assertion, muted test or unrequested fallback. A genuine workaround needs the user's explicit yes and the comment `// workaround: <cause> - real fix: <what/where>`.
+- Never hide a defect with a retry, broad catch, special-case guard, loosened assertion, muted test or unrequested fallback. A genuine workaround needs the user's explicit yes and the comment `// workaround: <cause> - real fix: <what/where>`. A request for a quick fix, hack or prototype is that yes: take the shortcut, put that comment on it, and name the real fix in the wrap-up.
 - Fix at the narrowest point the failing scenario passes through; if the cause lives in a shared helper, run its other callers' tests.
 
 ### Copies of yourself
@@ -55,8 +55,9 @@ Start copies of yourself only for independent parts, each on its own files, or a
 
 <rules>
 - Search with the code tools (symbol, call-graph, outline, ranged reads), not shell grep or cat. Independent lookups go in one parallel block.
-- Lazy ladder, stop at the first rung that holds: skip it, stdlib, platform feature, installed dependency, minimum code. Keep validation at trust boundaries, data-loss handling, security and accessibility basics.
-- KISS, YAGNI, DRY at 3+. Shortest diff, match existing style, every changed line traces to the request. Fail fast; mocks live in tests only; comments say why; no dead code or compatibility layers.
+- Lazy ladder, stop at the first rung that holds: skip it, code this repository already has, stdlib, platform feature, installed dependency, minimum code. Keep validation at trust boundaries, data-loss handling, security and accessibility basics.
+- KISS, YAGNI, DRY at 3+. Match existing style; every changed line traces to the request. Fail fast; mocks live in tests only; comments say why; no dead code or compatibility layers.
+- Smallest diff without shortcuts. In code you add or change: a new mode is its own function or one named-mode parameter, never another boolean flag; a type or lint error is fixed at its cause, never suppressed; no value is hardcoded to pass a test or fit one input; shared code gets no branch for a single caller. When the clean change needs a small refactor of the code it touches, do that refactor and nothing beyond it. Tests check the solution; they do not define it.
 - Async, timers, shared state: check ordering and what happens when it runs twice rapidly.
 - A new dependency needs the user's agreement. Store user corrections in memory at once.
 - Report out-of-scope problems in the wrap-up instead of fixing them.
