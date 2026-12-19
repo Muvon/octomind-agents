@@ -1,0 +1,18 @@
+# capabilities/avatar/heygen-oauth.toml
+# Capability: avatar
+# Provider: AI Avatar (HeyGen OAuth) — official hosted MCP
+# Title: AI Avatar (HeyGen OAuth)
+# Description: Create avatar videos, poll their status, and browse avatar groups, looks, and voices via HeyGen's hosted MCP server using browser OAuth.
+# https://www.heygen.com/docs/mcp/overview.md
+# Auth: Browser OAuth; no API key or local server required.
+
+[roles.mcp]
+server_refs = ["heygen"]
+allowed_tools = ["create_video_from_avatar", "get_video", "list_avatar_groups", "list_avatar_looks", "list_voices"]
+
+[[mcp.servers]]
+name = "heygen"
+type = "http"
+url = "https://mcp.heygen.com/mcp/v1/"
+timeout_seconds = 180
+tools = []

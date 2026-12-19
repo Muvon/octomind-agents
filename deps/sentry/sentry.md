@@ -27,16 +27,14 @@ User Auth Token (scopes: org:read, project:read/write, team:read/write, event:wr
 
 ## Configuration Example
 
+Select the hosted provider in your Octomind config and sign in with browser OAuth:
+
 ```toml
-[[mcp.servers]]
-name = "sentry"
-type = "stdio"
-command = "npx"
-args = ["-y", "@sentry/mcp-server"]
-timeout_seconds = 60
-env = { SENTRY_ACCESS_TOKEN = "your-value", EMBEDDED_AGENT_PROVIDER = "your-value", SENTRY_HOST = "your-value" }
-tools = []
+[capabilities]
+error-tracking = "sentry"
 ```
+
+Use `sentry-key` to keep the pinned stdio server and `SENTRY_ACCESS_TOKEN`. The hosted provider exposes error triage and release lookup tools, not administrative tools.
 
 **Notes:** LLM provider (OpenAI/Anthropic) required for AI search features. Supports self-hosted Sentry.
 

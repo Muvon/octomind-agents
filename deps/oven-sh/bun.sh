@@ -26,24 +26,22 @@ case "$OS" in
     fi
     ;;
   linux)
-    case "$PKG_MANAGER" in
-      pacman)
-        as_root pacman -S --noconfirm bun || curl -fsSL https://bun.sh/install | bash
-        ;;
-      apt | dnf | zypper | apk | *)
-        # Official installer — works on all glibc-based distros (apk needs gcompat)
-        if ! pkg_check unzip; then
-          pkg_install unzip || true
-        fi
-        if pkg_check curl; then
-          curl -fsSL https://bun.sh/install | bash
-        elif pkg_check wget; then
-          wget -qO- https://bun.sh/install | bash
-        else
-          die "No curl or wget found. Install bun manually: https://bun.sh"
-        fi
-        ;;
-    esac
+    # The official installer puts bun in ~/.bun with no root. It works on all
+    # glibc-based distros (apk needs gcompat) and needs unzip.
+    if ! pkg_check unzip; then
+      if is_root && [[ $PKG_MANAGER != "unknown" ]]; then
+        pkg_install unzip
+      else
+        user_install unzip unzip -- unzip
+      fi
+    fi
+    if pkg_check curl; then
+      curl -fsSL https://bun.sh/install | bash
+    elif pkg_check wget; then
+      wget -qO- https://bun.sh/install | bash
+    else
+      die "No curl or wget found. Install bun manually: https://bun.sh"
+    fi
     ;;
   windows)
     # Official PowerShell installer — installs to %USERPROFILE%\.bun\bin\bun.exe

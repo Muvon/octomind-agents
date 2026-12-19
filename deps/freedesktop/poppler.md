@@ -2,6 +2,8 @@
 
 poppler-utils are the standard command-line tools for inspecting PDFs: `pdftotext` extracts the text layer (what an applicant tracking system or a search index reads), `pdfinfo` reports pages and page size, and `pdffonts` lists fonts and whether they are embedded. The tap uses them to verify exported resumes, proposals, and decks before they are sent.
 
+For any user but root the installer uses no sudo: it puts a conda-forge build under `~/.local/share/octomind/pkgs/poppler` and links the commands into `~/.local/bin`.
+
 ## Key Commands
 
 | Command | Description |

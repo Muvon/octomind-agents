@@ -6,18 +6,18 @@
 # list.
 #
 # Role split (a writer should receive a prepared brief, not do research):
-# - `content:draft` RESOLVES the source into a brief: a file source is
+# - the writer agent (source-to-draft skill) RESOLVES the source into a brief: a file source is
 #   verified readable and referenced by path (every later step reads it from
 #   disk — the article never round-trips through the conversation); pasted or
 #   fetched text is captured verbatim once. It won't fabricate a source it
 #   couldn't read.
-# - `assistant:researcher` RESEARCHES trends — what's genuinely live on each
+# - the assistant agent (web-research skill) RESEARCHES trends — what's genuinely live on each
 #   platform for the posting date, citation-minded by identity.
-# - `content:social` WRITES the drafts from that brief, one per platform,
+# - the writer agent (social skill) WRITES the drafts from that brief, one per platform,
 #   following the platform rulebooks.
-# - `content:editor` fixes per audit findings; `content:audit` scores against
+# - the writer agent (editing skills) fixes per audit findings; with the audit skill it scores against
 #   the shared rubric (incl. the Phoenix-style reach verdict for X).
-# - `content:social` DELIVERS — writes files or returns inline, verbatim.
+# - the writer agent (social skill) DELIVERS — writes files or returns inline, verbatim.
 #
 # Grounding contract: every fact, number, and claim in a draft must trace to
 # the source (the file on disk, or the captured pasted/fetched text); every
@@ -50,14 +50,15 @@
 name        = "promote"
 description = "Turns an existing article into platform-native social media drafts for each requested network, polished by a fix and audit loop; chain it after content."
 # ── 1. Brief — resolve the source (read file / use pasted text) once ────────
-# Role note: content:draft carries filesystem-read + websearch, so it reads a
+# Role note: the writer agent carries filesystem-read + websearch, so it reads a
 # file source directly and structures raw input into a brief — its native job.
 # It has no webfetch, so a URL source that can't be reached halts cleanly
 # (SOURCE-UNREACHABLE) rather than being guessed at; file and pasted text are
 # the dependable inputs (and the content->promote chain passes a file).
 [[steps]]
 name    = "brief"
-role    = "content:draft"
+role    = "writer"
+skills  = ["source-to-draft"]
 session = "fresh"
 retries = 4
 prompt  = """
@@ -102,7 +103,8 @@ meta-commentary.
 # ── 2. Pulse — researcher finds what's genuinely live per platform ──────────
 [[steps]]
 name    = "pulse"
-role    = "assistant:researcher"
+role    = "assistant"
+skills  = ["assistant-web-research"]
 session = "fresh"
 retries = 4
 prompt  = """
@@ -131,25 +133,24 @@ in one line. No meta-commentary.
 # ── 3. Draft — writer produces one grounded block per platform ──────────────
 [[steps]]
 name    = "draft"
-role    = "content:social"
+role    = "writer"
+skills  = ["content-social"]
 session = "fresh"
 retries = 4
 prompt  = """
 If the brief below is a single `SOURCE-UNREACHABLE:` line, output that exact
 line and nothing else — write no drafts.
 
-Otherwise write one draft per platform tagged in the brief, following each
-platform's rulebook (the `social-<platform>` skills) for shape, length, hooks,
-and conventions — a post is not a thread is not a comment; match the exact
-requested format. Reach for the brief's listed specifics (real numbers, named
+Otherwise write one draft per platform tagged in the brief. Match that
+platform's shape, length, hooks, and conventions for the exact requested
+format: post, thread, or comment. Reach for the brief's listed specifics (real numbers, named
 tools, quotes) — a concrete post beats a generic one.
 
 Grounding: every fact, number, name, and claim comes from the source — read
 the file the brief's <source> names, or use its <source_text>. Pick each
 platform's angle from the pulse findings when a verified signal exists,
 otherwise the evergreen angle — never invent a trend, a stat, or a detail the
-source doesn't contain. Write like a person posting, not a brand broadcasting
-(the content-voice rules apply).
+source doesn't contain. Write like a person posting, not a brand broadcasting.
 
 Completeness contract: output exactly one block for EVERY platform tagged in
 the brief — before ending, count your blocks against the brief's platform
@@ -169,8 +170,8 @@ Wrap each draft in its platform's own XML tag as the delimiter, e.g.
 `<x-post>` on its own line, the draft, then `</x-post>` on its own line. The
 blocks are the ENTIRE output — no length notes, posting tips, angle labels, or
 any other text before, between, or after them. Fit each draft to its
-platform's own length sweet spot (per the `social-<platform>` skill — e.g.
-LinkedIn's dwell-optimal band, not a thin post).
+platform's own length sweet spot (e.g. LinkedIn's dwell-optimal band, not a
+thin post).
 """
 
 # ── 4. Fix <-> audit loop — every platform together, until all pass ─────────
@@ -182,7 +183,8 @@ exit_when      = { output = "audit", matches = '(?m)^ALL-PASS' }
 
   [[steps.run]]
   name    = "fix"
-  role    = "content:editor"
+  role    = "writer"
+  skills  = ["content-audit", "content-edit", "content-humanize"]
   session = "continue"
   retries = 4
   prompt  = """
@@ -193,11 +195,9 @@ Otherwise surgically edit every platform block below per its audit findings —
 no diagnosis phase, no scope confirmation; the findings ARE the confirmed
 scope, and this step always outputs the edited drafts, never a report.
 
-THIS round (no auditor findings exist yet): diagnose and fix in one pass,
-self-directed, against each platform's rulebook (`social-<platform>` skills),
-the `content-voice` rules, and `content-humanize` patterns — hook first,
-slop-shape, dwell risk, format-fits-venue, and length within the platform's
-own sweet spot.
+THIS round (no auditor findings exist yet): diagnose and fix in one pass.
+Check the hook first, then natural voice, formulaic phrasing or structure,
+dwell risk, and whether the format and length fit the platform.
 
 LATER rounds: you receive the auditor's findings directly — resolve every one,
 criticals first, without reintroducing anything already fixed. A platform the
@@ -228,7 +228,8 @@ Wrap each draft in its platform's own XML tag as the delimiter (e.g.
 
   [[steps.run]]
   name    = "audit"
-  role    = "content:audit"
+  role    = "writer"
+  skills  = ["content-audit"]
   session = "fresh"
   retries = 4
   prompt  = """
@@ -241,9 +242,9 @@ brief must have its own block in the drafts. A brief platform with no block
 gets an automatic `<code>: FAIL (missing draft)` — no quality audit rescues an
 absent draft.
 
-For each platform present: audit its block against the `content-audit` rubric
-with that platform's weights and rulebook (`social-<platform>` skills) —
-include the Phoenix-style verdict for X surfaces. Verify grounding against the
+For each platform present: audit its block using the rubric's weights for
+that platform and its format, length, and posting conventions. Include the
+Phoenix-style verdict for X surfaces. Verify grounding against the
 source — read the file the brief's <source> names, or use its <source_text>:
 any fact, number, or claim the source doesn't support is a Critical finding. List findings severity-ordered with quotes and fix
 direction, then close each platform's section with exactly one line —
@@ -270,7 +271,8 @@ edit files.
 # ── 5. Deliver — files if destinations named, else inline ───────────────────
 [[steps]]
 name    = "deliver"
-role    = "content:social"
+role    = "writer"
+skills  = ["content-social"]
 session = "fresh"
 retries = 4
 prompt  = """

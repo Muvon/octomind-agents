@@ -1,0 +1,15 @@
+# capabilities/html-render/config.toml
+# Capability metadata: trigger phrases for deterministic auto-activation.
+#
+# Marketing images written as HTML and rendered at platform sizes.
+
+triggers = [
+	"make an ad creative for instagram and stories",
+	"design a carousel for instagram",
+	"render this html to png at every platform size",
+	"create a quote card for linkedin",
+	"frame this screenshot with a browser bar and shadow",
+	"make a link preview image for our blog post",
+]
+
+domains = ["designer", "marketer", "producer"]

@@ -1,0 +1,41 @@
+eval rows left out of the capability gate (label is a skill, scored by eval_skills.py --real): 560 of 1464 {'follow_up': 168, 'positive': 336, 'typo_casual': 56}
+onnx encoder: model_quantized.onnx  pooling=cls
+
+model:           muvon/octomind-embed@109d5de02f48d5399213eb79b42b4755ea433572
+eval set:        n=904 (positives=814, nulls=90)
+gate settings:   top_k=3  threshold=0.68  margin=0.05
+
+top1_acc:         0.978     ← positives ranked first
+top3_acc:         0.989     ← gold in top-3
+gate_acc:         0.904     ← runtime gate fires AND picks right
+abstain_on_pos:   0.074     ← positive but gate abstained (recall loss)
+null_fpr:         0.011     ← NULL prompt but gate fired (false positive)
+mean_top1_margin: 0.143     ← top1-top2 on correct positives
+
+per-kind breakdown:
+  ambiguous              n=   8  correct=   7  rate=0.875
+  chitchat               n=  28  correct=  28  rate=1.000
+  compound               n=   2  correct=   0  rate=0.000
+  cross_domain_shell     n=   7  correct=   1  rate=0.143
+  follow_up              n= 241  correct= 220  rate=0.913
+  multi_turn             n=  25  correct=  13  rate=0.520
+  off_topic              n=  10  correct=  10  rate=1.000
+  paste_dump             n=   9  correct=   9  rate=1.000
+  positive               n= 462  correct= 439  rate=0.950
+  sarcastic_feedback     n=  14  correct=  14  rate=1.000
+  typo_casual            n=  77  correct=  63  rate=0.818
+  vague                  n=  21  correct=  21  rate=1.000
+
+weakest 10 capabilities (recall on positives):
+  publish-instagram                n= 10  correct=  4  rate=0.400
+  shell                            n= 26  correct= 11  rate=0.423
+  runtime                          n= 10  correct=  5  rate=0.500
+  avatar                           n= 10  correct=  6  rate=0.600
+  video-editing                    n= 10  correct=  6  rate=0.600
+  edge-hosting                     n= 11  correct=  8  rate=0.727
+  memory-read                      n= 11  correct=  8  rate=0.727
+  browser                          n= 12  correct=  9  rate=0.750
+  captions                         n= 10  correct=  8  rate=0.800
+  codesearch-structural            n= 10  correct=  8  rate=0.800
+
+wrote baseline to eval_baselines.json

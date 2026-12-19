@@ -1,6 +1,6 @@
 # mubert/mubert
 
-> **Status (2026-07-29):** no npx/uvx-installable MCP server exists for Mubert — the package previously referenced here was never published. The music capability now defaults to elevenlabs-music.
+> **Status (2026-07-29):** no npx/uvx-installable MCP server exists for Mubert — the package previously referenced here was never published. The music capability defaults to ElevenLabs.
 
 Mubert Render API MCP server. Generates royalty-safe music loops and ambient tracks for ad soundtracks. Cleared for commercial use, unlike Suno/Udio.
 
@@ -37,7 +37,7 @@ env = { MUBERT_PAT = "{{INPUT:MUBERT_PAT}}" }
 tools = []
 ```
 
-**Notes:** Tracks are licensed for commercial use under the Mubert subscription. For higher-fidelity bespoke tracks consider ElevenLabs Music (uses the same `ELEVENLABS_API_KEY`).
+**Notes:** Tracks are licensed for commercial use under the Mubert subscription. For higher-fidelity bespoke tracks consider ElevenLabs Music.
 
 ## Links
 

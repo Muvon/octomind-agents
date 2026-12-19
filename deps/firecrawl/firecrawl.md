@@ -30,16 +30,14 @@ API key
 
 ## Configuration Example
 
+Select the hosted provider in your Octomind config and sign in with browser OAuth:
+
 ```toml
-[[mcp.servers]]
-name = "firecrawl"
-type = "stdio"
-command = "npx"
-args = ["-y", "firecrawl-mcp"]
-timeout_seconds = 60
-env = { FIRECRAWL_API_KEY = "your-value", FIRECRAWL_API_URL = "your-value" }
-tools = []
+[capabilities]
+scraping = "firecrawl"
 ```
+
+Use `firecrawl-key` to keep the pinned stdio server and `FIRECRAWL_API_KEY`. The hosted provider exposes scrape, crawl, crawl status, mapping, and search.
 
 **Notes:** Paid service with credit system. Supports JSON schema for structured extraction.
 

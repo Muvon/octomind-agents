@@ -4,28 +4,37 @@
 # an audit ⇄ edit quality loop until it passes. Operates on the current
 # directory (roles read/write the piece on disk). Public roles only.
 #
-# Scope: long-form finalization — articles, blog posts, and long-form pieces
-# for any venue the brief names. Social promotion is a different intent
+# Scope: researched articles and short website blog posts, not feed copy. Social promotion is a different intent
 # (adapting an existing, trusted piece per network) and lives in the
 # `promote` workflow; chain them: `content` produces the article on disk,
 # then feed it to `promote`.
 #
-# Note: chains several specialist runs — token/time-heavy by design.
+# Note: chains several agent runs — token/time-heavy by design.
 
 name        = "content"
 description = "Turns a brief into a researched, publish-ready article in the current directory, refined by an edit and audit loop until it passes."
 # ── 1. Draft ─────────────────────────────────────────────────────────────────
 [[steps]]
 name    = "draft"
-role    = "content:article"
+role    = "writer"
+skills  = ["content-article", "content-blog", "content-formats", "content-grounding", "content-geo", "writing-variety"]
 session = "fresh"
 prompt  = """
-Research and write a complete, source-backed article to a file in the current
-directory for this brief:
+Write the piece to the brief's destination, or a slug-named Markdown file in the
+current directory. Choose one format: a short opinion post for the website or
+a researched feature. Vary the approach across recurring pieces, not randomly
+in a one-off. Include a figure when it clarifies the material and verify it
+from the saved page.
+For factual or time-sensitive assertions, read the underlying sources and cite
+the passages or data that support the words you actually wrote. Distinguish
+the author's supplied evidence, independent reporting and editorial opinion.
+Save any grounding report alongside the article, not in the publishable copy.
 
 <brief>
 {{input}}
 </brief>
+
+Output only the handoff: article path first, then grounding report path if present, then each embedded asset path with its source and reuse basis. Mark any unresolved material claim.
 """
 
 # ── 2. Audit ⇄ edit quality loop ─────────────────────────────────────────────
@@ -33,16 +42,21 @@ directory for this brief:
 name           = "polish"
 loop           = true
 max_iterations = 3
-exit_when      = { output = "audit", matches = '(?m)^AUDIT-PASS' }
+exit_when      = { output = "audit", matches = '(?:^|\n)AUDIT-PASS\s*$' }
 
   [[steps.run]]
   name    = "editor"
-  role    = "content:editor"
+  role    = "writer"
+  skills  = ["content-audit", "content-edit", "content-humanize"]
   session = "continue"
   prompt  = """
-Improve the article in the current directory for this brief. Apply surgical fixes,
-preserve voice, and humanize any AI-sounding text. (On later rounds you receive
-the auditor's findings — address every one, criticals first.)
+Edit the article at the draft handoff path in place. Preserve its voice, chosen
+form, source links and useful figures. Make surgical fixes only. On later
+rounds address the audit findings in that same file.
+
+<draft_files>
+{{draft}}
+</draft_files>
 
 <brief>
 {{input}}
@@ -51,17 +65,22 @@ the auditor's findings — address every one, criticals first.)
 
   [[steps.run]]
   name    = "audit"
-  role    = "content:audit"
+  role    = "writer"
+  skills  = ["content-audit"]
+  readonly = true
   session = "fresh"
   prompt  = """
-Audit the article in the current directory against this brief. Score these axes,
+Read the current article from the draft handoff, not a different Markdown file:
+{{draft}}
+
+Audit the saved article against the brief. Score these axes,
 classifying every finding minor / major / critical:
 
-- Factual accuracy + every claim/stat carries a citation (CRITICAL axis)
-- Brief-fit: intent, primary keyword, target audience, word count
-- Expertise / authoritativeness / first-hand Experience signals (E-E-A-T)
-- Originality and humanized voice (not AI-sounding)
-- Mechanics: grammar, structure, links
+- Factual accuracy: inspect the cited material for each checkable claim, including figures. Does it support the claim as worded, with the same scope, date and units? A plausible link is not verification. Don't demand a citation for a clearly attributed opinion.
+- Brief-fit: intent and audience; keyword or length requirements only if given
+- Attribution: documented first-hand experience or honestly attributed reporting; no invented tests, credentials or speaker.
+- Voice and structure: does the opening, sequence and ending fit this material?
+- Mechanics: grammar, links, and whether embedded figures open, clarify the adjacent text, have text alternatives appropriate to their purpose and are supported and cleared. Text alone can pass.
 
 Any single CRITICAL finding (factual error, unsupported claim) means the piece
 does not pass — withhold the pass token and list the prioritized fixes instead.

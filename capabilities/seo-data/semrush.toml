@@ -2,10 +2,10 @@
 # Capability: seo-data
 # Provider: semrush
 # Title: Semrush MCP: Keyword, Domain and Backlink Research
-# Description: Official hosted Semrush MCP for keyword, domain, and backlink research. Requires SEMRUSH_API_KEY and eligible API access.
-# https://developer.semrush.com/api/introduction/semrush-mcp/
-# Env: SEMRUSH_API_KEY — API key with the subscription/API units needed for requested reports.
-# Header auth avoids an interactive OAuth flow. Confirm scope/budget before billable calls.
+# Description: Use Semrush's official hosted MCP with OAuth for keyword, domain, and backlink research. Requires an eligible subscription and API units.
+# https://developer.semrush.com/api/v4/semrush-mcp/server-setup/
+# Confirm scope and budget before billable calls.
+# To keep existing header authentication, set seo-data = "semrush-key" in [capabilities].
 
 [roles.mcp]
 server_refs = ["semrush"]
@@ -15,6 +15,5 @@ allowed_tools = ["semrush:*"]
 name = "semrush"
 type = "http"
 url = "https://mcp.semrush.com/v2/mcp"
-headers = { Authorization = "Apikey {{ENV:SEMRUSH_API_KEY}}" }
 timeout_seconds = 120
 tools = []

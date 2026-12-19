@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-label="Placeholder product screenshot: a decision log" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', sans-serif">
+  <!--
+    Original placeholder product screenshot drawn for this skill; Apache-2.0.
+    Fictional product "Corvid". Replace the whole file with a real capture at 2x
+    (1600x1000 or larger, same 16:10 shape) named product-ui.png, and point
+    product.html at it. Keep the light UI: the card contrasts it against a dark field.
+  -->
+  <rect width="1280" height="800" fill="#f6f7f9"/>
+
+  <!-- window title bar -->
+  <rect width="1280" height="52" fill="#ffffff"/>
+  <line x1="0" y1="52.5" x2="1280" y2="52.5" stroke="#e5e8ee" stroke-width="1"/>
+  <circle cx="22" cy="26" r="5.5" fill="#ff5f57"/>
+  <circle cx="42" cy="26" r="5.5" fill="#febc2e"/>
+  <circle cx="62" cy="26" r="5.5" fill="#28c840"/>
+  <rect x="96" y="13" width="330" height="26" rx="13" fill="#f1f3f6"/>
+  <circle cx="114" cy="26" r="5" fill="none" stroke="#98a2b3" stroke-width="1.6"/>
+  <line x1="118" y1="30" x2="122" y2="34" stroke="#98a2b3" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="134" y="30" font-size="12" fill="#98a2b3">Search decisions, notes, people</text>
+  <circle cx="1240" cy="26" r="15" fill="#f3b45e"/>
+  <text x="1240" y="30" font-size="11" font-weight="700" fill="#3d2a0c" text-anchor="middle">DW</text>
+  <circle cx="1206" cy="20" r="3.5" fill="#e0574c"/>
+
+  <!-- sidebar -->
+  <rect x="0" y="52" width="232" height="748" fill="#fbfcfd"/>
+  <line x1="232.5" y1="52" x2="232.5" y2="800" stroke="#e5e8ee" stroke-width="1"/>
+  <rect x="24" y="74" width="30" height="30" rx="8" fill="#101821"/>
+  <path d="M32 82h10M32 89h12" stroke="#f3b45e" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="45" cy="89" r="2" fill="#f3b45e"/>
+  <text x="66" y="89" font-size="14" font-weight="650" fill="#101828">Corvid</text>
+  <text x="66" y="105" font-size="11" fill="#98a2b3">Product team</text>
+
+  <rect x="12" y="140" width="208" height="34" rx="8" fill="#f7f8fa"/>
+  <text x="66" y="162" font-size="12.5" fill="#344054">Inbox</text>
+  <text x="204" y="162" font-size="11" fill="#98a2b3" text-anchor="end">3</text>
+
+  <rect x="12" y="180" width="208" height="34" rx="8" fill="#fff3df"/>
+  <rect x="12" y="180" width="3" height="34" rx="1.5" fill="#e89b2c"/>
+  <text x="66" y="202" font-size="12.5" font-weight="650" fill="#7a4e10">Decisions</text>
+  <text x="204" y="202" font-size="11" font-weight="650" fill="#b0781f" text-anchor="end">12</text>
+
+  <text x="66" y="242" font-size="12.5" fill="#344054">Notes</text>
+  <text x="204" y="242" font-size="11" fill="#98a2b3" text-anchor="end">8</text>
+  <text x="66" y="282" font-size="12.5" fill="#344054">Owners</text>
+  <text x="66" y="322" font-size="12.5" fill="#344054">Archive</text>
+
+  <!-- nav icons (simple geometry, decorative) -->
+  <g fill="none" stroke="#667085" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="32" y="149" width="15" height="12" rx="3"/>
+    <path d="M32 156h4l2 3h3l2-3h4"/>
+    <path d="M38 189l4 4 6-7"/>
+    <path d="M33 191h6M33 196h9"/>
+    <path d="M32 233h16M32 239h16M32 245h10"/>
+    <circle cx="35" cy="278" r="4"/>
+    <path d="M30 292c0-3 2.4-5 5-5s5 2 5 5"/>
+    <path d="M32 328h16v9h-9l-4 4v-4h-3z"/>
+  </g>
+
+  <line x1="12" y1="712" x2="220" y2="712" stroke="#e5e8ee" stroke-width="1"/>
+  <circle cx="44" cy="744" r="14" fill="#dbe7f5"/>
+  <text x="44" y="748" font-size="10.5" font-weight="700" fill="#31527a" text-anchor="middle">PN</text>
+  <text x="68" y="741" font-size="12" font-weight="600" fill="#344054">Priya Nair</text>
+  <text x="68" y="756" font-size="10.5" fill="#98a2b3">Product lead</text>
+
+  <!-- main header -->
+  <text x="272" y="116" font-size="25" font-weight="650" letter-spacing="-0.4" fill="#0d1520">Decision log</text>
+  <text x="272" y="140" font-size="12.5" fill="#667085">12 open · 4 without an owner · synced from Slack</text>
+  <rect x="1064" y="88" width="176" height="38" rx="9" fill="#101821"/>
+  <path d="M1086 107h10M1091 102v10" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="1104" y="111" font-size="12.5" font-weight="600" fill="#ffffff">New decision</text>
+
+  <!-- filter chips -->
+  <rect x="272" y="168" width="72" height="30" rx="15" fill="#101821"/>
+  <text x="308" y="187" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">All 12</text>
+  <rect x="352" y="168" width="72" height="30" rx="15" fill="#ffffff" stroke="#e5e8ee"/>
+  <text x="388" y="187" font-size="11.5" fill="#475467" text-anchor="middle">Open 4</text>
+  <rect x="432" y="168" width="94" height="30" rx="15" fill="#ffffff" stroke="#e5e8ee"/>
+  <text x="479" y="187" font-size="11.5" fill="#475467" text-anchor="middle">In review 2</text>
+  <rect x="534" y="168" width="84" height="30" rx="15" fill="#ffffff" stroke="#e5e8ee"/>
+  <text x="576" y="187" font-size="11.5" fill="#475467" text-anchor="middle">Decided 5</text>
+  <rect x="626" y="168" width="82" height="30" rx="15" fill="#ffffff" stroke="#e5e8ee"/>
+  <text x="667" y="187" font-size="11.5" fill="#475467" text-anchor="middle">Blocked 1</text>
+
+  <!-- table header -->
+  <text x="272" y="224" font-size="10" letter-spacing="1.2" fill="#98a2b3">DECISION</text>
+  <text x="772" y="224" font-size="10" letter-spacing="1.2" fill="#98a2b3">OWNER</text>
+  <text x="930" y="224" font-size="10" letter-spacing="1.2" fill="#98a2b3">STATUS</text>
+  <text x="1108" y="224" font-size="10" letter-spacing="1.2" fill="#98a2b3">UPDATED</text>
+  <line x1="272" y1="236" x2="1240" y2="236" stroke="#e5e8ee" stroke-width="1"/>
+
+  <!-- row 1 -->
+  <line x1="272" y1="240" x2="1240" y2="240" stroke="#eceff4" stroke-width="1"/>
+  <text x="272" y="278" font-size="15" font-weight="600" fill="#101828">Ship usage-based pricing in Q1</text>
+  <text x="272" y="298" font-size="11.5" fill="#667085">DEC-1042 · Pricing · 4 notes · due 15 Jan</text>
+  <circle cx="776" cy="283" r="13" fill="#e4eefb"/>
+  <text x="776" y="287" font-size="10.5" font-weight="700" fill="#31527a" text-anchor="middle">PN</text>
+  <text x="796" y="287" font-size="12" fill="#344054">Priya Nair</text>
+  <rect x="930" y="271" width="78" height="24" rx="12" fill="#e7f6ec"/>
+  <text x="969" y="287" font-size="11" font-weight="600" fill="#17663a" text-anchor="middle">Decided</text>
+  <text x="1108" y="287" font-size="11.5" fill="#667085">2h ago</text>
+  <path d="M1228 278l5 5-5 5" fill="none" stroke="#98a2b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- row 2 -->
+  <line x1="272" y1="326" x2="1240" y2="326" stroke="#eceff4" stroke-width="1"/>
+  <text x="272" y="364" font-size="15" font-weight="600" fill="#101828">Move onboarding to a single screen</text>
+  <text x="272" y="384" font-size="11.5" fill="#667085">DEC-1039 · Activation · 2 notes · due 9 Jan</text>
+  <circle cx="776" cy="369" r="13" fill="#f3e8fb"/>
+  <text x="776" y="373" font-size="10.5" font-weight="700" fill="#5c3a7a" text-anchor="middle">ML</text>
+  <text x="796" y="373" font-size="12" fill="#344054">Marc Lind</text>
+  <rect x="930" y="357" width="82" height="24" rx="12" fill="#fff2dd"/>
+  <text x="971" y="373" font-size="11" font-weight="600" fill="#8a5a12" text-anchor="middle">In review</text>
+  <text x="1108" y="373" font-size="11.5" fill="#667085">yesterday</text>
+  <path d="M1228 364l5 5-5 5" fill="none" stroke="#98a2b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- row 3 -->
+  <line x1="272" y1="412" x2="1240" y2="412" stroke="#eceff4" stroke-width="1"/>
+  <text x="272" y="450" font-size="15" font-weight="600" fill="#101828">Hire a second support lead</text>
+  <text x="272" y="470" font-size="11.5" fill="#667085">DEC-1041 · Support · 1 note · no owner yet</text>
+  <circle cx="776" cy="455" r="13" fill="#eef1f5"/>
+  <text x="776" y="459" font-size="10.5" font-weight="700" fill="#667085" text-anchor="middle">?</text>
+  <text x="796" y="459" font-size="12" fill="#98a2b3">Unassigned</text>
+  <rect x="930" y="443" width="62" height="24" rx="12" fill="#eef1f5"/>
+  <text x="961" y="459" font-size="11" font-weight="600" fill="#475467" text-anchor="middle">Open</text>
+  <text x="1108" y="459" font-size="11.5" fill="#667085">3d ago</text>
+  <path d="M1228 450l5 5-5 5" fill="none" stroke="#98a2b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- row 4 -->
+  <line x1="272" y1="498" x2="1240" y2="498" stroke="#eceff4" stroke-width="1"/>
+  <text x="272" y="536" font-size="15" font-weight="600" fill="#101828">Deprecate the legacy export API</text>
+  <text x="272" y="556" font-size="11.5" fill="#667085">DEC-1036 · Platform · 6 notes · waiting on legal</text>
+  <circle cx="776" cy="541" r="13" fill="#fbe7e5"/>
+  <text x="776" y="545" font-size="10.5" font-weight="700" fill="#8f2f28" text-anchor="middle">AK</text>
+  <text x="796" y="545" font-size="12" fill="#344054">Ada Kerr</text>
+  <rect x="930" y="529" width="78" height="24" rx="12" fill="#fdeceb"/>
+  <text x="969" y="545" font-size="11" font-weight="600" fill="#a4241c" text-anchor="middle">Blocked</text>
+  <text x="1108" y="545" font-size="11.5" fill="#667085">5d ago</text>
+  <path d="M1228 536l5 5-5 5" fill="none" stroke="#98a2b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- row 5 -->
+  <line x1="272" y1="584" x2="1240" y2="584" stroke="#eceff4" stroke-width="1"/>
+  <text x="272" y="622" font-size="15" font-weight="600" fill="#101828">Switch billing to annual-first</text>
+  <text x="272" y="642" font-size="11.5" fill="#667085">DEC-1033 · Finance · 3 notes · draft</text>
+  <circle cx="776" cy="627" r="13" fill="#e6f4f1"/>
+  <text x="776" y="631" font-size="10.5" font-weight="700" fill="#1f5f53" text-anchor="middle">TR</text>
+  <text x="796" y="631" font-size="12" fill="#344054">Tom Rees</text>
+  <rect x="930" y="615" width="62" height="24" rx="12" fill="#eef1f5"/>
+  <text x="961" y="631" font-size="11" font-weight="600" fill="#475467" text-anchor="middle">Open</text>
+  <text x="1108" y="631" font-size="11.5" fill="#667085">1w ago</text>
+  <path d="M1228 622l5 5-5 5" fill="none" stroke="#98a2b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <line x1="272" y1="700" x2="1240" y2="700" stroke="#e5e8ee" stroke-width="1"/>
+  <text x="272" y="730" font-size="11" fill="#98a2b3">Synced from Slack · #product-decisions</text>
+  <text x="1240" y="730" font-size="11" fill="#98a2b3" text-anchor="end">Last sync 2m ago</text>
+</svg>

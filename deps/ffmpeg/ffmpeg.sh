@@ -23,11 +23,19 @@ if pkg_check ffmpeg && has_text_filters ffmpeg; then
   exit 0
 fi
 
+# The conda-forge build has libass and freetype and installs with no root.
+install_user() {
+  user_install ffmpeg ffmpeg -- ffmpeg ffprobe
+  has_text_filters ffmpeg || warn "This ffmpeg lacks libass/freetype: caption burning (ass, subtitles) and drawtext will fail."
+}
+
 FULL=""
 case "$OS" in
   macos)
     if ! pkg_check brew; then
-      die "brew not found. Install Homebrew first: https://brew.sh"
+      install_user
+      info "ffmpeg installed successfully."
+      exit 0
     fi
     FULL="$(brew --prefix)/opt/ffmpeg-full/bin/ffmpeg"
     if ! { [[ -x $FULL ]] && has_text_filters "$FULL"; }; then
@@ -49,6 +57,11 @@ case "$OS" in
 
   linux)
     info "Installing ffmpeg..."
+    if ! is_root; then
+      install_user
+      info "ffmpeg installed successfully."
+      exit 0
+    fi
     case "$PKG_MANAGER" in
       apt)
         as_root apt-get update
@@ -68,7 +81,7 @@ case "$OS" in
         as_root apk add ffmpeg
         ;;
       *)
-        die "No supported package manager. Install ffmpeg manually: https://ffmpeg.org/download.html"
+        install_user
         ;;
     esac
     ;;
@@ -79,11 +92,13 @@ case "$OS" in
     TMP_DIR=$(mktemp -d)
     trap 'rm -rf "$TMP_DIR"' EXIT
     curl -fsSL --retry 3 "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -o "$TMP_DIR/ffmpeg.zip"
-    unzip -qo "$TMP_DIR/ffmpeg.zip" -d "$TMP_DIR"
-    # Archive contains a single directory like ffmpeg-8.0-essentials_build/
-    BIN_DIR=$(dirname "$(find "$TMP_DIR" -name "ffmpeg.exe" | head -1)")
+    extract_zip "$TMP_DIR/ffmpeg.zip" "$TMP_DIR"
+    # Archive contains a versioned directory with the tools in bin/.
+    FFMPEG_EXE="$(find "$TMP_DIR" -type f -name ffmpeg.exe -print -quit)"
+    [[ -n $FFMPEG_EXE ]] || die "ffmpeg.exe not found in the ffmpeg archive"
+    BIN_DIR="${FFMPEG_EXE%/*}"
     mkdir -p "${HOME}/.local/bin"
-    cp "$BIN_DIR/ffmpeg.exe" "${HOME}/.local/bin/ffmpeg.exe"
+    cp "$FFMPEG_EXE" "${HOME}/.local/bin/ffmpeg.exe"
     cp "$BIN_DIR/ffprobe.exe" "${HOME}/.local/bin/ffprobe.exe" 2>/dev/null || true
     export PATH="${HOME}/.local/bin:$PATH"
     ;;

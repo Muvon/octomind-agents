@@ -1,0 +1,18 @@
+onnx encoder: model_quantized.onnx  pooling=cls
+
+model: muvon/octomind-embed@109d5de02f48d5399213eb79b42b4755ea433572 (onnx/model_quantized.onnx)
+eval briefs: 2304 over 33 agents
+  top1_acc=0.558  top16_recall=0.977
+
+at the configured point (threshold=0.66, margin=0.05):
+  n= 2304  handoff=0.161  wrong=0.028
+
+best point with wrong <= 0.02: threshold=0.65 margin=0.06
+  n= 2304  handoff=0.151  wrong=0.018
+
+per brief style at that point:
+  full     n=  384  top1_acc=0.578  handoff=0.167  wrong=0.013
+  lead     n=  576  top1_acc=0.568  handoff=0.160  wrong=0.017
+  long     n=  384  top1_acc=0.688  handoff=0.234  wrong=0.010
+  short    n=  576  top1_acc=0.472  handoff=0.106  wrong=0.028
+  user     n=  384  top1_acc=0.521  handoff=0.109  wrong=0.018

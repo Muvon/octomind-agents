@@ -1,0 +1,15 @@
+# Capability: devhunt-research
+# Provider: devhunt
+# Title: DevHunt MCP: Research Developer Tools
+# Description: Search DevHunt for developer tools, compare alternatives and check recent or top launches to see which products are reaching a developer audience.
+
+[roles.mcp]
+server_refs = ["devhunt"]
+allowed_tools = ["devhunt:search_tools", "devhunt:get_tool", "devhunt:get_alternatives", "devhunt:latest_launches", "devhunt:top_launches"]
+
+[[mcp.servers]]
+name = "devhunt"
+type = "http"
+url = "https://devhunt.org/api/mcp"
+timeout_seconds = 60
+tools = ["search_tools", "get_tool", "get_alternatives", "latest_launches", "top_launches"]

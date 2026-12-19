@@ -1,0 +1,9 @@
+triggers = [
+	"find similar products on Uneed",
+	"compare our listing with Uneed alternatives",
+	"research recent Uneed launches in this category",
+	"read Uneed reviews of this competitor",
+	"which tools are trending on Uneed",
+]
+
+domains = ["founder", "marketer"]

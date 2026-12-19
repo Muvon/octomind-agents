@@ -36,6 +36,8 @@ Build / market / write / research (driven by a single stdin goal):
 | [`launch`](./launch.toml) | Takes a product idea from market exploration to an honest go/no-go, then, only if viable, produces a GTM strategy, brand, pitch, ads, and a zero-budget launch plan. | `conditional` |
 | [`content`](./content.toml) | Turns a brief into a researched, publish-ready article in the current directory, refined by an edit/audit loop until it passes. Chain the promote workflow for social adaptation. | `loop` |
 | [`promote`](./promote.toml) | Turns an existing article into grounded, platform-native social drafts for each network requested, polished by a fix/audit loop until all pass, then delivered to files or inline. Chain after content. | `loop` |
+| [`demo-video`](./demo-video.toml) | Turns a product brief into a captioned demo video made in a browser: a scripted recording of the live web app, HTML motion graphics for titles and stats, one cut, then a read-only reviewer checks exported frames in a fix/review loop. Nothing is uploaded. | `loop` |
+| [`short-video`](./short-video.toml) | Turns a topic, notes or a source into a faceless vertical short for Shorts, TikTok or Reels. A read-only script pass gates production; optional narration gives HTML motion graphics real audio timings. A second read-only pass checks exported frames, originality, and final caption holds and sync before packaging the cover, post copy and publish checklist. A blocked render or unpassed review ends with findings instead. Nothing is uploaded. | `graph` + `loop` |
 | [`research`](./research.toml) | Investigates a question from background, evidence, and counter-argument angles in parallel, synthesizes a cited report, then loops a groundedness judge until every claim verifies against its sources. | `parallel` + `loop` |
 | [`localize`](./localize.toml) | Transcreates content into every requested language, working each one in its destination file in-place (or inline when none is given), loops fix and audit until each passes native-fluency review, then ends with a per-language summary. | `loop` |
 | [`apply`](./apply.toml) | Turns a master resume and a job posting into a tailored, ATS-optimized resume, a cover letter, and an honest match-gap report, refined by a screen/fix loop. Produces documents; never auto-submits. | `loop` |
@@ -48,18 +50,18 @@ Everyday life (paste or point at the thing; get a checked document back — you 
 
 | Name | What it does | Showcases |
 |------|--------------|-----------|
-| [`decode`](./decode.toml) | Routes a confusing letter, bill, contract, lease, or notice to the right specialist, composes a plain-language decode with red flags, deadlines, next steps, and a draft reply when warranted, and verifies every figure and date against the source. | `conditional` + `loop` |
+| [`decode`](./decode.toml) | Routes a confusing letter, bill, contract, lease, or notice to the matching agent, composes a plain-language decode with red flags, deadlines, next steps, and a draft reply when warranted, and verifies every figure and date against the source. | `conditional` + `loop` |
 | [`health-brief`](./health-brief.toml) | Extracts structured health facts and gates on red flags first, then analyzes labs, medications, and symptom context in parallel and delivers a judge-checked, non-diagnostic visit-prep brief with ranked questions for your clinician. | graph + `parallel` + `loop` |
 | [`money-checkup`](./money-checkup.toml) | Turns a bank or card statement export into a subscription and fee audit with every figure computed from the transactions, independently recomputed by an auditor loop, and ranked by annualized savings. | `loop` |
 | [`meeting`](./meeting.toml) | Turns a meeting transcript or notes into minutes, decisions, owner-and-date action items, and follow-up drafts, each traced to a verbatim quote by an independent verifier loop. | `loop` |
 | [`meal-plan`](./meal-plan.toml) | Turns household constraints into a 7-day meal plan with recipes, aisle-grouped grocery list, and prep schedule, then loops an independent auditor on allergens, list coverage, daily time, and budget until it passes. | `loop` |
 | [`trip`](./trip.toml) | Turns a trip request into a day-by-day itinerary and budget table via parallel logistics, lodging, and activities research, then loops a feasibility audit on pacing, transit, opening hours, and budget. | `parallel` + `loop` |
-| [`fixit`](./fixit.toml) | Triages a broken thing at home, in the car, or with a pet; stops immediately on danger signs, otherwise routes to a specialist for a ranked diagnosis, DIY-vs-pro call, and fix plan checked by a safety auditor. | graph + `loop` |
+| [`fixit`](./fixit.toml) | Triages a broken thing at home, in the car, or with a pet; stops immediately on danger signs, otherwise routes to the matching agent for a ranked diagnosis, DIY-vs-pro call, and fix plan checked by a safety auditor. | graph + `loop` |
 | [`interview-prep`](./interview-prep.toml) | Turns a master resume and a job posting into a grounded interview prep pack — likely questions, STAR stories from real experience, honest gap answers — refined by a screen/fix loop. Chain after apply. | `loop` |
 
 ## How resolution works
 
-`octomind workflow <arg>` resolves like `octomind run <tag>`:
+`octomind workflow <arg>` resolves like `octomind run <name>`:
 
 - `octomind workflow plan-and-build` — **bare name** → fetched from taps
   (`<tap>/workflows/plan-and-build.toml`), first tap wins (user taps first,
@@ -77,13 +79,24 @@ echo "Add a --json flag to the export command" | octomind workflow plan-and-buil
 octomind workflow plan-and-build --dry-run   # validate + print the plan, run nothing
 ```
 
-## Public roles only
+## Public agents only
 
-Workflows fetched from a tap are validated to use **public tap roles only** —
-every step's `role` must be a `category:variant` tag installed via taps
-(e.g. `developer:general`, `developer:spec`). This keeps a public workflow
-portable: anyone with the same taps can run it. Local workflow files may use
-local config roles freely.
+Workflows fetched from a tap are validated to use **tap agents only** —
+every step's `role` must be the tag of an agent installed via taps
+(e.g. `developer`, `writer`, `assistant`). A namespace is a directory
+`agents/<ns>/`, and its base agent has the tag `<ns>`. This tap has no variants,
+so its workflows name base agents; a variant would be `<ns>:<variant>` and
+belongs in a private tap (see `ARCHITECTURE.md`, "Namespaces, base agents,
+variants, and skills"). Declare required step skills in `skills = [...]` for
+Octomind to preload; naming a skill in prompt prose does not preload it.
+State the task, decisions, and output contract in the prompt instead of
+repeating the preload list.
+
+Use the skill's bare name from `agents/<ns>/skills/`. A tap skill can be
+preloaded only by a step whose `role` belongs to its owner namespace. To get
+work from another field, put it in a step run by that specialist and pass the
+result forward. Local workflow files may use local config roles; project and
+user skills are separate from the tap skill catalog.
 
 ## Structure
 
@@ -94,11 +107,13 @@ description = "What it does."        # shown in `octomind workflow` listing and 
 
 [[steps]]                            # one or more steps, run top to bottom
 name = "plan"                        # unique step name (also a {{var}} for later steps)
-role = "developer:spec"              # public tap role (category:variant)
+role = "developer"                   # public tap agent name
+skills = ["spec-authoring"]           # optional; skills to preload for this step
 prompt = "Plan this: {{input}}"      # {{input}} = stdin; {{step-name}} = a prior step's output
 # session = "fresh" | "continue"     # optional; reuse one session across iterations
 # timeout = 0                        # optional, seconds (0 = none)
 # retries = 0                        # optional
+# readonly = true                    # optional; the step's agent starts with --readonly (read-only tools only: no shell, no file writes, cannot delegate). Default false
 # model = "openrouter:..."           # optional per-step model override
 # workdir = "./sub/project"          # optional working directory
 ```

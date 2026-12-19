@@ -1,6 +1,7 @@
 # Octomind user-tap scaffold contract.
 # This file is consumed by `octomind tap init`; it is not copied into the
 # generated tap. Everything below `root/` is copied after token rendering.
+# Add tap skills under root/agents/<namespace>/skills/, never root/skills/.
 
 schema = 1
 root = "root"
@@ -10,15 +11,9 @@ required_tokens = [
   "__TAP_OWNER__",
   "__TAP_NAME__",
   "__TAP_REPOSITORY__",
-  "__AGENT_DOMAIN__",
-  "__AGENT_SPEC__",
+  "__AGENT_NAME__",
   "__YEAR__",
 ]
-
-# Octomind releases that let `--agent` choose the starter's spec read this default.
-# Current releases always name the starter `chief` and ignore it.
-[defaults]
-agent_spec = "chief"
 
 [post_create]
 executable = [

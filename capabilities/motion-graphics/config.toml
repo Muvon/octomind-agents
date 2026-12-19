@@ -1,0 +1,15 @@
+# capabilities/motion-graphics/config.toml
+# Capability metadata: trigger phrases for deterministic auto-activation.
+#
+# HTML-built motion graphics: stat reveals, charts, stings, lower thirds, kinetic type.
+
+triggers = [
+	"animate this stat so the number counts up on screen",
+	"make an animated bar chart from these numbers",
+	"build a logo sting for the start of my videos",
+	"add an animated lower third with my name and title",
+	"kinetic typography for this quote as a vertical video",
+	"turn this HTML page into a looping GIF for social",
+]
+
+domains = ["producer"]

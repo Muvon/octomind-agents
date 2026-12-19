@@ -24,7 +24,7 @@ max_cost    = 2.0
 # ── 1. Intake — normalize constraints, stop only on unsafe gaps ──────────────
 [[steps]]
 name    = "intake"
-role    = "chef:chief"
+role    = "chef"
 session = "fresh"
 prompt  = """
 <request>
@@ -59,7 +59,7 @@ commentary.
 # ── 2. Plan — week grid, recipes, grocery list, prep schedule ────────────────
 [[steps]]
 name    = "plan"
-role    = "chef:chief"
+role    = "chef"
 session = "fresh"
 retries = 2
 prompt  = """
@@ -90,7 +90,7 @@ Output only the plan — no preamble, no commentary.
 """
 
 # ── 3. Audit loop — fix <-> audit until every constraint verifies ────────────
-# Author (chef:chief) and auditor (ai:evals) are distinct roles; the auditor
+# Author (chef agent) and auditor (ai-engineer agent) are distinct roles; the auditor
 # runs fresh each round and never sees the author's reasoning. Capped at 3.
 [[steps]]
 name           = "check"
@@ -100,7 +100,7 @@ exit_when      = { output = "audit", matches = '(?m)^VERDICT: PASS' }
 
   [[steps.run]]
   name    = "fix"
-  role    = "chef:chief"
+  role    = "chef"
   session = "continue"
   retries = 2
   prompt  = """
@@ -127,9 +127,11 @@ Output the complete corrected plan in the same five-part shape. No commentary.
 
   [[steps.run]]
   name    = "audit"
-  role    = "ai:evals"
+  role    = "ai-engineer"
+  skills  = ["ai-evals-design"]
   session = "fresh"
   retries = 2
+  readonly = true
   prompt  = """
 You are an independent auditor in a fresh session. You did not write this plan.
 Recompute everything from the recipes and the intake; do not trust the grid, the
@@ -176,8 +178,9 @@ zero MAJOR) or `VERDICT: REVISE`. Nothing after it.
 # ── 4. Deliver — final plan plus what was and was not checked ────────────────
 [[steps]]
 name    = "deliver"
-role    = "chef:chief"
+role    = "chef"
 session = "fresh"
+readonly = true
 prompt  = """
 <intake>
 {{intake}}

@@ -1,0 +1,15 @@
+# Capability: producthunt-research
+# Provider: producthunt
+# Title: Product Hunt MCP: Leaderboards and Alternatives
+# Description: Research competing launches with the Product Hunt MCP. Compare profiles, check leaderboard positions and read comment threads for audience feedback.
+
+[roles.mcp]
+server_refs = ["producthunt"]
+allowed_tools = ["producthunt:search_products", "producthunt:get_product_profile", "producthunt:get_product_leaderboard", "producthunt:get_alternatives", "producthunt:list_comments", "producthunt:get_comment_thread", "producthunt:get_categories"]
+
+[[mcp.servers]]
+name = "producthunt"
+type = "http"
+url = "https://mcp.producthunt.com/mcp"
+timeout_seconds = 60
+tools = ["search_products", "get_product_profile", "get_product_leaderboard", "get_alternatives", "list_comments", "get_comment_thread", "get_categories"]

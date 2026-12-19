@@ -1,0 +1,20 @@
+# capabilities/knowledge/besydr.toml
+# Capability: knowledge
+# Provider: besydr memory tool
+# Title: Project Knowledge (besydr)
+# Description: AI agent knowledge base: search the project's .box docs, notes and past-session lessons by meaning with the besydr memory tool; read one entry in full.
+
+[deps]
+require = ["muvon/besydr"]
+
+[roles.mcp]
+server_refs = ["besydr"]
+allowed_tools = ["besydr:memory"]
+
+[[mcp.servers]]
+name = "besydr"
+type = "stdio"
+command = "besydr"
+args = ["mcp"]
+timeout_seconds = 300
+tools = []

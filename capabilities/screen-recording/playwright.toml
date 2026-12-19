@@ -1,0 +1,25 @@
+# capabilities/screen-recording/playwright.toml
+# Capability: screen-recording
+# Provider: Playwright MCP — the browser records itself with Playwright's screencast API
+# Title: Web App Screen Recording
+# Description: Scripted product demo videos of a live web app in the Playwright MCP browser: visible cursor, zoom, chapter cards, callouts, MP4 via ffmpeg.
+# https://github.com/microsoft/playwright-mcp
+#
+# Same server wiring as the Playwright provider of `browser`, so an agent that has
+# both runs one browser. Kept as its own capability because `browser` can be switched
+# to a provider without Playwright's screencast API.
+
+[deps]
+require = ["microsoft/playwright", "ffmpeg/ffmpeg"]
+
+[roles.mcp]
+server_refs = ["playwright"]
+allowed_tools = ["playwright:*"]
+
+[[mcp.servers]]
+name = "playwright"
+type = "stdio"
+command = "npx"
+args = ["@playwright/mcp@0.0.83", "--headless"]
+timeout_seconds = 120
+tools = []

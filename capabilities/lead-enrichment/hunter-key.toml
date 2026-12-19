@@ -1,0 +1,21 @@
+# capabilities/lead-enrichment/hunter-key.toml
+# Capability: lead-enrichment
+# Provider: hunter-key
+# Title: Hunter MCP – Email Finder and Verifier
+# Description: Hunter email finder and email verifier via the official MCP server: domain search, find addresses by name, check deliverability. Requires HUNTER_API_KEY.
+# https://hunter.io/api-documentation#mcp
+# Env: HUNTER_API_KEY — Hunter.io API key (app.hunter.io → Settings → API Keys);
+# sent as the documented Authorization: Bearer header so Octomind uses the key without OAuth discovery.
+# Select hunter-key in [capabilities] lead-enrichment for existing API-key integrations.
+
+[roles.mcp]
+server_refs = ["hunter"]
+allowed_tools = ["hunter:*"]
+
+[[mcp.servers]]
+name = "hunter"
+type = "http"
+url = "https://mcp.hunter.io/mcp"
+headers = { Authorization = "Bearer {{ENV:HUNTER_API_KEY}}" }
+timeout_seconds = 300
+tools = []

@@ -1,0 +1,19 @@
+# capabilities/seo-data/serpstat-oauth.toml
+# Capability: seo-data
+# Provider: serpstat-oauth
+# Title: Serpstat OAuth MCP – SEO Research
+# Description: Read keyword, domain, competitor, backlink, and credit data through Serpstat's official hosted MCP server with browser-based OAuth.
+# https://api-docs.serpstat.com/mcp/tools-reference.md
+# Opt in with seo-data = "serpstat-oauth" under [capabilities]; serpstat remains the local provider.
+# The lists below restrict Octomind's tool exposure, not the permissions granted via OAuth.
+
+[roles.mcp]
+server_refs = ["serpstat"]
+allowed_tools = ["serpstat:get_keywords_info", "serpstat:get_keyword_suggestions", "serpstat:get_domain_keywords", "serpstat:get_domain_competitors", "serpstat:get_backlinks_summary", "serpstat:get_referring_domains", "serpstat:get_credits_stats"]
+
+[[mcp.servers]]
+name = "serpstat"
+type = "http"
+url = "https://mcp.serpstat.com/mcp"
+timeout_seconds = 120
+tools = ["get_keywords_info", "get_keyword_suggestions", "get_domain_keywords", "get_domain_competitors", "get_backlinks_summary", "get_referring_domains", "get_credits_stats"]

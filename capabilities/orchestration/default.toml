@@ -2,8 +2,8 @@
 # Capability: orchestration
 # Provider: Octomind built-in orchestration server
 # Title: Orchestration
-# Description: Cross-domain agent delegation (tap: discover/run registry specialists) and session-flow control (schedule) via the built-in orchestration server.
-# Provides tools: tap — discover/run registry specialists; schedule — defer/recur session messages
+# Description: AI agent orchestration: delegate work, create session variants and persist them with explicit user approval, schedule tasks, monitor events via Octomind.
+# Provides tools: tap — delegate and manage session variants; schedule — defer/recur work; monitor — watch events
 
 [roles.mcp]
 server_refs = ["orchestration"]

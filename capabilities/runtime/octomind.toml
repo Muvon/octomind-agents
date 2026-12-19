@@ -2,11 +2,11 @@
 # Capability: runtime
 # Provider: octomind
 # Title: Octomind Runtime Control
-# Description: Add and remove MCP servers, spawn dynamic agents, and activate skills and capabilities mid-session through Octomind's built-in runtime server.
+# Description: Add or remove MCP servers and manage the active skills and capabilities in the current session through Octomind's built-in runtime server.
 
 [roles.mcp]
 server_refs = ["runtime"]
-allowed_tools = ["runtime:*"]
+allowed_tools = ["runtime:mcp", "runtime:skill", "runtime:capability"]
 
 [[mcp.servers]]
 name = "runtime"

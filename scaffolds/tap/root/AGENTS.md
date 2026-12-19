@@ -8,7 +8,9 @@ machine. Never commit credentials or machine-specific configuration.
 ## Repository structure
 
 ```text
-agents/<domain>/<spec>.toml     # Runnable agent manifests
+agents/<ns>/default.toml          # Base agent of the namespace <ns>, one directory per namespace
+agents/<ns>/<variant>.toml        # Optional variant of <ns>, tag <ns>:<variant>
+agents/<ns>/skills/<skill>/SKILL.md  # Owned skill: used by the base agent and every variant
 capabilities/<name>/            # Capability metadata and provider definitions
   config.toml                   # Auto-activation triggers and optional domains
   default.toml                  # Active provider, normally a relative symlink
@@ -16,14 +18,16 @@ capabilities/<name>/            # Capability metadata and provider definitions
 deps/<org>/<tool>.sh            # Idempotent macOS/Linux installer
 deps/<org>/<tool>.md            # Required companion documentation
 deps/lib/platform.sh            # Shared platform helpers; source, do not duplicate
-skills/<name>/SKILL.md          # AgentSkills instruction pack
 workflows/<name>.toml           # External multi-step workflow
 templates/                      # Canonical starting points for new artifacts
 scripts/check.sh                # Repository validation entrypoint
 ```
 
-Do not nest agents deeper than `agents/<domain>/<spec>.toml` or skills deeper
-than `skills/<name>/SKILL.md`.
+Keep only namespace directories in `agents/`, with no symlinks. A namespace
+directory holds `default.toml`, optional `<variant>.toml` files and `skills/`;
+it may hold variants without a `default.toml`. A skill sits at
+`agents/<ns>/skills/<skill>/SKILL.md`, and its
+name exists once in the tap.
 
 ## Working protocol
 
@@ -44,31 +48,49 @@ unless the user explicitly asks.
 Location:
 
 ```text
-agents/<domain>/<spec>.toml
+agents/<name>/default.toml
 ```
 
-The path defines the runtime tag `<domain>:<spec>`. Each manifest requires a
-top-level `capabilities = [...]` array followed by exactly one `[[roles]]`.
-Do not set `name`; Octomind injects it from the tag.
+The directory name is the namespace `<ns>`: lowercase letters, digits, and
+hyphens, starting with a letter. `agents/<ns>/default.toml` is the base agent
+with the tag `<ns>`, and `octomind run <ns>` starts it; `<ns>:default` names the
+same agent. A variant is `agents/<ns>/<variant>.toml` with the tag
+`<ns>:<variant>`, started with `octomind run <ns>:<variant>`; its name follows
+the same format and is never `default`. The `# Agent:` header comment equals the
+tag: `<ns>` for the base agent and `<ns>:<variant>` for a variant. Each
+manifest requires a top-level `capabilities = [...]` array followed by exactly
+one `[[roles]]`. Do not set `name`; Octomind injects it from the tag.
 
-A domain's orchestrator is the agent named `chief`: `agents/<domain>/chief.toml`.
-`octomind run <domain>` starts `<domain>:chief`. A domain with two or more
-agents needs a `chief.toml`; a domain with a single agent does not. The chief
-declares the `orchestration` capability (`octomind/orchestration`). The chief
-sends a task with `tap(action="run", prompt="<brief>")` and the runtime matches
-it to a specialist by each agent's `# Title:` and `# Description:`, so write
-those in the words a task brief would use. The chief names no specialist.
+Decide between a skill, a variant and a new base agent before creating a file.
+An agent covers a whole field of work and does the work itself. A specialty
+inside a field (a procedure, a format, a jurisdiction, a platform) is a skill of
+that namespace, and skills are the default. A variant is the exception: make one
+only when a skill cannot do the job, that is, when the agent needs
 
-A chief can also call other domains or single agents it declares in a header
-comment: a bare domain (`content`) or a full tag (`seo:audit`) per entry. The
-header alone makes them reachable. Only a chief may carry the header, and it
-needs `orchestration`. Entries may name domains of another tap; local ones are
-checked.
+- its own system prompt and identity,
+- its own capability set (fewer or different tools than the base agent),
+- its own model, or
+- its own safety rules.
 
-```toml
-# agents/marketing/chief.toml
-# Uses: content, seo:audit
-```
+Extra instructions, or extra tools on top of the base agent, are a skill; a skill
+brings tools with `capabilities:` in its frontmatter. A new field of work with
+its own deliverables is a new base agent, which is a new namespace. A base agent
+that declares `orchestration` reaches the variants of its own namespace.
+
+An agent that hands work to other agents declares the `orchestration`
+capability (`octomind/orchestration`). It sends a task with
+`tap(action="run", prompt="<brief>")` and the runtime matches the task to an
+agent by each agent's `# Title:` and `# Description:`, so write those in the
+words a task brief would use.
+
+A base agent that declares `orchestration` reaches its own variants without a
+header. A header comment lists the other agents it may reach: `*` for every
+agent, or tags (`<ns>` or `<ns>:<variant>`) separated by commas. Tags must
+exist in `agents/`, appear once, and never be the agent's own tag, and agents
+that list each other must not form a loop. Only a base agent carries the header,
+never a variant. An agent with the header needs `orchestration`.
+
+Inspect the current handoffs with `grep -H '^# Uses:' agents/*/default.toml`.
 
 Required role fields:
 
@@ -212,8 +234,15 @@ sections. Plain dependency documentation requires `Key Commands` and
 
 ## Skills
 
-Skills live at `skills/<name>/SKILL.md`. The directory and frontmatter `name`
-must match and use lowercase letters, digits, and hyphens.
+A tap skill lives at `agents/<ns>/skills/<skill>/SKILL.md` and belongs to that
+namespace by location. The base agent and every variant get it. Omit
+`domains:` from skill frontmatter and do not create a top-level `skills/`
+directory. Capability `domains`, local `.agents/skills/`, Agent Plugin skills,
+and Skills over MCP are separate. When work belongs to another field, check
+the caller’s `# Uses:` header and delegate where allowed, or run the specialist
+directly. The directory and frontmatter `name` must match and use
+lowercase letters, digits, and hyphens. Skills are addressed by bare name, so a
+name exists once in the tap.
 
 Required frontmatter:
 
@@ -226,8 +255,10 @@ license: MIT
 ---
 ```
 
-Optional `capabilities`, `domains`, `allowed-tools`, and activation `rules`
-may follow. Keep skills domain-isolated. Their recommended body order is:
+Optional `capabilities`, `allowed-tools`, and activation `rules` may follow.
+A tap skill auto-activates only in its owner namespace when its rules match.
+Keep skills tied to the agents they serve and do not mention other agents in
+the body. Their recommended body order is:
 
 ```text
 Overview → Mental model → Rules → Examples → Checklist → Composition / References
@@ -248,7 +279,8 @@ octomind workflow <name>
 They reference installed roles and tap agent tags. Do not put workflow blocks
 or a `workflow =` field inside agent manifests.
 
-Start from `templates/workflow.toml`. Keep step names stable because downstream
+Start from `templates/workflow.toml`. Preload a tap skill only in a step that
+runs its owner namespace. Keep step names stable because downstream
 steps may reference earlier outputs by name.
 
 ## Secrets and placeholders
@@ -256,9 +288,8 @@ steps may reference earlier outputs by name.
 - `{{INPUT:KEY}}` is for user-global secrets stored by Octomind.
 - `{{ENV:KEY}}` is for project-scoped environment values.
 - `{{CWD}}` and `{{DATE}}` are prompt-time values and belong in `welcome` only.
-- `{{SPECIALISTS}}` and `{{USES}}` are removed and must not appear in `system`.
-  Octomind 0.71 and older expanded them to lists of agents; newer versions
-  do not expand them, and the tap registry lint rejects them.
+- `{{SPECIALISTS}}` and `{{USES}}` are not expanded and must not appear in
+  `system`; the check rejects them.
 - Commit only placeholder names, never secret values or a populated `.env`.
 
 Capability `env` tables primarily carry and document `{{ENV:KEY}}` values.
@@ -266,12 +297,13 @@ Ensure the key exactly matches the variable read by the child process.
 
 ## Validation checklist
 
-- [ ] Agent paths match their `<domain>:<spec>` tags.
+- [ ] Each `# Agent:` header equals its tag, and each agent directory holds only `.toml` agent files and `skills/`.
 - [ ] Every agent has capabilities and exactly one complete role.
 - [ ] Agent system prompts use canonical XML ordering and stable contents.
 - [ ] Every bare capability exists locally with `default.toml`; community ones use `octomind/<name>`.
 - [ ] Every capability dependency has a matching shell script and document.
-- [ ] Every skill directory matches its frontmatter name.
+- [ ] Every skill directory matches its frontmatter name, and no skill name appears twice.
+- [ ] Every tap skill lives under its owner namespace and has no `domains:` field.
 - [ ] Every workflow parses and references intentional roles.
 - [ ] No secret or populated `.env` is committed.
 - [ ] `bash scripts/check.sh` passes.
@@ -284,4 +316,5 @@ Ensure the key exactly matches the variable read by the child process.
 - Add a non-built-in `server_ref` without a matching MCP server definition.
 - Reimplement the platform matrix inside individual dependency scripts.
 - Put dynamic runtime placeholders inside an agent's `system` prompt.
+- Name an MCP tool, its call syntax or its parameters in an agent prompt, skill or workflow step; describe the action, because each tool describes itself and providers name tools differently.
 - Commit credentials, tokens, private endpoints, or generated `.env` files.

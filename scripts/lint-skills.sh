@@ -1,36 +1,45 @@
 #!/usr/bin/env bash
-# Lint all skill manifests in skills/*/SKILL.md
+# Lint all skill manifests: agents/*/skills/*/SKILL.md
 # Validates per the AgentSkills specification (https://agentskills.io/specification):
-#   1. File exists at skills/<name>/SKILL.md
+#   1. No root skills/; every skill lives at agents/<agent>/skills/<name>/SKILL.md
 #   2. Valid YAML frontmatter (delimited by ---)
 #   3. Required fields: name, title, description
 #   4. name: lowercase letters, numbers, hyphens only; no leading/trailing hyphen; max 64 chars
 #   5. title: non-empty, 5–60 chars
-#   6. description: non-empty, 20–1024 chars
+#   6. description: 120–155 chars
 #   7. Optional fields validated if present: license, compatibility (max 500 chars), allowed-tools
 #   8. Directory name matches the `name` field in frontmatter
-#   9. Every reference/<file> cited in the body exists (skill-local, or skills/<other>/reference/)
+#   9. Every reference/<file> cited in the body exists
+#  10. The namespace directory owns the skill; no `domains:` and no duplicate names
 #
 # Usage:
 #   scripts/lint-skills.sh                        # lint all skills
-#   scripts/lint-skills.sh skills/git-workflow    # lint specific skill dir(s)
+#   scripts/lint-skills.sh agents/developer/skills/git-workflow  # lint specific skill dir(s)
 
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ERRORS=0
 
+ROOT_SKILLS="$REPO_ROOT/skills"
+if [[ -L $ROOT_SKILLS || ( -e $ROOT_SKILLS && ! -d $ROOT_SKILLS ) ]] ||
+  [[ -d $ROOT_SKILLS && -n $(find "$ROOT_SKILLS" -mindepth 1 -maxdepth 1 -print -quit) ]]; then
+  echo "  ✗ ROOT_SKILLS_FORBIDDEN: remove root skills/ material; all skills belong under agents/<agent>/skills/"
+  exit 1
+fi
+
 # Collect skill dirs to lint
+SKILL_DIRS=()
 if [[ $# -gt 0 ]]; then
   SKILL_DIRS=("$@")
 else
   while IFS= read -r found; do
     SKILL_DIRS+=("$found")
-  done < <(find "$REPO_ROOT/skills" -mindepth 1 -maxdepth 1 -type d | sort)
+  done < <(python3 "$REPO_ROOT/scripts/tap_paths.py" skills "$REPO_ROOT")
 fi
 
 if [[ ${#SKILL_DIRS[@]} -eq 0 ]]; then
-  echo "No skill directories found under skills/."
+  echo "No skill directories found."
   exit 0
 fi
 
@@ -40,13 +49,6 @@ lint_skill() {
   local skill_md="$skill_dir/SKILL.md"
   local ok=1
 
-  # Must be directly under skills/ (no extra nesting)
-  local inner="${skill_dir#"$REPO_ROOT/skills/"}"
-  if [[ $inner == */* ]]; then
-    echo "  ✗ path: skills must be at skills/<name>/ (got extra nesting: $rel)"
-    ok=0
-  fi
-
   # SKILL.md must exist
   if [[ ! -f $skill_md ]]; then
     echo "  ✗ missing: $rel/SKILL.md"
@@ -54,7 +56,7 @@ lint_skill() {
   else
     # Validate frontmatter and content
     local py_err
-    if ! py_err=$(python3 "$REPO_ROOT/scripts/lint-skills.py" "$skill_md" 2>&1); then
+    if ! py_err=$(python3 "$REPO_ROOT/scripts/lint-skills.py" "$skill_md" "$REPO_ROOT" 2>&1); then
       echo "  ✗ $py_err"
       ok=0
     fi

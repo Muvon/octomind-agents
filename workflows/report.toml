@@ -20,7 +20,7 @@
 # the actual data — the audit recomputes and fails the run on any figure it
 # can't reproduce. No illustrative or invented numbers; uncertainty is flagged.
 #
-# Role: data:analyst runs every step — it has shell + python + filesystem, so
+# Role: the analyst agent runs every step — it has shell + python + filesystem, so
 # it genuinely loads the data, computes statistics, generates SVG charts, edits
 # the report file, and (when a renderer is available) renders it to PDF. The
 # audit step runs it in a FRESH session as an independent checker.
@@ -46,8 +46,8 @@ description = "Turns a data source into a decision-ready analysis report with co
 # ── 1. Analyze — load the data, compute the real numbers, extract findings ──
 [[steps]]
 name    = "analyze"
-role    = "data:analyst"
-skills  = ["analytical-report"]
+role    = "analyst"
+skills  = ["data-analysis-statistics", "analytical-report"]
 session = "fresh"
 retries = 4
 prompt  = """
@@ -60,8 +60,7 @@ Produce an analysis brief:
 - The headline finding and 3–5 key findings, strongest first, each with the
   exact supporting number and how it was computed (metric, filter, date range,
   sample size).
-- For each finding, the chart that would show it best (type + the fields), per
-  `analytical-report`'s chart-selection rules.
+- For each finding, the chart type and data fields that best show its evidence.
 - Data provenance: source(s), scope/date range, row counts, any filtering,
   and honest caveats (small samples, missing data, outliers).
 
@@ -82,20 +81,19 @@ Output only the analysis brief. No report yet, no meta-commentary.
 # ── 2. Compose — build the report and WRITE it to a file on disk ────────────
 [[steps]]
 name    = "compose"
-role    = "data:analyst"
-skills  = ["analytical-report"]
+role    = "analyst"
+skills  = ["data-analysis-statistics", "analytical-report"]
 session = "fresh"
 retries = 4
 prompt  = """
 If the analysis below is a single `DATA-UNREADABLE:` line, output that exact
 line and nothing else.
 
-Otherwise build the report from the analysis brief, following
-`analytical-report` verbatim: Minto Pyramid (headline finding first, then the
-3–5 key findings as an executive summary, then a supporting section per
-finding, then recommendations and a method/appendix). Every number comes from
-the brief (which computed it from the data) — add nothing the data doesn't
-support.
+Otherwise build the report from the analysis brief using the Minto Pyramid:
+headline finding first, then the 3–5 key findings as an executive summary,
+then a supporting section per finding, then recommendations and a
+method/appendix. Every number comes from the brief (which computed it from
+the data) — add nothing the data doesn't support.
 
 Format: a self-contained HTML document by default — all CSS inline, all charts
 inline SVG computed from the data, web-safe/embedded fonts, and the print CSS
@@ -127,8 +125,8 @@ exit_when      = { output = "audit", matches = '(?m)^REPORT-PASS' }
 
   [[steps.run]]
   name    = "fix"
-  role    = "data:analyst"
-  skills  = ["analytical-report"]
+  role    = "analyst"
+  skills  = ["data-analysis-statistics", "analytical-report"]
   session = "continue"
   retries = 4
   prompt  = """
@@ -142,9 +140,9 @@ already fixed. Make targeted edits (fix the flagged figure, section, or chart);
 do not rewrite the whole document. Never resolve a finding by inventing or
 adjusting a number to fit — a figure the data doesn't support gets corrected
 or removed, not fabricated. On the first round, before any findings exist,
-read the file and self-review it against `analytical-report` (answer-first
-structure, every number grounded, right charts titled with their takeaway,
-self-contained + print-safe HTML), and edit in place what it flags.
+read the file and check for answer-first structure, grounded numbers,
+appropriate charts titled with their takeaway, and self-contained, print-safe
+HTML. Fix any issues in place.
 
 <report_ref>
 {{compose}}
@@ -160,8 +158,8 @@ one sentence on what you changed. Do not paste the document.
 
   [[steps.run]]
   name    = "audit"
-  role    = "data:analyst"
-  skills  = ["analytical-report"]
+  role    = "analyst"
+  skills  = ["data-analysis-statistics", "analytical-report"]
   session = "fresh"
   retries = 4
   prompt  = """
@@ -171,8 +169,7 @@ unreadable data). Nothing else.
 
 Otherwise the report lives in the file named by the `<report_file>` marker
 below. READ that file and audit it as an independent checker against the
-analysis brief and the underlying data, per `analytical-report`. Run the
-grounding gate FIRST: spot-check the report's key figures by recomputing them
+analysis brief and the underlying data. Run the grounding gate FIRST: spot-check the report's key figures by recomputing them
 from the source data (use your shell/python tools on the data named in the
 request/brief). Any number you cannot reproduce from the data, or that has no
 stated basis, is a CRITICAL finding — no polish rescues a wrong or fabricated
@@ -205,7 +202,8 @@ the report — recompute to verify, but do not edit the file.
 # ── 4. Deliver + render — the file is on disk; place it, render PDF if able ──
 [[steps]]
 name    = "deliver"
-role    = "data:analyst"
+role    = "analyst"
+skills  = ["data-analysis-statistics", "analytical-report"]
 session = "fresh"
 retries = 4
 prompt  = """

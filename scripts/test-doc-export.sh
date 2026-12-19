@@ -15,7 +15,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 INSTALLER="$REPO_ROOT/deps/muvon/doc-export.sh"
-TARGET="$REPO_ROOT/skills/document-export/scripts/doc_export.py"
+TARGET="$REPO_ROOT/agents/writer/skills/document-export/scripts/doc_export.py"
 LN_STAND_IN="$REPO_ROOT/scripts/fixtures/ln-racy"
 REAL_LN="$(command -v ln)"
 WRITERS="${WRITERS:-12}"

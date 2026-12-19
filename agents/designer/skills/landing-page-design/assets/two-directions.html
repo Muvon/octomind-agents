@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing page design study: two ways to show an invoice</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;color:#222627;background:#fff;font:1rem/1.5 system-ui,sans-serif}
+main {max-width:78rem;margin:auto;padding:clamp(1rem,4vw,4rem)}
+h1 {font-size:clamp(1.6rem,4vw,3rem);line-height:1.12}
+h2,h3,p {margin:0}
+h2 {font-size:clamp(2rem,5vw,4.8rem);line-height:1.04;letter-spacing:-.035em;max-width:17ch;text-wrap:balance}
+section {padding:clamp(1.25rem,5vw,4.5rem);margin-block:2.5rem;scroll-margin:1rem}
+section header p,summary {font:650 .9rem/1.5 system-ui,sans-serif}
+.proof {margin:0;align-self:center}
+.cta {display:inline-block;color:inherit;font-weight:700;text-underline-offset:.25em;padding:.6rem 0}
+a:focus-visible,summary:focus-visible {outline:3px solid currentColor;outline-offset:3px}
+.utility {background:#142c29;color:#f7faf4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem}
+.utility header,.utility footer {grid-column:1/-1}
+.utility .proof {border:1px solid #91ada2;padding:1.2rem}
+.utility figcaption {font-size:.9rem;color:#d0e7da}
+.utility dl>div {display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid #708c82;padding:.6rem 0}
+dd {margin:0;font-variant-numeric:tabular-nums}
+.editorial {background:#f7f0df;color:#33291e;font-family:Georgia,serif}
+.editorial header {border-bottom:1px solid;padding-bottom:.6rem}
+.editorial .spread {display:grid;grid-template-columns:2fr 1fr;align-items:end;gap:2rem;margin-block:2rem}
+.editorial .proof {border-left:3px solid #935123;padding-inline-start:1rem;align-self:end}
+.editorial figcaption {font:600 .85rem/1.5 system-ui,sans-serif}
+.editorial .number {font-size:clamp(2.6rem,6vw,5rem);line-height:1.12}
+details {padding-block:.5rem}
+summary {cursor:pointer;width:fit-content}
+.sample {margin:0;padding:1rem;border:1px solid;scroll-margin:1rem}
+@media(max-width:44rem) {.utility,.editorial .spread {grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference) {
+  .cta span {display:inline-block;transition:transform .16s ease-out}
+  .cta:is(:hover,:focus-visible) span {transform:translateX(.2em)}
+}
+</style>
+<main>
+<h1>Same offer, different proof</h1>
+<p>Editable design study for a fictional invoice tool. Both concepts lead to the same sample; neither is a tested sales claim.</p>
+<section class="utility" aria-labelledby="u">
+<header><p>Concept A / Product-led utility</p></header>
+<div><h2 id="u">Know what your client will pay.</h2>
+<p>Turn logged hours into an itemized invoice. Check each line before sending.</p>
+<a class="cta" href="#sample">See sample invoice <span aria-hidden="true">→</span></a></div>
+<figure class="proof"><figcaption>Invoice preview · Draft 04</figcaption><dl>
+<div><dt>Artwork</dt><dd>3 h × $80</dd></div>
+<div><dt>Proofing</dt><dd>1 h × $60</dd></div>
+<div><dt>Total USD</dt><dd>$300</dd></div></dl></figure>
+<footer><details><summary>How is the total calculated?</summary><p>Each line uses the agreed rate for that task. $240 for artwork plus $60 for proofing.</p></details></footer>
+</section>
+<section class="editorial" aria-labelledby="e">
+<header><p>Concept B / Studio field notes</p></header>
+<div class="spread"><div><h2 id="e">Four hours, two rates, one clear invoice.</h2>
+<p>A studio bills artwork and proofing differently. Its client can trace the final price back to the work.</p></div>
+<figure class="proof"><figcaption>From the sample ledger</figcaption><p class="number">$300</p>
+<p>Three hours of artwork, one hour of proofing.</p></figure></div>
+<a class="cta" href="#sample">See sample invoice <span aria-hidden="true">→</span></a>
+</section>
+<aside class="sample" id="sample" tabindex="-1"><h3>Sample invoice · Draft 04</h3>
+<p>Artwork: 3 × $80 = $240. Proofing: 1 × $60 = $60. Total due: $300 USD.</p></aside>
+</main>
+</html>

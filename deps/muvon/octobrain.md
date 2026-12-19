@@ -1,15 +1,15 @@
 # muvon/octobrain
 
-Octomind's persistent memory + knowledge engine, exposed as one MCP server. Memory and knowledge surfaces, each surfaced through a different tap capability:
+Octomind's persistent memory + knowledge engine, exposed as one MCP server. It is the alternative provider for these four capabilities; the default is `muvon/besydr`. To use octobrain, set `[capabilities] <name> = "octobrain"` in the Octomind config (for example `memory-read = "octobrain"`). Memory and knowledge surfaces, each surfaced through a different tap capability:
 
 | Capability | Provider file | Tool exposed | What it's for |
 |------------|---------------|--------------|---------------|
-| `memory-read` | `capabilities/memory-read/octobrain.toml` (default) | `remember` | Read-only semantic recall; `remember` returns matching memories plus their 1-hop graph neighbors. Load at task start to pick up prior context. |
-| `memory-write` | `capabilities/memory-write/octobrain.toml` (default) | `memorize`, `forget` | Mutations — create new memories (with inline `related_to` links) and delete obsolete ones. Pair with `memory-read` on agents that learn. |
-| `knowledge` | `capabilities/knowledge/octobrain.toml` (default) | `knowledge` | Persistent PROJECT knowledge base — semantic search over `.box` docs, subscribed org boxes, and indexed files, scoped to the active project. |
-| `webfetch` | `capabilities/webfetch/octobrain.toml` (default) | `knowledge` | Single URL / file fetcher with semantic chunking for big sources and full-read fallback. Replaces basic mcp-server-fetch. |
+| `memory-read` | `capabilities/memory-read/octobrain.toml` | `remember` | Read-only semantic recall; `remember` returns matching memories plus their 1-hop graph neighbors. Load at task start to pick up prior context. |
+| `memory-write` | `capabilities/memory-write/octobrain.toml` | `memorize`, `forget` | Mutations — create new memories (with inline `related_to` links) and delete obsolete ones. Pair with `memory-read` on agents that learn. |
+| `knowledge` | `capabilities/knowledge/octobrain.toml` | `knowledge` | Persistent PROJECT knowledge base — semantic search over `.box` docs, subscribed org boxes, and indexed files, scoped to the active project. |
+| `webfetch` | `capabilities/webfetch/octobrain.toml` | `knowledge` | Single URL / file fetcher with semantic chunking for big sources and full-read fallback. Replaces basic mcp-server-fetch. |
 
-All capabilities point to the same underlying `octobrain mcp` server (one process); `allowed_tools` per capability controls which subset is exposed — same pattern as `filesystem-read` / `filesystem-write` against `octofs`. `knowledge` and `webfetch` expose the *same* `knowledge` tool — they differ only in framing/triggers: `knowledge` for recalling persistent project knowledge (the box system), `webfetch` for fetching one URL/file raw. The `webfetch/fetch.toml` alternative (mcp-server-fetch) is kept available for anyone who explicitly wants the ultra-light one-shot fetcher — switch with `ln -sf fetch.toml capabilities/webfetch/default.toml`.
+All capabilities point to the same underlying `octobrain mcp` server (one process); `allowed_tools` per capability controls which subset is exposed — same pattern as `filesystem-read` / `filesystem-write` against `octofs`. `knowledge` and `webfetch` expose the *same* `knowledge` tool — they differ only in framing/triggers: `knowledge` for recalling persistent project knowledge (the box system), `webfetch` for fetching one URL/file raw. The `webfetch/fetch.toml` alternative (mcp-server-fetch) is kept available for anyone who explicitly wants the ultra-light one-shot fetcher — select it with `[capabilities] webfetch = "fetch"` in the Octomind config.
 
 ## Key Commands
 
@@ -41,7 +41,7 @@ Mutations (`memory-write`):
 
 An agent that only needs to load context at task start can declare just `memory-read`. Agents that learn and persist new facts declare both.
 
-## Project knowledge surface (capability: `knowledge`, default provider)
+## Project knowledge surface (capability: `knowledge`)
 
 Same `knowledge` tool, framed for **persistent project knowledge** rather than one-shot fetch. Octobrain maintains a scoped, git-backed **knowledge box** system and re-embeds it locally:
 
@@ -55,7 +55,7 @@ The agent just calls `knowledge` with `command=search` and **no `source`** → s
 
 Same underlying tool, different intent and triggers. `knowledge` activates on "what does the project/knowledge base know about X" — recall over persistent, indexed, project-scoped docs. `webfetch` activates on "fetch this URL/file" — one source, raw content. Splitting the capability gives each the right trigger phrases so routing picks octobrain for knowledge-recall tasks without conflating them with raw fetching.
 
-## Webfetch surface (capability: `webfetch`, default provider)
+## Webfetch surface (capability: `webfetch`)
 
 The `knowledge` tool is the fetch implementation. The agent calls one tool; the tool handles retrieval, parsing (`.html` → markdown, `.pdf` / `.docx` → text), and chunking transparently.
 
@@ -68,7 +68,7 @@ Internal command surface (for understanding how it works — the agent doesn't c
 
 Supported sources: `http://`, `https://`, `file:///path`, `/absolute/path`. File types: `.html`, `.txt`, `.md`, `.pdf`, `.docx`.
 
-### Why this is the webfetch default
+### Why use it for webfetch
 
 `mcp-server-fetch` does URL → markdown, one-shot. No PDF, no DOCX, no chunking — a 200-page PDF blows out the model's context window. `octobrain knowledge` handles the parsing, lets semantic chunking pull only the relevant section for the question, and falls back to full read when needed. Strictly better defaults for content / research / grounding workflows.
 

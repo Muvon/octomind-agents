@@ -4,7 +4,8 @@
 # webfetch is the SINGLE-URL, RAW-CONTENT fetcher. Differentiated from:
 #   - `scraping`  → multi-page crawl, structured-data extraction, datasets
 #   - `websearch` → search-engine query for articles/news
-# Triggers emphasize "one URL, raw response" — fetch that page, get that body,
+# Default provider: besydr's fetch tool, which reads URLs and local files and can
+# return only the matching passages. Triggers emphasize "one URL, raw response" — fetch that page, get that body,
 # read what's at that link. NOT crawl, NOT extract structured data.
 
 triggers = [

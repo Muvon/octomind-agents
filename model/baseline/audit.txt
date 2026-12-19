@@ -1,0 +1,36 @@
+== corpus ==
+pairs rows=224000  labels=280  unique surfaces=179434  triplets=56000  holdout=18027
+
+== 1. EXACT cross-label duplicate surfaces ==
+6 surfaces appear under >1 label (0.0% of unique surfaces)
+      6  resume-render  <->  resume-rendering
+
+== 2. TEMPLATE-STRIPPED cross-label collisions ==
+6 core phrases map to >1 label (0.0% of core phrases)
+   [browser, webfetch]  <=  "grab content from a website isn't working"
+   [resume-render, resume-rendering]  <=  "how do i turn my resume into a pdf"
+   [resume-render, resume-rendering]  <=  "turn my resume into a pdf"
+   [resume-render, resume-rendering]  <=  "what's the way to how do i turn my resume into a pdf"
+   [content-humanize, content-voice]  <=  "make it sound like a real person wrote it"
+   [content-humanize, content-voice]  <=  "make this sound more natural"
+
+== 3a. triplet EXACT false-negatives ==
+0/56000 triplets (0.0%) have a negative that is ALSO a surface of the anchor's own label
+0 triplets have neg_label == label (self-negative)
+
+== 4. label balance (surfaces/label) ==
+min=116 (_oos)  max=763 (programming-nodejs)  median=642
+   smallest 5: ['_oos=116', 'coach-application-screening=525', 'vehicle-repair-diagnosis=529', 'sales-closing=529', 'content-disclosure=536']
+
+== 5. holdout/train leakage ==
+24/18027 holdout intents (0.1%) appear verbatim in training surfaces
+
+== 6. eval_real coverage ==
+134 gold labels; 1 missing from pairs corpus: ['agent']
+
+== 7. briefs ==
+6720 briefs (4416 train, 2304 eval); 0 eval briefs also in train
+agent pairs: 33 agents, min 23 max 345 per agent
+skill pairs: 168 skills, min 23 max 69 per skill
+skills on train briefs without skill pairs (no semantic() phrase): ['community-moderation', 'content-geo', 'database-design-and-migrations', 'doctor-interaction-checks', 'doctor-medical-paperwork', 'e2e-testing', 'finance-equity-compensation', 'finance-self-employed-tax', 'finance-tax-year-anchors', 'habit-design', 'hr-comp-leveling', 'learning-science', 'math-misconceptions', 'observability-setup', 'octomind-workflow', 'organic-launch', 'sales-qualification', 'secret-leak-response', 'threat-modeling', 'vehicle-maintenance']
+skill pair labels missing from raw_triggers.jsonl (fewer than 2 phrases): ['devops-docker-containers', 'devops-kubernetes-operations', 'devops-terraform-iac', 'release-notes-writing']

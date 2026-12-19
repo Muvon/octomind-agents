@@ -1,0 +1,17 @@
+# capabilities/music/elevenlabs.toml
+# Capability: music
+# Provider: ElevenLabs — official hosted MCP server, OAuth sign-in
+# Title: Music Generation
+# Description: Music and sound effects from ElevenLabs Flows via the official ElevenLabs MCP server. Sign in with an ElevenLabs account; no API key to manage.
+# https://elevenlabs.io/docs/eleven-api/resources/mcp-server
+
+[roles.mcp]
+server_refs = ["elevenlabs"]
+allowed_tools = ["elevenlabs:*"]
+
+[[mcp.servers]]
+name = "elevenlabs"
+type = "http"
+url = "https://api.elevenlabs.io/v1/mcp"
+timeout_seconds = 300
+tools = []

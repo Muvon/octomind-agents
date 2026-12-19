@@ -1,6 +1,6 @@
 # ahrefs/ahrefs
 
-Legacy local Ahrefs MCP package documentation, retained for the existing dep script. The seo-data `ahrefs` provider uses hosted HTTP MCP with `AHREFS_MCP_TOKEN`, not this package or `AHREFS_API_KEY`; use the hosted provider for new connections.
+Legacy local Ahrefs MCP package documentation, retained for the existing dep script. The `seo-data` provider `ahrefs` uses hosted HTTP MCP with OAuth. For existing MCP-scoped keys, select `ahrefs-key` and set `AHREFS_MCP_TOKEN`, not `AHREFS_API_KEY`.
 
 ## MCP Server
 

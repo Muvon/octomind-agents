@@ -1,5 +1,7 @@
 import sys, pathlib, re, os
 
+import tap_paths
+
 try:
     import tomllib
 except ImportError:
@@ -9,16 +11,14 @@ except ImportError:
         print("ERROR: need python 3.11+ or 'pip install tomli'", file=sys.stderr)
         sys.exit(2)
 
-CHIEF_SPEC = "chief"
-GLOBAL_AGENT_TAG = "assistant:chief"
+AGENT_NAME_PATTERN = r'[a-z][a-z0-9-]*'
+AGENT_HEADER = "# Agent:"
 ORCHESTRATION_CAPABILITY = "orchestration"
 SPECIALISTS_PATTERN = r'\{\{\s*SPECIALISTS\s*\}\}'
 DOMAINS_PATTERN = r'\{\{\s*DOMAINS\s*\}\}'
-TAG_PATTERN = r'(?<![\w:-])[a-z0-9-]+:[a-z0-9-]+(?![\w:-])'
 USES_PATTERN = r'\{\{\s*USES\s*\}\}'
 USES_HEADER = "# Uses:"
-USES_ENTRY_PATTERN = r'[a-z0-9-]+(?::[a-z0-9-]+)?'
-# Entry for "every other domain that has a chief"; only the global assistant may use it.
+# Entry for "every other agent"; the cycle search expands it to all other agents.
 USES_ALL = "*"
 CYCLE_SEPARATOR = " → "
 
@@ -33,33 +33,23 @@ def read_uses_header(text):
     return None
 
 
-def is_agent_file(path):
-    """A symlinked manifest is an alias for an old name: it resolves by name but is never an agent of its own."""
+def agent_exists(name, repo_root):
+    path = repo_root / "agents" / name / tap_paths.AGENT_MANIFEST
     return path.is_file() and not path.is_symlink()
 
 
-def agent_files(domain_dir):
-    return sorted(p for p in domain_dir.glob("*.toml") if is_agent_file(p))
-
-
-def domains_with_chief(repo_root):
-    return sorted(d.name for d in (repo_root / "agents").iterdir() if is_agent_file(d / f"{CHIEF_SPEC}.toml"))
-
-
 def find_uses_cycle(start, repo_root):
-    """Loop of domain entries from lead to lead that returns to `start`, or None. Tag entries end the walk."""
+    """Loop of named '# Uses:' entries from agent to agent that returns to `start`, or None."""
     def walk(current, trail):
-        chief_path = repo_root / "agents" / current / f"{CHIEF_SPEC}.toml"
-        if not is_agent_file(chief_path):
+        if not agent_exists(current, repo_root):
             return None
-        entries = []
-        for entry in read_uses_header(chief_path.read_text()) or []:
-            if entry == USES_ALL:
-                entries.extend(d for d in domains_with_chief(repo_root) if d != current)
-            else:
-                entries.append(entry)
+        entries = read_uses_header((repo_root / "agents" / current / tap_paths.AGENT_MANIFEST).read_text()) or []
+        if USES_ALL in entries:
+            entries = [e for e in entries if e != USES_ALL] + sorted(
+                p.parent.name for p in tap_paths.agent_manifests(repo_root) if p.parent.name != current
+            )
         for entry in entries:
-            if ":" in entry or not re.fullmatch(USES_ENTRY_PATTERN, entry):
+            if not re.fullmatch(AGENT_NAME_PATTERN, entry):
                 continue
             if entry == start and len(trail) > 1:
                 return trail + [entry]
@@ -72,54 +62,35 @@ def find_uses_cycle(start, repo_root):
     return walk(start, [start])
 
 
-def check_uses_entries(entries, domain, repo_root):
+def check_uses_entries(entries, name, repo_root):
     problems = []
     seen = set()
     for entry in entries:
         if not entry:
             problems.append("USES_INVALID: empty entry in '# Uses:' (stray comma or no value)")
             continue
-        if entry == USES_ALL:
-            if f"{domain}:{CHIEF_SPEC}" != GLOBAL_AGENT_TAG:
-                problems.append(f"USES_INVALID: '{USES_ALL}' (every other domain) is only for {GLOBAL_AGENT_TAG} — list the domains by name")
-            elif entry in seen:
-                problems.append(f"USES_INVALID: '{entry}' is listed more than once")
-            seen.add(entry)
-            continue
-        if not re.fullmatch(USES_ENTRY_PATTERN, entry):
-            problems.append(f"USES_INVALID: '{entry}' is malformed — write a bare domain ('content') or a full tag ('seo:audit')")
+        if entry != USES_ALL and not re.fullmatch(AGENT_NAME_PATTERN, entry):
+            problems.append(f"USES_INVALID: '{entry}' is malformed — write an agent name such as 'seo' (this tap has no variants), or '{USES_ALL}'")
             continue
         if entry in seen:
             problems.append(f"USES_INVALID: '{entry}' is listed more than once")
             continue
         seen.add(entry)
-        entry_domain, _, entry_spec = entry.partition(":")
-        if entry_domain == domain:
-            problems.append(f"USES_INVALID: '{entry}' is in the agent's own domain — its agents are reachable without it")
-        elif entry_spec == CHIEF_SPEC:
-            problems.append(f"USES_INVALID: '{entry}' — write the bare domain '{entry_domain}' instead of '{entry_domain}:{CHIEF_SPEC}'")
-        elif not entry_spec and not is_agent_file(repo_root / "agents" / entry_domain / f"{CHIEF_SPEC}.toml"):
-            problems.append(f"USES_UNKNOWN: domain '{entry}' has no agents/{entry_domain}/{CHIEF_SPEC}.toml")
-        elif entry_spec and not is_agent_file(repo_root / "agents" / entry_domain / f"{entry_spec}.toml"):
-            problems.append(f"USES_UNKNOWN: agent '{entry}' has no agents/{entry_domain}/{entry_spec}.toml")
+        if entry == name:
+            problems.append(f"USES_INVALID: '{entry}' is the agent itself")
+        elif entry != USES_ALL and not agent_exists(entry, repo_root):
+            problems.append(f"USES_UNKNOWN: agent '{entry}' has no agents/{entry}/{tap_paths.AGENT_MANIFEST}")
     if not problems:
-        cycle = find_uses_cycle(domain, repo_root)
+        cycle = find_uses_cycle(name, repo_root)
         if cycle:
-            problems.append(f"USES_CYCLE: {CYCLE_SEPARATOR.join(cycle)} — leads that use each other would delegate in a loop")
+            problems.append(f"USES_CYCLE: {CYCLE_SEPARATOR.join(cycle)} — agents that use each other would delegate in a loop")
     return problems
 
 
-if sys.argv[1] == "--domain":
-    domain = sys.argv[2]
-    domain_dir = pathlib.Path(sys.argv[3]) / "agents" / domain
-    agent_count = len(agent_files(domain_dir))
-    if agent_count >= 2 and not (domain_dir / f"{CHIEF_SPEC}.toml").is_file():
-        print(f"DOMAIN_NO_CHIEF: domain '{domain}' has {agent_count} agents but no {CHIEF_SPEC}.toml — add agents/{domain}/{CHIEF_SPEC}.toml as the domain's orchestrator", file=sys.stderr)
-        sys.exit(1)
-    sys.exit(0)
 
 path = pathlib.Path(sys.argv[1])
 repo_root = pathlib.Path(sys.argv[2])
+agent_name = path.parent.name
 
 raw_text = path.read_text()
 
@@ -230,14 +201,13 @@ if system_content:
 
 # ── Cross-reference integrity: tap paths and skill names cited in prompts ────
 # Agents run in the user's project directory, not the tap checkout, so a
-# tap-relative path (skills/x/…, capabilities/x/…, deps/x/…) can never be read
-# at runtime. Only the octomind domain works on the tap repo itself.
+# tap-relative skill, capability or dependency path can never be read
+# at runtime. Only the octomind agent works on the tap repo itself.
 prompt_text = f"{system_content}\n{role.get('welcome', '')}"
-domain = path.parent.name
-if domain != "octomind":
-    tap_paths = re.findall(r'(?<![\w/.~-])(?:skills|capabilities|deps)/[^\s`\'")]+/[^\s`\'")]+', prompt_text)
-    if tap_paths:
-        errors.append(f"TAP_PATH_REF: '{tap_paths[0]}' is a tap-relative path — unreadable from the project workdir at runtime. Reference the skill by name instead.")
+if agent_name != "octomind":
+    tap_path_refs = re.findall(r'(?<![\w/.~-])(?:agents/[a-z0-9-]+/skills|skills|capabilities|deps)/[^\s`\'")]+/[^\s`\'")]+', prompt_text)
+    if tap_path_refs:
+        errors.append(f"TAP_PATH_REF: '{tap_path_refs[0]}' is a tap-relative path — unreadable from the project workdir at runtime. Reference the skill by name instead.")
 
 # Every `name` skill mention must resolve — a phantom name silently fails to load.
 # Placeholders such as `social-<platform>` are skipped.
@@ -245,47 +215,42 @@ for m in re.finditer(r'((?:`[a-z0-9<>-]+`(?:,\s*|\s+(?:and|or)\s+|\s+))+)skills?
     for skill_name in re.findall(r'`([^`]+)`', m.group(1)):
         if '<' in skill_name:
             continue
-        if not (repo_root / "skills" / skill_name / "SKILL.md").is_file():
-            errors.append(f"SKILL_REF_UNKNOWN: '{skill_name}' skill has no skills/{skill_name}/SKILL.md")
+        if not any((d / "SKILL.md").is_file() for d in tap_paths.find_skill_dirs(repo_root, skill_name)):
+            errors.append(f"SKILL_REF_UNKNOWN: '{skill_name}' skill has no SKILL.md in agents/<agent>/skills/{skill_name}/")
 
-# ── Domain orchestrator (the agent named chief) and delegation placeholders ──
-sibling_count = len([p for p in agent_files(path.parent) if p != path])
-is_orchestrator = path.stem == CHIEF_SPEC
-
+# ── Agent header, delegation placeholders, and the '# Uses:' header ──────────
+header_lines = []
 for line in raw_text.splitlines():
     if not line.startswith("#"):
         break
-    if line.startswith("# Default:"):
-        errors.append(f"DEFAULT_HEADER_REMOVED: '# Default:' is no longer used — a domain's orchestrator is the agent named '{CHIEF_SPEC}' (agents/<domain>/{CHIEF_SPEC}.toml)")
-        break
+    header_lines.append(line)
+
+agent_headers = [l[len(AGENT_HEADER):].strip() for l in header_lines if l.startswith(AGENT_HEADER)]
+if not agent_headers:
+    errors.append(f"MISSING_AGENT_HEADER: '# Agent: {agent_name}' comment is required")
+elif agent_headers[0] != agent_name:
+    errors.append(f"AGENT_HEADER_MISMATCH: '# Agent: {agent_headers[0]}' must equal the directory name '{agent_name}'")
+
+if not re.fullmatch(AGENT_NAME_PATTERN, agent_name):
+    errors.append(f"AGENT_NAME_INVALID: directory name '{agent_name}' must match {AGENT_NAME_PATTERN} (lowercase letters, digits, hyphens)")
+
+if any(l.startswith("# Default:") for l in header_lines):
+    errors.append("DEFAULT_HEADER_REMOVED: '# Default:' is not used — delete the header")
 
 if re.search(SPECIALISTS_PATTERN, system_content):
-    errors.append("SPECIALISTS_REMOVED: '{{SPECIALISTS}}' is no longer used — tap matches a specialist from the task; delete the placeholder")
+    errors.append("SPECIALISTS_REMOVED: '{{SPECIALISTS}}' is not expanded — delete the placeholder")
 
 if re.search(DOMAINS_PATTERN, system_content):
-    errors.append(f"DOMAINS_REMOVED: '{{{{DOMAINS}}}}' no longer exists — the global assistant ({GLOBAL_AGENT_TAG}) declares '# Uses: {USES_ALL}'")
+    errors.append(f"DOMAINS_REMOVED: '{{{{DOMAINS}}}}' is not a placeholder — name agents in a '# Uses:' header ('# Uses: {USES_ALL}' for every agent)")
 
 uses_entries = read_uses_header(raw_text)
 if re.search(USES_PATTERN, system_content):
-    errors.append("USES_PLACEHOLDER_REMOVED: '{{USES}}' is no longer used — the '# Uses:' header alone sets what the orchestrator's tasks may be matched to; delete the placeholder")
+    errors.append("USES_PLACEHOLDER_REMOVED: '{{USES}}' is not expanded — the '# Uses:' header alone sets which agents tasks may be matched to; delete the placeholder")
 if uses_entries is not None:
-    if path.stem != CHIEF_SPEC:
-        errors.append(f"USES_MISPLACED: '# Uses:' header is only for a domain's orchestrator ('{CHIEF_SPEC}')")
-    else:
-        errors.extend(check_uses_entries(uses_entries, domain, repo_root))
-
-if path.stem == CHIEF_SPEC and (sibling_count > 0 or uses_entries is not None):
-    chief_caps = [c.rpartition("/")[2] for c in data.get("capabilities", [])]
-    if ORCHESTRATION_CAPABILITY not in chief_caps:
-        reason = "leads a domain with other agents" if sibling_count > 0 else "declares '# Uses:'"
-        errors.append(f"CHIEF_NO_ORCHESTRATION: '{CHIEF_SPEC}' {reason} and must declare the '{ORCHESTRATION_CAPABILITY}' capability")
-
-# An orchestrator hands work off inside its own domain only; cross-domain routing goes through '# Uses:'.
-if is_orchestrator:
-    all_tags = {f"{p.parent.name}:{p.stem}" for p in (repo_root / "agents").glob("*/*.toml") if is_agent_file(p)}
-    foreign_tags = sorted({t for t in re.findall(TAG_PATTERN, prompt_text) if t in all_tags and t.split(":")[0] != domain})
-    if foreign_tags:
-        errors.append(f"FOREIGN_DOMAIN_TAG: orchestrator names agents from other domains: {', '.join(foreign_tags)}")
+    errors.extend(check_uses_entries(uses_entries, agent_name, repo_root))
+    declared = [c.rpartition("/")[2] for c in data.get("capabilities", [])]
+    if ORCHESTRATION_CAPABILITY not in declared:
+        errors.append(f"USES_NO_ORCHESTRATION: an agent with a '# Uses:' header must declare the '{ORCHESTRATION_CAPABILITY}' capability")
 
 # Check for capabilities declaration
 has_capabilities = bool(re.search(r'^capabilities\s*=\s*\[', raw_text, re.MULTILINE))
@@ -317,7 +282,7 @@ if has_capabilities:
 
 else:
     # Legacy / explicit MCP: external server_refs must be defined under [[mcp.servers]]
-    BUILTIN_SERVERS = {"core", "octofs", "agent", "octocode"}
+    BUILTIN_SERVERS = {"core", "octofs", "octocode"}
     mcp_section = data.get("mcp", {})
     defined_servers = {s["name"] for s in mcp_section.get("servers", []) if "name" in s}
     server_refs = role.get("mcp", {}).get("server_refs", [])

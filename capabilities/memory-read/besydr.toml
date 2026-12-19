@@ -1,0 +1,20 @@
+# capabilities/memory-read/besydr.toml
+# Capability: memory-read
+# Provider: besydr memory tool
+# Title: Memory (Read)
+# Description: Give an AI agent memory: search notes, lessons from past sessions and the project's .box docs with the besydr memory tool. It also grants store and delete.
+
+[deps]
+require = ["muvon/besydr"]
+
+[roles.mcp]
+server_refs = ["besydr"]
+allowed_tools = ["besydr:memory"]
+
+[[mcp.servers]]
+name = "besydr"
+type = "stdio"
+command = "besydr"
+args = ["mcp"]
+timeout_seconds = 300
+tools = []

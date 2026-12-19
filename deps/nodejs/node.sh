@@ -19,7 +19,7 @@ source "$DEPS_LIB/platform.sh"
 NODE_MIN_MAJOR="${NODE_MIN_MAJOR:-20}"
 
 node_ok() {
-  pkg_check node && pkg_check npx &&
+  pkg_check node && pkg_check npx && node -v >/dev/null 2>&1 &&
     (($(node -p 'process.versions.node.split(".")[0]') >= NODE_MIN_MAJOR))
 }
 
@@ -28,26 +28,23 @@ ready() {
   info "node $(node -v) ready."
 }
 
-# Whether a package manager can install at all. Octomind Cloud machines run a
-# read-only root filesystem: even root cannot write /usr there.
+# Whether the system package manager is used: only for root, and only where it
+# can write. Octomind Cloud machines run a read-only root filesystem: even root
+# cannot write /usr there. Any other user gets the per-user install, with no sudo.
 system_writable() {
-  if [[ "$(id -u)" -eq 0 ]]; then
-    test -w /usr
-  elif pkg_check sudo; then
-    sudo test -w /usr
-  else
-    return 1
-  fi
+  is_root && test -w /usr
 }
 
 # The official Node.js LTS build, checksummed, unpacked under ~/.local with
 # node/npm/npx/corepack linked into ~/.local/bin — first on PATH on Octomind
 # Cloud machines, and install_dep adds it to PATH for its caller.
 install_user_node() {
-  local platform version name dist
-  case "$ARCH" in
-    x86_64) platform="linux-x64" ;;
-    arm64) platform="linux-arm64" ;;
+  local platform version name dist expected
+  case "$OS-$ARCH" in
+    linux-x86_64) platform="linux-x64" ;;
+    linux-arm64) platform="linux-arm64" ;;
+    macos-x86_64) platform="darwin-x64" ;;
+    macos-arm64) platform="darwin-arm64" ;;
     *) die "No Node.js build for $ARCH. Install Node.js >= $NODE_MIN_MAJOR manually: https://nodejs.org" ;;
   esac
   pkg_check curl || die "curl not found. Install curl first, then re-run."
@@ -64,9 +61,9 @@ install_user_node() {
     NODE_TMP="$(mktemp -d)"
     trap 'rm -rf "$NODE_TMP"' EXIT
     curl -fsSL -o "$NODE_TMP/$name.tar.gz" "$dist/$name.tar.gz"
-    curl -fsSL "$dist/SHASUMS256.txt" | awk -v f="$name.tar.gz" '$2 == f' >"$NODE_TMP/SHASUMS256.txt"
-    [[ -s "$NODE_TMP/SHASUMS256.txt" ]] || die "No published checksum for $name.tar.gz."
-    (cd "$NODE_TMP" && sha256sum -c SHASUMS256.txt >/dev/null) || die "Checksum mismatch for $name.tar.gz."
+    expected="$(curl -fsSL "$dist/SHASUMS256.txt" | awk -v f="$name.tar.gz" '$2 == f { print $1 }')"
+    [[ -n $expected ]] || die "No published checksum for $name.tar.gz."
+    [[ "$(sha256_of "$NODE_TMP/$name.tar.gz")" == "$expected" ]] || die "Checksum mismatch for $name.tar.gz."
     tar -xzf "$NODE_TMP/$name.tar.gz" -C "$NODE_TMP"
     mkdir -p "$HOME/.local/lib/nodejs"
     rm -rf "$HOME/.local/lib/nodejs/$name"
@@ -77,6 +74,13 @@ install_user_node() {
     ln -sfn "$HOME/.local/lib/nodejs/$name/bin/$bin" "$HOME/.local/bin/$bin"
   done
   export PATH="$HOME/.local/bin:$PATH"
+  # The official build needs system libraries (libatomic, a recent glibc) that a
+  # minimal machine lacks; the conda-forge build brings its own.
+  if ! node -v >/dev/null 2>&1; then
+    info "the official Node.js build cannot run on this machine — installing the conda-forge build..."
+    rm -f "$HOME/.local/bin/corepack"
+    user_install nodejs "nodejs>=$NODE_MIN_MAJOR" -- node npm npx
+  fi
 }
 
 # Fast path — a recent enough Node with npx
@@ -90,8 +94,8 @@ else
   info "node not found — installing..."
 fi
 
-# A read-only root leaves only the home directory to install into.
-if [[ $OS == "linux" ]] && ! system_writable; then
+# Every user but root, a read-only root, and a Mac without Homebrew install into the home directory.
+if { [[ $OS == "linux" ]] && ! system_writable; } || { [[ $OS == "macos" ]] && ! pkg_check brew; }; then
   install_user_node
   ready
   exit 0
@@ -99,11 +103,7 @@ fi
 
 case "$OS" in
   macos)
-    if pkg_check brew; then
-      brew install node
-    else
-      die "brew not found. Install Homebrew first: https://brew.sh — then re-run."
-    fi
+    brew install node
     ;;
   linux)
     case "$PKG_MANAGER" in

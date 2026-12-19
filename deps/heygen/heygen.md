@@ -20,27 +20,25 @@ API key
 
 | Tool | Description |
 |------|-------------|
-| `heygen_create_video` | Generate avatar video from script + avatar/voice IDs |
-| `heygen_list_avatars` | List available stock and personal avatars |
-| `heygen_list_voices` | List available voices |
-| `heygen_translate_video` | Translate + lipsync a source video to a target language |
-| `heygen_get_video_status` | Poll generation status |
-| `heygen_create_avatar_iv` | Avatar IV (instant avatar from a single photo) |
+| `generate_avatar_video` | Generate an avatar video |
+| `get_avatar_video_status` | Poll generation status |
+| `get_avatar_groups` | List avatar groups |
+| `get_avatars_in_avatar_group` | Browse avatars in a group |
+| `get_voices` | List voices |
+| `get_remaining_credits` | Check remaining credits |
 
 ## Configuration Example
 
+Select the hosted provider in your Octomind config and sign in with browser OAuth:
+
 ```toml
-[[mcp.servers]]
-name = "heygen"
-type = "stdio"
-command = "npx"
-args = ["-y", "heygen-mcp (PyPI)"]
-timeout_seconds = 120
-env = { HEYGEN_API_KEY = "{{INPUT:HEYGEN_API_KEY}}" }
-tools = []
+[capabilities]
+avatar = "heygen-oauth"
 ```
 
-**Notes:** Paid plans start at $29/mo (Creator). Avatar IV produces a brand-new avatar from a single photo — ideal for personalized UGC ads. Generation is async; poll status.
+The default `heygen` provider still uses `HEYGEN_API_KEY` and the existing stdio tools. The hosted option uses the HeyGen web account and different tool names, such as `create_video_from_avatar` and `get_video`; it does not expose a dedicated credits tool.
+
+**Notes:** Paid plans start at $29/mo (Creator). Generation is async; poll status.
 
 ## Links
 

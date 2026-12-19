@@ -25,17 +25,20 @@ case "$OS" in
     fi
     ;;
   linux)
-    case "$PKG_MANAGER" in
-      apt) apt_install "<package>" ;;
-      dnf) dnf_install "<package>" ;;
-      pacman) as_root pacman -S --noconfirm "<package>" ;;
-      zypper) as_root zypper install -y "<package>" ;;
-      apk) as_root apk add "<package>" ;;
-      *)
-        # Replace with the tool's official universal installer when available.
-        die "No supported package manager found. Install <tool> manually."
-        ;;
-    esac
+    if ! is_root; then
+      # Not root: no sudo, install for this user. Replace with the tool's own
+      # per-user installer when it has one.
+      user_install "<tool>" "<conda-forge-package>" -- "<command>"
+    else
+      case "$PKG_MANAGER" in
+        apt) apt_install "<package>" ;;
+        dnf) dnf_install "<package>" ;;
+        pacman) as_root pacman -S --noconfirm "<package>" ;;
+        zypper) as_root zypper install -y "<package>" ;;
+        apk) as_root apk add "<package>" ;;
+        *) user_install "<tool>" "<conda-forge-package>" -- "<command>" ;;
+      esac
+    fi
     ;;
 esac
 

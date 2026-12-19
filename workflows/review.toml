@@ -10,7 +10,7 @@ description = "Reviews the current unstaged changes against the request, verifie
 # ── 1. Review ────────────────────────────────────────────────────────────────
 [[steps]]
 name    = "review"
-role    = "developer:general"
+role    = "developer"
 session = "fresh"
 prompt  = """
 Review the current unstaged git changes against this request. Read beyond the
@@ -39,8 +39,9 @@ If you find nothing, output exactly: NO FINDINGS
 # ── 2. Verify (independent precision gate) ───────────────────────────────────
 [[steps]]
 name    = "verify"
-role    = "developer:general"
+role    = "developer"
 session = "fresh"
+readonly = true
 prompt  = """
 You are an independent verifier. Re-check each finding below against the actual
 current code — do not trust the prior reasoning. Open the anchored file:line and
@@ -76,8 +77,10 @@ on_no_match = ["fixes"]
 
   [[steps.run]]
   name    = "approve"
-  role    = "developer:brief"
+  role    = "developer"
+  skills  = ["developer-diff-briefing"]
   session = "fresh"
+  readonly = true
   prompt  = """
 The change is approved — only non-blocking findings remain. Write a short
 approval note: summarize what the change does and list any Recommended/Nit
@@ -90,8 +93,9 @@ findings as optional follow-ups.
 
   [[steps.run]]
   name    = "fixes"
-  role    = "developer:general"
+  role    = "developer"
   session = "fresh"
+  readonly = true
   prompt  = """
 The change needs work — at least one Blocking finding remains. Turn the verified
 findings into a concise, severity-ordered fix list a developer can act on

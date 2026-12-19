@@ -1,10 +1,11 @@
 # capabilities/knowledge/config.toml
 # Capability metadata: trigger phrases for deterministic auto-activation.
 #
-# knowledge is the PROJECT KNOWLEDGE BASE — octobrain's box system (.box docs,
-# subscribed org boxes, indexed files), retrieved semantically and scoped to the
-# active project. Differentiated from:
-#   - `webfetch`     → fetch ONE URL/file raw (same octobrain tool, fetch framing)
+# knowledge is the PROJECT KNOWLEDGE BASE — the project's .box Markdown docs plus
+# stored notes and lessons from past sessions, searched by meaning (default
+# provider: besydr's memory tool; octobrain's knowledge tool is the alternative).
+# Differentiated from:
+#   - `webfetch`     → fetch ONE URL/file raw
 #   - `memory-read`  → recall stored MEMORIES (facts you told the assistant)
 #   - `codesearch-*` → search the CODE itself
 # Triggers emphasize "what does the project/knowledge base know" — indexed docs

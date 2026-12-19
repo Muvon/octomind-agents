@@ -20,9 +20,11 @@ max_cost = 3.0
 # ── 1. Timeline — evidence only ──────────────────────────────────────────────
 [[steps]]
 name    = "timeline"
-role    = "devops:sre"
+role    = "devops"
+skills  = ["devops-incident-response", "observability-setup"]
 session = "fresh"
 retries = 1
+readonly = true
 prompt  = """
 <evidence>
 {{input}}
@@ -54,8 +56,10 @@ parallel = true
 
   [[steps.run]]
   name    = "factors"
-  role    = "devops:sre"
+  role    = "devops"
+  skills  = ["devops-incident-response", "observability-setup"]
   session = "fresh"
+  readonly = true
   prompt  = """
 <timeline>
 {{timeline}}
@@ -83,8 +87,10 @@ Output only the analysis — no preamble, no commentary.
 
   [[steps.run]]
   name    = "metrics"
-  role    = "devops:sre"
+  role    = "devops"
+  skills  = ["devops-incident-response", "observability-setup"]
   session = "fresh"
+  readonly = true
   prompt  = """
 <timeline>
 {{timeline}}
@@ -119,8 +125,10 @@ exit_when      = { output = "audit", matches = '(?m)^VERDICT: SOUND' }
 
   [[steps.run]]
   name    = "write"
-  role    = "devops:sre"
+  role    = "devops"
+  skills  = ["devops-incident-response", "observability-setup"]
   session = "continue"
+  readonly = true
   prompt  = """
 Write the blameless postmortem from the material below. Use only what the timeline,
 factors, and metrics establish.
@@ -157,8 +165,10 @@ Output only the postmortem — no preamble, no commentary.
 
   [[steps.run]]
   name    = "audit"
-  role    = "ai:evals"
+  role    = "ai-engineer"
+  skills  = ["ai-evals-design"]
   session = "fresh"
+  readonly = true
   prompt  = """
 You are a postmortem judge in a fresh session. You did not write this document.
 Check it against the evidence, never from memory.
@@ -201,8 +211,10 @@ Nothing after it.
 # ── 4. Deliver — the postmortem as the final output ──────────────────────────
 [[steps]]
 name    = "deliver"
-role    = "devops:sre"
+role    = "devops"
+skills  = ["devops-incident-response", "observability-setup"]
 session = "fresh"
+readonly = true
 prompt  = """
 <postmortem>
 {{write}}

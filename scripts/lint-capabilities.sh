@@ -17,7 +17,7 @@
 #     lint stays offline and only enforces that a pin is present.
 #
 # Plus structural rules: default.toml must exist and be a symlink (except
-# for built-in caps: core, agent), and the symlink target must exist.
+# for built-in caps: core, orchestration), and the symlink target must exist.
 #
 # Usage:
 #   scripts/lint-capabilities.sh                  # lint all capabilities
@@ -29,7 +29,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CAP_ROOT="$REPO_ROOT/capabilities"
 DEPS_ROOT="$REPO_ROOT/deps"
 ERRORS=0
-BUILTIN_CAPS=("core" "agent" "orchestration")
+BUILTIN_CAPS=("core" "orchestration")
 
 # Collect capability dirs to lint
 if [[ $# -gt 0 ]]; then

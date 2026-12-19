@@ -2,7 +2,7 @@
 
 ffmpeg — the de-facto multimedia framework. Used by every video agent for final stitching, transcoding to platform specs, and burning captions/overlays. Invoked via shell (no MCP wrapper needed).
 
-Caption burning (`ass`, `subtitles` filters) and text overlays (`drawtext`) need a build with libass and freetype. Debian, Ubuntu, Arch, Alpine and gyan.dev Windows builds include them. Homebrew's default `ffmpeg` formula does not, so on macOS the script installs the keg-only `ffmpeg-full` formula: it is linked onto PATH when no other ffmpeg is installed, otherwise it lives at `$(brew --prefix)/opt/ffmpeg-full/bin/ffmpeg` (the `video-captions` skill script finds it there). Check a build with `ffmpeg -hide_banner -filters | grep -wE 'ass|drawtext'`.
+Caption burning (`ass`, `subtitles` filters) and text overlays (`drawtext`) need a build with libass and freetype. Debian, Ubuntu, Arch, Alpine and gyan.dev Windows builds include them, and so does the conda-forge build that any Linux user but root, and a Mac without Homebrew, gets under `~/.local/share/octomind/pkgs/ffmpeg` with no sudo. Homebrew's default `ffmpeg` formula does not, so on macOS the script installs the keg-only `ffmpeg-full` formula: it is linked onto PATH when no other ffmpeg is installed, otherwise it lives at `$(brew --prefix)/opt/ffmpeg-full/bin/ffmpeg` (the `video-captions` skill script finds it there). Check a build with `ffmpeg -hide_banner -filters | grep -wE 'ass|drawtext'`.
 
 ## Key Commands
 

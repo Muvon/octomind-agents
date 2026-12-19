@@ -14,7 +14,7 @@ API key
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `READWISE_API_KEY` | Yes | API key from readwise.io |
+| `READWISE_TOKEN` | Yes | Access token from readwise.io |
 
 ## Available Tools
 
@@ -26,16 +26,14 @@ API key
 
 ## Configuration Example
 
+Select the hosted provider in your Octomind config and sign in with browser OAuth:
+
 ```toml
-[[mcp.servers]]
-name = "readwise"
-type = "stdio"
-command = "npx"
-args = ["-y", "readwise-mcp"]
-timeout_seconds = 60
-env = { READWISE_API_KEY = "your-value" }
-tools = []
+[capabilities]
+highlights = "readwise-oauth"
 ```
+
+The default `readwise` provider still uses `READWISE_TOKEN` and the existing stdio tools. The hosted option only searches and lists highlights; it does not expose Reader tools or write access.
 
 ## Links
 

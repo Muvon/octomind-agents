@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Corvid — product screenshot-led Open Graph card</title>
+<!--
+  Open Graph card B, product screenshot-led. Canvas 1200x630 (1.91:1).
+  Edit: the text in <h1> and .sub, the URL in .site, the colours in :root.
+  Replace og-card-product-ui.svg with a real 2x capture (16:10) and update the src;
+  replace og-card-mark.svg with the brand's square mark. The example brand "Corvid"
+  is fictional, and every asset here is original (Apache-2.0).
+  Render: html-render shot product.html -o out --size 1200x630 --size 600x315
+  Crop guide: add --style '.crop-guide{display:block}' to see the 2:1 band and centre square.
+-->
+<style>
+  :root {
+    --bg: #070a0e;
+    --fg: #f5f7fa;
+    --muted: #a2aebd;
+    --accent: #f3b45e;
+    --pad: 7.4vmin;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--pad);
+    color: var(--fg);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(58% 82% at 92% 58%, #17303f 0%, rgba(23, 48, 63, 0) 62%),
+      radial-gradient(45% 60% at 8% 4%, #182430 0%, rgba(24, 36, 48, 0) 70%),
+      var(--bg);
+  }
+  .grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(245, 247, 250, .07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245, 247, 250, .07) 1px, transparent 1px);
+    background-size: calc(100% / 12) calc(100% / 6);
+    -webkit-mask-image: radial-gradient(70% 110% at 6% 50%, #000 10%, transparent 82%);
+    mask-image: radial-gradient(70% 110% at 6% 50%, #000 10%, transparent 82%);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 1.7vmin;
+    font-size: 2.05vmin;
+    font-weight: 650;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+  }
+  .brand img { width: 4.6vmin; height: 4.6vmin; display: block; }
+  .brand .tag {
+    margin-left: 1vmin;
+    padding-left: 2.2vmin;
+    border-left: 1px solid rgba(245, 247, 250, .18);
+    font-size: 1.8vmin;
+    font-weight: 500;
+    letter-spacing: .14em;
+    color: var(--muted);
+  }
+  .mid { max-width: 40%; }
+  h1 {
+    margin: 0;
+    font-size: 6.6vmin;
+    line-height: 1.06;
+    font-weight: 650;
+    letter-spacing: -.022em;
+  }
+  h1 span { color: var(--accent); }
+  .sub {
+    margin: 2.7vmin 0 0;
+    font-size: 2.35vmin;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .site {
+    display: flex;
+    align-items: center;
+    gap: 1.5vmin;
+    font-size: 2.05vmin;
+    font-weight: 550;
+    color: var(--fg);
+  }
+  .site::before {
+    content: "";
+    width: 1.05vmin;
+    height: 1.05vmin;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .foot { display: flex; align-items: center; gap: 2.6vmin; color: var(--muted); font-size: 1.85vmin; }
+  .shot {
+    position: absolute;
+    right: -4%;
+    bottom: -8%;
+    width: 56%;
+    margin: 0;
+    border-radius: 2.2vmin;
+    overflow: hidden;
+    background: #fff;
+    box-shadow:
+      0 3vmin 8vmin rgba(0, 0, 0, .62),
+      0 0 0 .3vmin rgba(255, 255, 255, .10);
+  }
+  .shot img { display: block; width: 100%; height: auto; }
+  /* Crop preview: hidden until --style '.crop-guide{display:block}' */
+  .crop-guide { display: none; position: absolute; inset: 0; pointer-events: none; z-index: 9; }
+  .crop-guide .sq {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 52.5%;
+    transform: translateX(-50%);
+    border: .35vmin dashed #4ade80;
+  }
+  .crop-guide .wide {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 95.24%;
+    transform: translateY(-50%);
+    border: .35vmin dashed #38bdf8;
+  }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="crop-guide" aria-hidden="true"><div class="sq"></div><div class="wide"></div></div>
+
+  <header class="brand">
+    <img src="og-card-mark.svg" alt="" width="64" height="64">
+    <span>Corvid</span>
+    <span class="tag">Decision log</span>
+  </header>
+
+  <div class="mid">
+    <h1>Every decision,<br><span>out of the<br>chat log.</span></h1>
+    <p class="sub">Notes, owners and deadlines, filed where the team already works.</p>
+  </div>
+
+  <footer class="foot">
+    <span class="site">corvid.example</span>
+    <span>Read-only demo</span>
+  </footer>
+
+  <figure class="shot" aria-hidden="true">
+    <img src="og-card-product-ui.svg" alt="" width="1280" height="800">
+  </figure>
+</body>
+</html>

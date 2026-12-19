@@ -25,7 +25,11 @@ case "$OS" in
     fi
     ;;
   linux)
-    pkg_install ripgrep
+    if [[ $PKG_MANAGER != "unknown" ]] && is_root; then
+      pkg_install ripgrep
+    else
+      user_install ripgrep ripgrep -- rg
+    fi
     ;;
   windows)
     # Download pre-built binary from GitHub.
@@ -35,10 +39,10 @@ case "$OS" in
     VERSION="${VERSION##*/}"
     [[ -n $VERSION ]] || die "Failed to resolve latest ripgrep version"
     TMP_DIR=$(mktemp -d)
-    trap "rm -rf '$TMP_DIR'" EXIT
+    trap 'rm -rf "$TMP_DIR"' EXIT
     FILENAME="ripgrep-${VERSION}-x86_64-pc-windows-msvc.zip"
     curl -fsSL --retry 3 "https://github.com/BurntSushi/ripgrep/releases/download/${VERSION}/${FILENAME}" -o "$TMP_DIR/$FILENAME"
-    unzip -qo "$TMP_DIR/$FILENAME" -d "$TMP_DIR"
+    extract_zip "$TMP_DIR/$FILENAME" "$TMP_DIR"
     mkdir -p "${HOME}/.local/bin"
     cp "$TMP_DIR/ripgrep-${VERSION}-x86_64-pc-windows-msvc/rg.exe" "${HOME}/.local/bin/rg.exe"
     export PATH="${HOME}/.local/bin:$PATH"

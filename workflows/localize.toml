@@ -27,9 +27,10 @@
 # check-and-fix pass on the source itself via content-voice/content-humanize —
 # every prompt detects the same-language case per-language and switches rubric.
 #
-# Roles: `content:editor` owns the fix step (diagnose-then-edit specialist —
-# surgical fixes per findings is exactly its identity, and the tap's own
-# content.toml uses it in the same loop position). `content:translate` owns
+# Roles: the writer agent with the editing skills owns the fix step (diagnose-then-edit —
+# surgical fixes per findings is exactly its job, and the tap's own
+# content.toml uses it in the same loop position). The writer agent with the
+# translate skill owns
 # brief/transcreate (cross-language rendering), audit (NATIVE-AUDIT mode), and
 # deliver (inline languages plus the per-language summary).
 #
@@ -61,7 +62,7 @@ max_cost    = 10.0   # runaway guard, not a target: checked after each step
 # ── 1. Brief — languages, source, and one destination per language ──────────
 [[steps]]
 name    = "brief"
-role    = "content:translate"
+role    = "writer"
 skills  = ["content-translate"]
 session = "fresh"
 retries = 4
@@ -103,7 +104,7 @@ Do not translate or analyze anything yet. No meta-commentary.
 # ── 2. Source fact ledger — stable preservation target for every later step ─
 [[steps]]
 name    = "facts"
-role    = "content:translate"
+role    = "writer"
 skills  = ["content-translate"]
 session = "fresh"
 retries = 4
@@ -143,7 +144,7 @@ Output ONLY:
 # ── 3. Transcreate every requested language — straight into its file ────────
 [[steps]]
 name    = "transcreate"
-role    = "content:translate"
+role    = "writer"
 skills  = ["content-translate"]
 session = "fresh"
 retries = 4
@@ -199,7 +200,8 @@ exit_when      = { output = "audit", matches = '(?m)^ALL-PASS' }
 
   [[steps.run]]
   name    = "fix"
-  role    = "content:editor"
+  role    = "writer"
+  skills  = ["content-audit", "content-edit", "content-humanize"]
   session = "continue"
   retries = 4
   prompt  = """
@@ -219,11 +221,10 @@ brief — finishing after only some languages is a broken response; before
 ending, count your entries against the brief's language list.
 
 THIS round (no auditor findings exist yet): diagnose and fix in one pass,
-self-directed. Run the `content-humanize` 7-pass rewrite on the source's own
-language, and `content-locale-humanize`'s fix-passes (plus whichever
-per-language calibration skill matches) on every other language — interference
-and calques first, then frequency outliers, rhythm, register. Edit what the
-rubrics actually flag; don't rewrite what already reads native.
+self-directed. Use the seven-pass humanization rewrite on the source's own
+language. For every other language, calibrate to the target locale and fix
+interference and calques first, then frequency outliers, rhythm, and register.
+Fix only what the rubric flags; don't rewrite what already reads native.
 
 LATER rounds: you receive the auditor's findings directly — resolve every
 one, criticals first, without reintroducing anything already fixed. A
@@ -262,11 +263,10 @@ did not actually open in this session: fabricated authority is a critical
 defect, while an honest "unverified" is acceptable. For headings and
 recurring domain terms whose target rendering isn't the plainly established
 standard, verification is a duty, not a judgment call — check the brief's
-language-matching reference material if listed, otherwise run
-`content-locale-humanize`'s phrase-verification (exact quoted-phrase
-websearch: real native usage found means keep it, nothing found means
-rephrase). Feeling certain doesn't waive it. For ordinary prose, verify only
-when genuinely unsure — a handful of lookups at most.
+language-matching reference material if listed; otherwise run an exact
+quoted-phrase websearch. Keep wording supported by native usage; if none is
+found, rephrase. Feeling certain doesn't waive it. For ordinary prose, verify
+only when genuinely unsure — a handful of lookups at most.
 
 <brief>
 {{brief}}
@@ -289,7 +289,7 @@ meta-commentary about your own process.
 
   [[steps.run]]
   name    = "audit"
-  role    = "content:translate"
+  role    = "writer"
   skills  = ["content-translate"]
   session = "fresh"
   retries = 4
@@ -300,24 +300,26 @@ draft under audit; the fix report below only says what changed. An `inline`
 language's text is the block in the fix report. Judge each against ONLY its
 own text, using the brief's source (read the source file if the brief lists a
 path) to verify accuracy and completeness, and the brief's reference material
-to verify domain terminology. For the source's own language, run the
-`content-humanize` 8-dimension diagnostic. For every other language,
-NATIVE-AUDIT mode via `content-locale-humanize` (plus whichever per-language
-calibration skill matches that language) — never by matching an English
-AI-word list. Pick exactly one rubric per language, never both. Check locale
-punctuation conventions too (full-width in CJK, target-locale quotation
-marks). This step is read-only — report, never edit files.
+to verify domain terminology. For the source's own language, check eight
+dimensions: source fidelity, speaker and experience, substance, precision,
+register, rhythm, format and context, and ending and action. For every other
+language, use NATIVE-AUDIT: check accuracy and completeness, native fluency,
+register, terminology, locale conventions, and translationese against the
+target locale, never an English AI-word list. Pick exactly one rubric per
+language, never both. Check locale punctuation conventions too (full-width in
+CJK, target-locale quotation marks). This step is read-only — report, never edit
+files.
 
 PHRASE-VERIFICATION PASS (per non-source language, the core naturalness
 check): pick the handful of collocations and turns of phrase in that language
 you're least sure a native tech reader would actually use — the suspicious
 calques, unnatural verb-object pairs, nominal chains, borderline term
-renderings. For EACH, run an exact quoted-phrase websearch per
-`content-locale-humanize`'s phrase-verification technique (quotes for exact
-match; scope to a native-language platform the audience uses when you can;
-also try unscoped). Real native hits → the phrase is fine, do NOT flag it.
-Zero / no results → it's a genuine finding: report it with a natural
-replacement, and verify that replacement the same way before proposing it.
+renderings. For EACH, run an exact quoted-phrase websearch. Scope it to a
+native-language platform the audience uses when you can; also try unscoped.
+Inspect each hit for the same sense, locale and register.
+No results means not found in this search, not incorrect. Report a correction
+only when a relevant source or contextual contrast supports it; otherwise mark
+the wording uncertain. Check any proposed replacement by the same standard.
 Do not flag a phrase as unnatural on intuition alone once you have a tool to
 check — and never claim a search verdict you didn't actually run. In each
 language's section list the phrases you verified with their verdict
@@ -372,7 +374,7 @@ that line.
 # ── 5. Deliver — inline languages + per-language summary; files are done ────
 [[steps]]
 name    = "deliver"
-role    = "content:translate"
+role    = "writer"
 skills  = ["content-translate"]
 session = "fresh"
 retries = 4

@@ -1,8 +1,10 @@
 # upload-post/upload-post
 
-MCP server for the hosted Upload-Post API, which publishes and schedules posts on YouTube, TikTok, Instagram, LinkedIn, X, and other networks from one account. Social accounts are connected once in the Upload-Post dashboard under a profile name (the `user` argument); the platforms' OAuth tokens and YouTube API quota stay with Upload-Post, so no Google Cloud project or TikTok developer app is needed. The tap's `publish-youtube` and `publish-tiktok` capabilities share one server block named `upload-post`.
+MCP server for the hosted Upload-Post API, which publishes and schedules posts on YouTube, TikTok, Instagram, LinkedIn, X, and other networks from one account. Social accounts are connected once in the Upload-Post dashboard under a profile name (the `user` argument); the platforms' OAuth tokens and YouTube API quota stay with Upload-Post, so no Google Cloud project or TikTok developer app is needed. The tap's `publish-youtube` and `publish-tiktok` capabilities offer both the default local stdio server and an opt-in hosted OAuth server.
 
 ## MCP Server
+
+The companion dependency script provides `npx` for the default local server; the hosted server does not use it.
 
 - **Package**: `@upload-post/mcp` (pinned in the capability files)
 - **Transport**: stdio
@@ -10,7 +12,7 @@ MCP server for the hosted Upload-Post API, which publishes and schedules posts o
 
 ## Authentication
 
-API key from app.upload-post.com. Connect the YouTube channel and TikTok account to a profile there first. The free plan includes a small monthly upload allowance; TikTok needs a paid plan.
+Connect the YouTube channel or TikTok account to a profile at app.upload-post.com first. The free plan includes a small monthly upload allowance; TikTok needs a paid plan. The local server uses an API key; the [hosted server](https://docs.upload-post.com/guides/mcp-server-integration) uses browser OAuth with automatic client registration.
 
 | Variable | Required | Description |
 |----------|----------|-------------|
@@ -29,6 +31,20 @@ API key from app.upload-post.com. Connect the YouTube channel and TikTok account
 | `list_users`, `get_history`, `get_post_analytics` | Profiles, posting history, per-post analytics |
 
 ## Configuration Example
+
+### Hosted OAuth (opt-in)
+
+When both publishing capabilities are used in one session, set **both** overrides for hosted OAuth or leave **both** at their local defaults. Do not mix accounts or transports: both servers expose some of the same tool names, and Octomind routes each shared tool to the first server. If you use only one publishing capability, set its override alone. Approve access in your browser when prompted:
+
+```toml
+[capabilities]
+publish-tiktok = "upload-post-oauth"
+publish-youtube = "upload-post-oauth"
+```
+
+Both overrides use `https://mcp.upload-post.com/mcp` over Streamable HTTP, with no dependency or API key. The hosted MCP cannot read local paths: pass a reachable HTTPS media URL (including a temporary Upload-Post staging URL) to upload tools. Keep the local provider for direct local-path uploads.
+
+### Local stdio (default)
 
 ```toml
 [[mcp.servers]]

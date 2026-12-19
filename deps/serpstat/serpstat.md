@@ -8,6 +8,8 @@ Official Serpstat MCP for keyword, domain, competitor, and backlink research. AP
 - **Transport**: stdio
 - **Command**: `npx -y @serpstat/serpstat-mcp-server@1.1.5`
 
+This dependency serves the local `serpstat` provider. To use the hosted read-only subset instead, set `seo-data = "serpstat-oauth"` under `[capabilities]` and sign in through your browser. The hosted provider does not use this package or `SERPSTAT_API_TOKEN`.
+
 ## Authentication
 
 Obtain an API token from Serpstat account settings. Requires a plan with API access (documented as Team or higher; verify current entitlements).

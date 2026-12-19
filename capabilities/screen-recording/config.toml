@@ -1,0 +1,15 @@
+# capabilities/screen-recording/config.toml
+# Capability metadata: trigger phrases for deterministic auto-activation.
+#
+# Scripted screen recordings of live web apps.
+
+triggers = [
+	"record a product demo of our web app",
+	"make a screen recording of the dashboard flow",
+	"record a walkthrough of the signup flow",
+	"capture a demo video of the app with a visible cursor",
+	"create a screen capture of the checkout process for the explainer",
+	"re-record the product demo after the UI change",
+]
+
+domains = ["producer"]

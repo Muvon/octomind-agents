@@ -1,0 +1,9 @@
+# capabilities/html-render/playwright.toml
+# Capability: html-render
+# Provider: html-render CLI on Playwright Chromium — shipped with this tap
+# Title: HTML to Image Renderer
+# Description: Render HTML to PNG or JPEG at every platform size in headless Chromium, with layout checks for clipped text, overlap and fonts, via shell.
+# Provides tools: (none — the `html-render` CLI via shell; Playwright Chromium in ~/.local/share/octomind/playwright)
+
+[deps]
+require = ["muvon/html-render"]

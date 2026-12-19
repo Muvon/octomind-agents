@@ -1,20 +1,22 @@
 name: Render smoke test
 
 # Installs the artifact CLIs from their dep scripts and renders real output
-# (deck, PDF/DOCX, resume, thumbnail, captions, social preview) on the platforms the skills support.
+# (deck, PDF/DOCX, resume, thumbnail, captions, social preview, HTML cards) on the platforms the skills support.
 
 on:
   push:
     branches: [master, main]
     paths:
-      - 'skills/slide-decks/**'
-      - 'skills/document-export/**'
-      - 'skills/resume-rendering/**'
-      - 'skills/video-thumbnails/**'
-      - 'skills/video-captions/**'
-      - 'skills/repo-social-preview/**'
+      - 'agents/writer/skills/slide-decks/**'
+      - 'agents/writer/skills/document-export/**'
+      - 'agents/coach/skills/resume-rendering/**'
+      - 'agents/producer/skills/video-thumbnails/**'
+      - 'agents/producer/skills/video-captions/**'
+      - 'agents/developer/skills/repo-social-preview/**'
+      - 'agents/designer/skills/html-graphics/**'
       - 'deps/lib/**'
       - 'deps/muvon/**'
+      - 'deps/microsoft/playwright-chromium.*'
       - 'deps/jgm/**'
       - 'deps/typst/**'
       - 'deps/freedesktop/**'
@@ -26,14 +28,16 @@ on:
   pull_request:
     branches: [master, main]
     paths:
-      - 'skills/slide-decks/**'
-      - 'skills/document-export/**'
-      - 'skills/resume-rendering/**'
-      - 'skills/video-thumbnails/**'
-      - 'skills/video-captions/**'
-      - 'skills/repo-social-preview/**'
+      - 'agents/writer/skills/slide-decks/**'
+      - 'agents/writer/skills/document-export/**'
+      - 'agents/coach/skills/resume-rendering/**'
+      - 'agents/producer/skills/video-thumbnails/**'
+      - 'agents/producer/skills/video-captions/**'
+      - 'agents/developer/skills/repo-social-preview/**'
+      - 'agents/designer/skills/html-graphics/**'
       - 'deps/lib/**'
       - 'deps/muvon/**'
+      - 'deps/microsoft/playwright-chromium.*'
       - 'deps/jgm/**'
       - 'deps/typst/**'
       - 'deps/freedesktop/**'

@@ -4,6 +4,8 @@ Hugging Face Hub MCP server. Access ML models, datasets, Spaces, and Gradio apps
 
 ## MCP Server
 
+The companion dependency script supports the local stdio package below, not the hosted endpoint.
+
 - **Package**: `@llmindset/hf-mcp-server`
 - **Transport**: stdio
 - **Command**: `npx @llmindset/hf-mcp-server`
@@ -24,6 +26,21 @@ Hugging Face Token
 
 ## Configuration Example
 
+### Hosted OAuth (no local dependency)
+
+Add this [official Hugging Face endpoint](https://huggingface.co/docs/hub/agents-overview) to your Octomind config, set `auto_bind` to the exact role tags that should use it, and authorize in your browser when prompted. No dependency script or token header is needed. Keep `?login` to require OAuth rather than connect anonymously.
+
+```toml
+[[mcp.servers]]
+name = "huggingface-oauth"
+type = "http"
+url = "https://huggingface.co/mcp?login"
+timeout_seconds = 60
+tools = []
+```
+
+### Local stdio
+
 ```toml
 [[mcp.servers]]
 name = "huggingface"
@@ -35,7 +52,7 @@ env = { DEFAULT_HF_TOKEN = "your-value" }
 tools = []
 ```
 
-**Notes:** Also available as remote: https://huggingface.co/mcp?login. Dashboard on port 3000.
+**Notes:** The local server dashboard runs on port 3000.
 
 ## Links
 

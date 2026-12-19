@@ -4,6 +4,8 @@ Figma design system MCP server. Read Figma files, access components, variables, 
 
 ## MCP Server
 
+The companion dependency script supports the local stdio package below, not the hosted endpoint.
+
 - **Package**: `figma-developer-mcp`
 - **Transport**: stdio
 - **Command**: `npx -y figma-developer-mcp`
@@ -26,6 +28,21 @@ Figma Personal Access Token
 | `get_styles` | Get design styles |
 
 ## Configuration Example
+
+### Hosted OAuth (no local dependency)
+
+Add this [official Figma endpoint](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/) to your Octomind config, set `auto_bind` to the exact role tags that should use it, and authorize in your browser when prompted. No dependency script or token header is needed. Figma restricts connections to clients in its MCP catalog; Octomind access is not confirmed.
+
+```toml
+[[mcp.servers]]
+name = "figma-oauth"
+type = "http"
+url = "https://mcp.figma.com/mcp"
+timeout_seconds = 60
+tools = []
+```
+
+### Local stdio
 
 ```toml
 [[mcp.servers]]

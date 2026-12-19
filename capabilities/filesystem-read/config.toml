@@ -4,7 +4,8 @@
 # filesystem-read is READ-ONLY filesystem operations. Differentiated from:
 #   - `filesystem-write` → create/edit/delete/rename (mutating)
 # Triggers emphasize READ verbs: read, view, show, list, find (by name),
-# grep contents — no state changes.
+# grep contents — no state changes. `view` also returns an image file (PNG, JPEG,
+# GIF, WebP) as the image itself, so requests to look at a picture belong here.
 
 triggers = [
 	"read the contents of a file",
@@ -19,4 +20,10 @@ triggers = [
 	"grep for a string across files",
 	"open and read a file",
 	"check what files are in this folder",
+	"look at this image",
+	"what's in this screenshot",
+	"check how the rendered image looks",
+	"describe the picture in this file",
+	"compare these two images",
+	"is the text readable in this png",
 ]

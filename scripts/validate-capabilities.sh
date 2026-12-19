@@ -12,7 +12,6 @@
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOAD="$REPO_ROOT/bin/load"
-AGENTS_DIR="$REPO_ROOT/agents"
 
 QUIET=0
 [[ ${1:-} == "--quiet" ]] && QUIET=1
@@ -29,15 +28,9 @@ ERRORS=()
 echo "Validating agent manifests..."
 echo ""
 
-for toml in "$AGENTS_DIR"/**/*.toml; do
-  # An alias (symlink) resolves to an agent that is validated under its own name.
-  [[ -L $toml ]] && continue
-  # Derive domain:spec from path
-  rel="${toml#$AGENTS_DIR/}" # developer/rust.toml
-  domain="${rel%%/*}"        # developer
-  spec="${rel##*/}"          # rust.toml
-  spec="${spec%.toml}"       # rust
-  tag="$domain:$spec"
+while IFS= read -r manifest; do
+  # The agent tag is the name of the directory that holds default.toml
+  tag="$(basename "$(dirname "$manifest")")"
 
   if output=$(python3 "$LOAD" "$tag" 2>&1); then
     PASS=$((PASS + 1))
@@ -50,7 +43,7 @@ for toml in "$AGENTS_DIR"/**/*.toml; do
     echo "  ❌  $tag"
     echo "      $output"
   fi
-done
+done < <(python3 "$REPO_ROOT/scripts/tap_paths.py" agents "$REPO_ROOT")
 
 echo ""
 echo "Results: $PASS passed, $FAIL failed"

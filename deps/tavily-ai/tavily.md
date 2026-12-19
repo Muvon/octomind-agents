@@ -27,18 +27,14 @@ API key
 
 ## Configuration Example
 
+Select the hosted provider in your Octomind config and sign in with browser OAuth:
+
 ```toml
-[[mcp.servers]]
-name = "tavily"
-type = "stdio"
-command = "npx"
-args = ["-y", "tavily-mcp"]
-timeout_seconds = 60
-env = { TAVILY_API_KEY = "your-value" }
-tools = []
+[capabilities]
+websearch = "tavily"
 ```
 
-**Notes:** Also available as remote: https://mcp.tavily.com/mcp/?tavilyApiKey=KEY.
+Use `tavily-key` to keep the pinned stdio server and `TAVILY_API_KEY`. DuckDuckGo remains the default for `websearch`.
 
 ## Links
 

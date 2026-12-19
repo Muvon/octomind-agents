@@ -1,0 +1,20 @@
+# capabilities/board/besydr.toml
+# Capability: board
+# Provider: besydr board tool
+# Title: Shared Board (besydr)
+# Description: Post, take and update tasks, notes and questions on named boards that every agent and session of the project sees; entries last until removed.
+
+[deps]
+require = ["muvon/besydr"]
+
+[roles.mcp]
+server_refs = ["besydr"]
+allowed_tools = ["besydr:board"]
+
+[[mcp.servers]]
+name = "besydr"
+type = "stdio"
+command = "besydr"
+args = ["mcp"]
+timeout_seconds = 300
+tools = []

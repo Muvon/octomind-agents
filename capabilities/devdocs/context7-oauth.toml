@@ -1,0 +1,18 @@
+# capabilities/devdocs/context7-oauth.toml
+# Capability: devdocs
+# Provider: Developer Docs (Context7 OAuth) — official hosted MCP
+# Title: Developer Docs (Context7 OAuth)
+# Description: Look up current, version-specific library documentation and code examples via the hosted Context7 MCP server with teamspace OAuth.
+# https://context7.com/docs/howto/oauth
+# Auth: Browser OAuth; no API key or local server required.
+
+[roles.mcp]
+server_refs = ["context7"]
+allowed_tools = ["resolve-library-id", "query-docs"]
+
+[[mcp.servers]]
+name = "context7"
+type = "http"
+url = "https://mcp.context7.com/mcp/oauth"
+timeout_seconds = 60
+tools = []

@@ -1,0 +1,22 @@
+# capabilities/websearch/tavily-key.toml
+# Capability: websearch
+# Provider: Tavily — web search and content extraction
+# Title: Web Search (Tavily)
+# Description: Web search, content extraction, crawling, and site mapping via the Tavily API.
+# Provides tools: tavily_search, tavily_extract, tavily_crawl, tavily_map, tavily_research
+
+[deps]
+require = ["tavily-ai/tavily"]
+
+[roles.mcp]
+server_refs = ["tavily"]
+allowed_tools = ["tavily_search", "tavily_extract", "tavily_crawl", "tavily_map", "tavily_research"]
+
+[[mcp.servers]]
+name = "tavily"
+type = "stdio"
+command = "npx"
+args = ["-y", "tavily-mcp@0.2.22"]
+timeout_seconds = 60
+env = { TAVILY_API_KEY = "{{ENV:TAVILY_API_KEY}}" }
+tools = []

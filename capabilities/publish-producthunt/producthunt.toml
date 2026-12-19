@@ -1,0 +1,15 @@
+# Capability: publish-producthunt
+# Provider: producthunt
+# Title: Product Hunt MCP: Draft and Schedule a Launch
+# Description: Use the Product Hunt MCP to create or edit a launch draft in your maker account, preview the listing and schedule it only after you approve.
+
+[roles.mcp]
+server_refs = ["producthunt-publish"]
+allowed_tools = ["producthunt-publish:get_launch_context", "producthunt-publish:list_my_launches", "producthunt-publish:get_launch", "producthunt-publish:start_launch", "producthunt-publish:update_launch", "producthunt-publish:submit_launch"]
+
+[[mcp.servers]]
+name = "producthunt-publish"
+type = "http"
+url = "https://mcp.producthunt.com/mcp"
+timeout_seconds = 60
+tools = ["get_launch_context", "list_my_launches", "get_launch", "start_launch", "update_launch", "submit_launch"]

@@ -1,0 +1,23 @@
+# capabilities/board/config.toml
+# Capability metadata: trigger phrases for deterministic auto-activation.
+#
+# board is the SHARED WORK-IN-PROGRESS list of one project: tasks, notes and
+# questions that several agents and sessions read and update. Differentiated from:
+#   - `memory-*` → long-lived facts and decisions, kept for later sessions
+#   - `task-management` → an external tracker such as Linear
+# Default provider: besydr's board tool.
+
+triggers = [
+	"post this task to the board",
+	"what is on the board",
+	"take the next task from the board",
+	"share results with the other agents",
+	"put this question on the shared board",
+	"show me the open tasks on the board",
+	"mark this board task as done",
+	"leave a note on the board for the other agents",
+	"which tasks are still open on the board",
+	"check what the other agents have posted",
+	"clear the release board",
+	"remove this entry from the board",
+]

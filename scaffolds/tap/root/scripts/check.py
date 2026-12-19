@@ -14,21 +14,23 @@ except ModuleNotFoundError:  # pragma: no cover - Python 3.11+ is the contract
     print("ERROR: validation requires Python 3.11 or newer", file=sys.stderr)
     raise SystemExit(2)
 
-CHIEF_SPEC = "chief"
-GLOBAL_AGENT_TAG = "assistant:chief"
+AGENT_NAME = re.compile(r"[a-z][a-z0-9-]*")
+# Tag `<ns>` is the base agent in agents/<ns>/default.toml; `<ns>:<variant>` is agents/<ns>/<variant>.toml.
+AGENT_TAG = re.compile(r"([a-z][a-z0-9-]*)(?::([a-z][a-z0-9-]*))?")
+BASE_VARIANT = "default"
+AGENT_FILE_SUFFIX = ".toml"
+AGENT_MANIFEST = BASE_VARIANT + AGENT_FILE_SUFFIX
+AGENT_HEADER = "# Agent:"
 ORCHESTRATION_CAPABILITY = "orchestration"
-STARTER_SPEC_TOKEN = "__AGENT_SPEC__"
 SPECIALISTS_PATTERN = re.compile(r"\{\{\s*SPECIALISTS\s*\}\}")
 DOMAINS_PATTERN = re.compile(r"\{\{\s*DOMAINS\s*\}\}")
-AGENT_TAG = re.compile(r"(?<![\w:-])[a-z0-9-]+:[a-z0-9-]+(?![\w:-])")
 USES_PATTERN = re.compile(r"\{\{\s*USES\s*\}\}")
 USES_HEADER = "# Uses:"
-USES_ENTRY = re.compile(r"[a-z0-9-]+(?::[a-z0-9-]+)?")
-# Entry for "every other domain that has a chief"; only the global assistant may use it.
+# Entry for "every other agent"; the cycle search expands it to every other agent tag.
 USES_ALL = "*"
 CYCLE_SEPARATOR = " → "
 
-BUILTIN_SERVERS = {"core", "octofs", "agent", "octocode"}
+BUILTIN_SERVERS = {"core", "octofs", "octocode"}
 SYSTEM_TAGS = [
     "identity",
     "voice",
@@ -61,35 +63,55 @@ def read_uses_header(raw: str) -> list[str] | None:
     return None
 
 
-def is_agent_file(path: Path) -> bool:
-    """A symlinked manifest is an alias for an old name: it resolves by name but is never an agent of its own."""
+def split_tag(tag: str) -> tuple[str, str]:
+    namespace, _, variant = tag.partition(":")
+    return namespace, variant or BASE_VARIANT
+
+
+def canonical_tag(tag: str) -> str:
+    """`<ns>:default` is the same agent as `<ns>`."""
+    namespace, variant = split_tag(tag)
+    return namespace if variant == BASE_VARIANT else tag
+
+
+def manifest_path(tag: str, root: Path) -> Path:
+    namespace, variant = split_tag(tag)
+    return root / "agents" / namespace / f"{variant}{AGENT_FILE_SUFFIX}"
+
+
+def tag_of(path: Path) -> str:
+    if path.stem == BASE_VARIANT:
+        return path.parent.name
+    return f"{path.parent.name}:{path.stem}"
+
+
+def agent_exists(tag: str, root: Path) -> bool:
+    path = manifest_path(tag, root)
     return path.is_file() and not path.is_symlink()
 
 
-def agent_files(domain_dir: Path) -> list[Path]:
-    return sorted(path for path in domain_dir.glob("*.toml") if is_agent_file(path))
-
-
-def domains_with_chief(root: Path) -> list[str]:
-    return sorted(d.name for d in (root / "agents").iterdir() if is_agent_file(d / f"{CHIEF_SPEC}.toml"))
+def all_agent_tags(root: Path) -> list[str]:
+    return sorted(tag_of(path) for path in (root / "agents").glob(f"*/*{AGENT_FILE_SUFFIX}"))
 
 
 def find_uses_cycle(start: str, root: Path) -> list[str] | None:
-    """Loop of local domain entries from lead to lead that returns to `start`, or None. Tag entries end the walk."""
+    """Loop of named '# Uses:' entries from agent tag to agent tag that returns to `start`, or None."""
 
     def walk(current: str, trail: list[str]) -> list[str] | None:
-        chief_path = root / "agents" / current / f"{CHIEF_SPEC}.toml"
-        if not is_agent_file(chief_path):
+        if not agent_exists(current, root):
             return None
-        entries: list[str] = []
-        for entry in read_uses_header(chief_path.read_text(encoding="utf-8")) or []:
+        text = manifest_path(current, root).read_text(encoding="utf-8")
+        entries = []
+        for entry in read_uses_header(text) or []:
             if entry == USES_ALL:
-                entries.extend(d for d in domains_with_chief(root) if d != current)
+                # '*' reaches every other agent, so it can close a loop like any named entry.
+                entries.extend(tag for tag in all_agent_tags(root) if tag != current)
             else:
                 entries.append(entry)
         for entry in entries:
-            if ":" in entry or not USES_ENTRY.fullmatch(entry):
+            if not AGENT_TAG.fullmatch(entry):
                 continue
+            entry = canonical_tag(entry)
             if entry == start and len(trail) > 1:
                 return trail + [entry]
             if entry in trail:
@@ -102,50 +124,44 @@ def find_uses_cycle(start: str, root: Path) -> list[str] | None:
     return walk(start, [start])
 
 
-def check_uses_entries(entries: list[str], domain: str, root: Path) -> list[str]:
-    # A generated tap may depend on domains of another tap: an entry whose domain
-    # is not a local directory is accepted without further checks.
+def check_uses_entries(entries: list[str], name: str, root: Path) -> list[str]:
     problems = []
     seen = set()
     for entry in entries:
         if not entry:
             problems.append("USES_INVALID: empty entry in '# Uses:' (stray comma or no value)")
             continue
-        if entry == USES_ALL:
-            if f"{domain}:{CHIEF_SPEC}" != GLOBAL_AGENT_TAG:
-                problems.append(f"USES_INVALID: '{USES_ALL}' (every other domain) is only for {GLOBAL_AGENT_TAG} — list the domains by name")
-            elif entry in seen:
-                problems.append(f"USES_INVALID: '{entry}' is listed more than once")
-            seen.add(entry)
+        if entry != USES_ALL and not AGENT_TAG.fullmatch(entry):
+            problems.append(f"USES_INVALID: '{entry}' is malformed — write an agent tag such as 'seo' or 'seo:lite', or '{USES_ALL}'")
             continue
-        if not USES_ENTRY.fullmatch(entry):
-            problems.append(f"USES_INVALID: '{entry}' is malformed — write a bare domain ('content') or a full tag ('seo:audit')")
-            continue
+        if entry != USES_ALL:
+            entry = canonical_tag(entry)
         if entry in seen:
             problems.append(f"USES_INVALID: '{entry}' is listed more than once")
             continue
         seen.add(entry)
-        entry_domain, _, entry_spec = entry.partition(":")
-        if entry_domain == domain:
-            problems.append(f"USES_INVALID: '{entry}' is in the agent's own domain — its agents are reachable without it")
-        elif entry_spec == CHIEF_SPEC:
-            problems.append(f"USES_INVALID: '{entry}' — write the bare domain '{entry_domain}' instead of '{entry_domain}:{CHIEF_SPEC}'")
-        elif not (root / "agents" / entry_domain).is_dir():
-            continue
-        elif not entry_spec and not is_agent_file(root / "agents" / entry_domain / f"{CHIEF_SPEC}.toml"):
-            problems.append(f"USES_UNKNOWN: domain '{entry}' has no agents/{entry_domain}/{CHIEF_SPEC}.toml")
-        elif entry_spec and not is_agent_file(root / "agents" / entry_domain / f"{entry_spec}.toml"):
-            problems.append(f"USES_UNKNOWN: agent '{entry}' has no agents/{entry_domain}/{entry_spec}.toml")
+        if entry == name:
+            problems.append(f"USES_INVALID: '{entry}' is the agent itself")
+        elif entry != USES_ALL and not agent_exists(entry, root):
+            problems.append(f"USES_UNKNOWN: agent '{entry}' has no {manifest_path(entry, root).relative_to(root)}")
     if not problems:
-        cycle = find_uses_cycle(domain, root)
+        cycle = find_uses_cycle(name, root)
         if cycle:
-            problems.append(f"USES_CYCLE: {CYCLE_SEPARATOR.join(cycle)} — leads that use each other would delegate in a loop")
+            problems.append(f"USES_CYCLE: {CYCLE_SEPARATOR.join(cycle)} — agents that use each other would delegate in a loop")
     return problems
 
+
 def validate_agent(path: Path, root: Path, errors: list[str]) -> None:
-    relative = path.relative_to(root / "agents")
-    if len(relative.parts) != 2:
-        errors.append(f"{path}: agents must use agents/<domain>/<spec>.toml")
+    agent_name = tag_of(path)
+    namespace, variant = split_tag(agent_name)
+    is_variant = variant != BASE_VARIANT
+    if path.parent.parent != root / "agents" or path.suffix != AGENT_FILE_SUFFIX:
+        errors.append(f"{path}: AGENT_PATH: agents must be agents/<ns>/{AGENT_MANIFEST} or agents/<ns>/<variant>{AGENT_FILE_SUFFIX}")
+    # An unrendered starter keeps its render token as the name; unresolved tokens are reported separately.
+    if not AGENT_NAME.fullmatch(namespace) and not RENDER_TOKEN.fullmatch(namespace):
+        errors.append(f"{path}: AGENT_NAME_INVALID: directory name '{namespace}' must match {AGENT_NAME.pattern}")
+    if is_variant and not AGENT_NAME.fullmatch(variant):
+        errors.append(f"{path}: AGENT_VARIANT_NAME_INVALID: variant file name '{variant}' must match {AGENT_NAME.pattern}")
 
     raw = path.read_text(encoding="utf-8")
     data = parse_toml(path, errors)
@@ -158,15 +174,18 @@ def validate_agent(path: Path, root: Path, errors: list[str]) -> None:
         errors.append(f"{path}: # Title must contain 5–60 characters")
     if not description or not 20 <= len(description.group(1).strip()) <= 160:
         errors.append(f"{path}: # Description must contain 20–160 characters")
+    header_lines = []
     for line in raw.splitlines():
         if not line.startswith("#"):
             break
-        if line.startswith("# Default:"):
-            errors.append(
-                f"{path}: DEFAULT_HEADER_REMOVED: '# Default:' is no longer used; "
-                f"a domain's orchestrator is the agent named '{CHIEF_SPEC}'"
-            )
-            break
+        header_lines.append(line)
+    agent_headers = [line[len(AGENT_HEADER):].strip() for line in header_lines if line.startswith(AGENT_HEADER)]
+    if not agent_headers:
+        errors.append(f"{path}: MISSING_AGENT_HEADER: '# Agent: {agent_name}' comment is required")
+    elif agent_headers[0] != agent_name:
+        errors.append(f"{path}: AGENT_HEADER_MISMATCH: '# Agent: {agent_headers[0]}' must equal the agent tag '{agent_name}'")
+    if any(line.startswith("# Default:") for line in header_lines):
+        errors.append(f"{path}: DEFAULT_HEADER_REMOVED: '# Default:' is not used; delete the header")
 
     capabilities = data.get("capabilities")
     if not isinstance(capabilities, list) or not capabilities:
@@ -200,7 +219,7 @@ def validate_agent(path: Path, root: Path, errors: list[str]) -> None:
 
     role = roles[0]
     if "name" in role:
-        errors.append(f"{path}: roles.name is injected from the path and must be absent")
+        errors.append(f"{path}: roles.name is injected from the tag and must be absent")
     if "mcp" in role:
         errors.append(f"{path}: [roles.mcp] belongs in capability files")
     for field in ("system", "welcome"):
@@ -231,50 +250,22 @@ def validate_agent(path: Path, root: Path, errors: list[str]) -> None:
     if positions != sorted(positions, key=lambda item: item[1]):
         errors.append(f"{path}: system XML blocks are not in canonical order")
 
-    domain = path.parent.name
-    # The unrendered starter is generated as chief.toml, so --template treats its token as chief.
-    is_orchestrator = path.stem in (CHIEF_SPEC, STARTER_SPEC_TOKEN)
-    has_siblings = any(sibling != path for sibling in agent_files(path.parent))
     if SPECIALISTS_PATTERN.search(system):
-        errors.append(f"{path}: SPECIALISTS_REMOVED: '{{{{SPECIALISTS}}}}' is no longer used; tap matches a specialist from the task, so delete the placeholder")
+        errors.append(f"{path}: SPECIALISTS_REMOVED: '{{{{SPECIALISTS}}}}' is not expanded; delete the placeholder")
     if DOMAINS_PATTERN.search(system):
-        errors.append(
-            f"{path}: DOMAINS_REMOVED: '{{{{DOMAINS}}}}' no longer exists; the global assistant "
-            f"({GLOBAL_AGENT_TAG}) declares '# Uses: {USES_ALL}'"
-        )
+        errors.append(f"{path}: DOMAINS_REMOVED: '{{{{DOMAINS}}}}' is not a placeholder; name agents in a '# Uses:' header ('# Uses: {USES_ALL}' for every agent)")
     uses_entries = read_uses_header(raw)
     if USES_PATTERN.search(system):
-        errors.append(f"{path}: USES_PLACEHOLDER_REMOVED: '{{{{USES}}}}' is no longer used; the '# Uses:' header alone sets what the orchestrator's tasks may be matched to, so delete the placeholder")
-    if uses_entries is not None:
-        if not is_orchestrator:
-            errors.append(f"{path}: USES_MISPLACED: '# Uses:' header is only for a domain's orchestrator ('{CHIEF_SPEC}')")
-        else:
-            errors.extend(f"{path}: {problem}" for problem in check_uses_entries(uses_entries, domain, root))
-    if is_orchestrator and (has_siblings or uses_entries is not None) and not any(
-        isinstance(capability, str) and capability.rpartition("/")[2] == ORCHESTRATION_CAPABILITY
-        for capability in capabilities
-    ):
-        reason = "leads a domain with other agents" if has_siblings else "declares '# Uses:'"
-        errors.append(f"{path}: CHIEF_NO_ORCHESTRATION: '{CHIEF_SPEC}' {reason} and must declare the '{ORCHESTRATION_CAPABILITY}' capability")
-    if is_orchestrator:
-        local_tags = {f"{other.parent.name}:{other.stem}" for other in (root / "agents").glob("*/*.toml") if is_agent_file(other)}
-        prompt_text = f"{system}\n{role.get('welcome', '')}"
-        foreign = sorted(
-            found for found in set(AGENT_TAG.findall(prompt_text)) if found in local_tags and found.split(":")[0] != domain
-        )
-        if foreign:
-            errors.append(f"{path}: FOREIGN_DOMAIN_TAG: orchestrator names agents from other domains: {', '.join(foreign)}")
-
-
-def validate_domain_chief(domain_dir: Path, errors: list[str]) -> None:
-    # Inside a user tap every domain, including one extending a base-tap domain,
-    # needs its own chief once it has two or more agents.
-    agents = [path.name for path in agent_files(domain_dir)]
-    if len(agents) >= 2 and not {f"{CHIEF_SPEC}.toml", f"{STARTER_SPEC_TOKEN}.toml"} & set(agents):
-        errors.append(
-            f"{domain_dir}: DOMAIN_NO_CHIEF: a domain with {len(agents)} agents needs {CHIEF_SPEC}.toml "
-            f"as its orchestrator, found: {', '.join(agents)}"
-        )
+        errors.append(f"{path}: USES_PLACEHOLDER_REMOVED: '{{{{USES}}}}' is not expanded; the '# Uses:' header alone sets which agents tasks may be matched to, so delete the placeholder")
+    if uses_entries is not None and is_variant:
+        errors.append(f"{path}: VARIANT_HAS_USES: a variant has no '# Uses:' header; only the base agent '{namespace}' declares it")
+    elif uses_entries is not None:
+        errors.extend(f"{path}: {problem}" for problem in check_uses_entries(uses_entries, agent_name, root))
+        if not any(
+            isinstance(capability, str) and capability.rpartition("/")[2] == ORCHESTRATION_CAPABILITY
+            for capability in capabilities
+        ):
+            errors.append(f"{path}: USES_NO_ORCHESTRATION: an agent with a '# Uses:' header must declare the '{ORCHESTRATION_CAPABILITY}' capability")
 
 
 def validate_capability(cap_dir: Path, root: Path, errors: list[str]) -> None:
@@ -307,7 +298,19 @@ def validate_capability(cap_dir: Path, root: Path, errors: list[str]) -> None:
             errors.append(f"{default}: dependency '{dependency}' has no {document.relative_to(root)}")
 
 
-def validate_skill(path: Path, errors: list[str]) -> None:
+def validate_agent_dir(agent_dir: Path, root: Path, errors: list[str]) -> None:
+    # A namespace may hold variants without a base agent.
+    manifests = sorted(entry for entry in agent_dir.iterdir() if entry.is_file() and entry.suffix == AGENT_FILE_SUFFIX)
+    if not manifests:
+        errors.append(f"{agent_dir}: AGENT_NO_MANIFEST: agent directory has no {AGENT_MANIFEST} and no variant file")
+    for entry in sorted(agent_dir.iterdir()):
+        if entry not in manifests and entry.name != "skills":
+            errors.append(f"{entry}: AGENT_DIR_ENTRY: an agent directory holds only {AGENT_FILE_SUFFIX} agent files and skills/")
+    for manifest in manifests:
+        validate_agent(manifest, root, errors)
+
+
+def validate_skill(path: Path, root: Path, errors: list[str]) -> None:
     raw = path.read_text(encoding="utf-8")
     match = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", raw, re.DOTALL)
     if not match:
@@ -316,9 +319,9 @@ def validate_skill(path: Path, errors: list[str]) -> None:
     frontmatter, body = match.groups()
     fields = {}
     for line in frontmatter.splitlines():
-        field = re.match(r"^([a-zA-Z][a-zA-Z0-9_-]*):\s*(.*)$", line)
+        field = re.match(r"""^(['"]?)([a-zA-Z][a-zA-Z0-9_-]*)\1\s*:\s*(.*)$""", line)
         if field:
-            fields[field.group(1)] = field.group(2).strip().strip("\"'")
+            fields[field.group(2)] = field.group(3).strip().strip("\"'")
     for required in ("name", "title", "description"):
         if not fields.get(required):
             errors.append(f"{path}: frontmatter field '{required}' is required")
@@ -326,6 +329,37 @@ def validate_skill(path: Path, errors: list[str]) -> None:
         errors.append(f"{path}: frontmatter name must match directory '{path.parent.name}'")
     if "**" in body:
         errors.append(f"{path}: Markdown bold is not allowed in skill bodies")
+    relative = path.relative_to(root)
+    if "domains" in fields:
+        errors.append(f"{path}: OWNED_SKILL_HAS_DOMAINS: belongs to namespace '{relative.parts[1]}' by location; remove the domains line")
+
+
+def validate_workflow_skills(path: Path, skill_locations: dict[str, list[Path]], errors: list[str]) -> None:
+    data = parse_toml(path, errors)
+    if data is None:
+        return
+
+    def check_steps(steps):
+        if not isinstance(steps, list):
+            return
+        for step in steps:
+            if not isinstance(step, dict):
+                continue
+            role = step.get("role", "")
+            tag = AGENT_TAG.fullmatch(role) if isinstance(role, str) else None
+            names = step.get("skills", [])
+            if not isinstance(names, list) or not all(isinstance(name, str) for name in names):
+                errors.append(f"{path}: step {step.get('name')!r}: skills must be a list of names")
+                continue
+            for name in names:
+                owners = {p.parents[2].name for p in skill_locations.get(name, [])}
+                if not owners:
+                    errors.append(f"{path}: SKILL_NOT_FOUND: step {step.get('name')!r} skill {name!r} has no SKILL.md in agents/<agent>/skills/{name}/")
+                elif tag is None or tag.group(1) not in owners:
+                    errors.append(f"{path}: SKILL_OWNER_MISMATCH: step {step.get('name')!r} role {role!r} does not own skill {name!r}")
+            check_steps(step.get("run", []))
+
+    check_steps(data.get("steps", []))
 
 
 def validate_dep(path: Path, errors: list[str]) -> None:
@@ -348,9 +382,13 @@ def main() -> int:
     root = Path(args.root).resolve()
     errors: list[str] = []
 
-    for required in ("README.md", "AGENTS.md", "agents", "capabilities", "deps", "skills", "workflows"):
+    for required in ("README.md", "AGENTS.md", "agents", "capabilities", "deps", "workflows"):
         if not (root / required).exists():
             errors.append(f"{root / required}: required scaffold path is missing")
+
+    root_skills = root / "skills"
+    if root_skills.is_symlink() or (root_skills.exists() and (not root_skills.is_dir() or any(root_skills.iterdir()))):
+        errors.append(f"{root_skills}: ROOT_SKILLS_FORBIDDEN: remove root skills/ material; all skills belong under agents/<agent>/skills/")
 
     if not args.template:
         for path in root.rglob("*"):
@@ -364,22 +402,32 @@ def main() -> int:
                 if RENDER_TOKEN.search(raw):
                     errors.append(f"{path}: unresolved render token in contents")
 
-    for path in sorted(p for p in (root / "agents").glob("**/*.toml") if not p.is_symlink()):
-        validate_agent(path, root, errors)
     agents_dir = root / "agents"
-    for domain_dir in sorted(agents_dir.iterdir() if agents_dir.is_dir() else []):
-        if domain_dir.is_dir():
-            validate_domain_chief(domain_dir, errors)
+    for path in sorted(agents_dir.iterdir() if agents_dir.is_dir() else []):
+        if path.is_symlink():
+            errors.append(f"{path}: AGENT_SYMLINK: agents are regular files, not symlinks")
+        elif path.is_file() and path.suffix == ".toml":
+            errors.append(f"{path}: AGENT_FLAT_FILE: flat manifest; move it to agents/{path.stem}/{AGENT_MANIFEST}")
+        elif path.is_file():
+            errors.append(f"{path}: AGENT_STRAY_FILE: agents are directories agents/<name>/")
+        else:
+            validate_agent_dir(path, root, errors)
     for cap_dir in sorted((root / "capabilities").iterdir() if (root / "capabilities").is_dir() else []):
         if cap_dir.is_dir():
             validate_capability(cap_dir, root, errors)
-    for path in sorted((root / "skills").glob("*/SKILL.md")):
-        validate_skill(path, errors)
+    skill_files = sorted(root.glob("agents/*/skills/*/SKILL.md"))
+    skill_locations: dict[str, list[Path]] = {}
+    for path in skill_files:
+        validate_skill(path, root, errors)
+        skill_locations.setdefault(path.parent.name, []).append(path)
+    for name, locations in sorted(skill_locations.items()):
+        if len(locations) > 1:
+            errors.append(f"{name}: SKILL_NAME_DUPLICATE: exists in {len(locations)} places; skills are addressed by bare name, so it must exist once")
     for path in sorted((root / "deps").glob("*/*.sh")):
         if path.parent.name != "lib":
             validate_dep(path, errors)
     for path in sorted((root / "workflows").glob("*.toml")):
-        parse_toml(path, errors)
+        validate_workflow_skills(path, skill_locations, errors)
 
     if errors:
         for error in errors:

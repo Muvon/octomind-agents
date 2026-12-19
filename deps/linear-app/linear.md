@@ -10,11 +10,11 @@ Linear project management MCP server. Find, create, and update issues, projects,
 
 ## Authentication
 
-Linear platform authentication (via SSE connection)
+The pinned stdio provider authenticates with a Linear API key.
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| — | — | No environment variables required |
+| `LINEAR_API_KEY` | Yes | Linear API key |
 
 ## Available Tools
 
@@ -28,18 +28,15 @@ Linear platform authentication (via SSE connection)
 
 ## Configuration Example
 
+Select the hosted provider in your Octomind config and sign in with browser OAuth:
+
 ```toml
-[[mcp.servers]]
-name = "linear"
-type = "stdio"
-command = "npx"
-args = ["-y", "Remote SSE: https://mcp.linear.app/sse"]
-timeout_seconds = 60
-tools = []
+[capabilities]
+task-management = "linear-oauth"
 ```
 
-**Notes:** Remote server — no local installation. Uses mcp-remote for client access.
+The default `linear` provider keeps the pinned stdio server, `LINEAR_API_KEY`, and comment tools. The hosted provider does not expose comments and uses `save_issue` instead of `create_issue` or `update_issue`.
 
 ## Links
 
-- [Homepage](https://linear.app/changelog/2025-05-01-mcp)
+- [Homepage](https://linear.app/docs/mcp.md)

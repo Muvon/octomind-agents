@@ -1,0 +1,20 @@
+# capabilities/webfetch/besydr.toml
+# Capability: webfetch
+# Provider: besydr fetch tool
+# Title: Web Fetch (besydr)
+# Description: Read URLs and local files (.html, .txt, .md, .pdf, .docx) with the besydr web fetch tool; a query or regex pattern returns only the matching parts.
+
+[deps]
+require = ["muvon/besydr"]
+
+[roles.mcp]
+server_refs = ["besydr"]
+allowed_tools = ["besydr:fetch"]
+
+[[mcp.servers]]
+name = "besydr"
+type = "stdio"
+command = "besydr"
+args = ["mcp"]
+timeout_seconds = 300
+tools = []

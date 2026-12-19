@@ -6,8 +6,8 @@
 # https://github.com/griffinwork40/smartlead-mcp
 # Env: SMARTLEAD_API_KEY — Smartlead API key (app.smartlead.ai → Settings → Integrations);
 # the server reads it from the SMARTLEAD_API_KEY environment variable.
-# Community server on purpose: Smartlead's hosted MCP is SSE-only and takes the API key as a
-# URL query parameter, where proxies and logs record it; there is no official npm package.
+# This community server preserves the existing tool names. Smartlead's official hosted
+# MCP uses a different tool catalog: https://api.smartlead.ai/mcp/overview.
 # allowed_tools exposes only the list_*/get_* reads; campaign create/status, lead, unsubscribe,
 # and warmup-settings tools stay hidden.
 # Alternative to Instantly — swap with: ln -sf smartlead.toml capabilities/email-sequencer/default.toml

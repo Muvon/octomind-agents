@@ -5,7 +5,7 @@ description: "<What this skill does and when it should activate.>"
 license: MIT
 compatibility: "<Required tools, operating systems, or network access.>"
 # capabilities: core
-# domains: developer
+# Location: agents/<ns>/skills/<name>/SKILL.md. Omit domains; the directory binds the skill.
 # rules:
 #   - file(Cargo.toml) content(<keyword>)
 #   - content(<keyword>)
@@ -40,4 +40,4 @@ Show at least one concrete bad-to-good transformation for non-trivial rules.
 
 ## Composition / References
 
-- Link authoritative specifications and same-domain companion skills.
+- Point to supporting material when needed. Describe the decision itself; Octomind matches skills to user intent, not to names listed in prompt prose.

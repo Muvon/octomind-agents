@@ -29,14 +29,6 @@ if pandoc_ok; then
   exit 0
 fi
 
-sha256_of() {
-  if pkg_check sha256sum; then
-    sha256sum "$1" | cut -d' ' -f1
-  else
-    shasum -a 256 "$1" | cut -d' ' -f1
-  fi
-}
-
 install_release() {
   local arch sha tmp
   if [[ $IS_ARM64 == "1" ]]; then
@@ -66,7 +58,7 @@ install_windows() {
   curl -fsSL --retry 3 -o "$tmp/pandoc.zip" \
     "https://github.com/jgm/pandoc/releases/download/${VERSION}/pandoc-${VERSION}-windows-x86_64.zip"
   [[ "$(sha256_of "$tmp/pandoc.zip")" == "$SHA_WINDOWS" ]] || die "pandoc download failed its checksum"
-  unzip -qo "$tmp/pandoc.zip" -d "$tmp"
+  extract_zip "$tmp/pandoc.zip" "$tmp"
   mkdir -p "$HOME/.local/bin"
   cp "$tmp/pandoc-${VERSION}/pandoc.exe" "$HOME/.local/bin/pandoc.exe"
   rm -rf "$tmp"
@@ -83,7 +75,7 @@ case "$OS" in
         brew install pandoc
       fi
     else
-      die "brew not found. Install Homebrew (https://brew.sh) or pandoc from https://pandoc.org/installing.html"
+      user_install pandoc pandoc -- pandoc
     fi
     ;;
   linux)

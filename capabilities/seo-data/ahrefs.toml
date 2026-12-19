@@ -2,12 +2,11 @@
 # Capability: seo-data
 # Provider: ahrefs
 # Title: Ahrefs MCP: Keywords, Backlinks and Domain Rating
-# Description: Research keywords, backlinks, competitors, and Ahrefs Domain Rating through hosted MCP. Requires AHREFS_MCP_TOKEN and eligible API access.
-# https://docs.ahrefs.com/mcp/docs/manus.md
-# Env: AHREFS_MCP_TOKEN — generate an MCP-scoped key in Ahrefs account settings.
+# Description: Research keywords, backlinks, competitors, and Ahrefs Domain Rating through hosted MCP with OAuth. Requires an eligible Ahrefs plan.
+# https://docs.ahrefs.com/mcp/docs/introduction.md
 # Use the native MCP transport only; custom API bridges are not permitted by Ahrefs.
-# Check client eligibility with Ahrefs; authenticated access is not verified by offline lint.
-# API calls consume plan units; confirm scope/budget before requests.
+# Confirm client eligibility with Ahrefs before use; API calls consume plan units.
+# To keep existing header authentication, set seo-data = "ahrefs-key" in [capabilities].
 
 [roles.mcp]
 server_refs = ["ahrefs"]
@@ -17,6 +16,5 @@ allowed_tools = ["ahrefs:*"]
 name = "ahrefs"
 type = "http"
 url = "https://api.ahrefs.com/mcp/mcp"
-headers = { Authorization = "Bearer {{ENV:AHREFS_MCP_TOKEN}}" }
 timeout_seconds = 120
 tools = []

@@ -1,0 +1,9 @@
+triggers = [
+	"create a draft in my Product Hunt account",
+	"update my existing Product Hunt launch draft",
+	"submit my approved launch on Product Hunt",
+	"schedule my Product Hunt launch for this date",
+	"change the tagline in my Product Hunt draft",
+]
+
+domains = ["founder"]

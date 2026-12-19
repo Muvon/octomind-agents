@@ -6,8 +6,9 @@ description = "<What the workflow accomplishes and how its steps cooperate.>"
 
 [[steps]]
 name = "work"
-role = "<domain>:<spec>"
+role = "<name>"
 session = "fresh"
+# readonly = true   # optional: the step's agent gets read-only tools only (no shell, no file writes, cannot delegate)
 prompt = """
 Complete the following request and return only the requested deliverable.
 

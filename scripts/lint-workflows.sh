@@ -4,8 +4,8 @@
 #   1. Valid TOML; `name` matches the file stem; description 20–400 chars
 #   2. Comment metadata: # Title: (5–60 chars)
 #   3. Step names unique across steps and sub-steps; none named `input`
-#   4. Every sequential step / sub-step has a prompt and a public role tag
-#      (category:variant) that resolves to agents/<domain>/<spec>.toml
+#   4. Every sequential step / sub-step has a prompt and a role: the name of a
+#      base agent that exists as agents/<name>/default.toml
 #   5. Every {{var}} is `input`, a step name, or an uppercase placeholder
 #   6. exit_when / condition / edge `when` set exactly one of contains|matches,
 #      and every `matches` regex compiles
@@ -13,7 +13,9 @@
 #   8. Graph mode (entry / [[edges]]) sets max_transitions
 #   9. max_cost, when set, is a positive number
 #  10. Listed in workflows/README.md; the root README workflow count is current
-#  11. `octomind workflow <file> --dry-run` passes (skipped when octomind is not installed)
+#  11. `readonly`, when set on a step, is true or false
+#  12. Every preloaded skill is owned by the step role
+#  13. `octomind workflow <file> --dry-run` passes (skipped when octomind is not installed)
 #
 # Usage:
 #   scripts/lint-workflows.sh                         # lint all workflows

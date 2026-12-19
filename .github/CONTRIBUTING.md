@@ -6,62 +6,55 @@ Thanks for contributing! This repo is the community registry of agent manifests 
 
 ## What is a manifest?
 
-A manifest is a single TOML file at `agents/<domain>/<spec>.toml`. When a user runs:
+A manifest is a TOML file at `agents/<name>/default.toml`. The agent's own skills sit beside it under `agents/<name>/skills/`. When a user runs:
 
 ```bash
-octomind run doctor:blood
+octomind run doctor
 ```
 
-Octomind fetches `agents/doctor/blood.toml` from this repo and merges it into their config — no installation, no global state.
+Octomind fetches `agents/doctor/default.toml` from this repo and merges it into their config — no installation, no global state.
 
 ---
 
 ## Adding a new agent
 
-### 1. Pick a tag
+### 1. Decide: skill, variant or agent
 
-Follow the naming convention: `domain:spec` or `domain:spec-sub-spec`.
+The tap has one agent per field of work, for example `developer`, `devops`, `analyst`, `security-analyst`. Each agent has a namespace, the directory `agents/<ns>/`; its base agent is `agents/<ns>/default.toml` with the tag `<ns>`. The name is lowercase letters, digits and hyphens. Skills are the default for anything smaller than a field: this tap has 34 base agents and no variants.
 
-| Domain | Use for |
-|--------|---------|
-| `developer` | Language-specific coding assistants |
-| `devops` | Infrastructure, CI/CD, containers, cloud |
-| `data` | Data engineering, ML, analytics |
-| `security` | Security review, pen-testing, auditing |
-| `docs` | Documentation, technical writing |
-| `review` | Code review, PR analysis |
+- A specialty of an existing field (a procedure, a format, a jurisdiction, a platform; for example blood test interpretation for `doctor`) is a skill. Put it at `agents/<ns>/skills/<name>/SKILL.md` under the namespace that owns the work; omit `domains:`. If another field needs the result, ask the specialist.
+- A new field of work, with its own deliverables, is a new base agent.
+- A variant (`agents/<ns>/<variant>.toml`, tag `<ns>:<variant>`) is the exception. Octomind supports it and this tap's lint rejects it (`AGENT_VARIANT`), so it belongs in a private tap. It is warranted only when a skill cannot do the job: the agent needs its own system prompt and identity, its own capability set (fewer or different tools), its own model, or its own safety rules. Extra instructions, or extra tools on top of the base agent, are a skill; `capabilities:` in its frontmatter brings tools.
 
-New domains are welcome — be consistent and descriptive.
+The full statement is in [ARCHITECTURE.md](../ARCHITECTURE.md#namespaces-base-agents-variants-and-skills).
 
-### 2. Create the file
+### 2. Create the manifest
 
 ```
-agents/<domain>/<spec>.toml
+agents/<name>/default.toml
 ```
 
-Use this template:
+Start from `templates/agent.toml`. The minimum:
 
 ```toml
-# agents/<domain>/<spec>.toml
-# Agent: <domain>:<spec>
-# Description: One-line description of what this agent does.
+# agents/<name>/default.toml
+# Agent: <name>
+# Title: Short agent title
+# Description: What this agent does, in 120–155 characters.
+
+capabilities = ["core"]
 
 [[roles]]
-# name is NOT set here — Octomind injects it automatically from the tag at runtime.
+# name is NOT set here — Octomind injects it from the tag at runtime.
+welcome = "<Short greeting>. Working in {{CWD}}"
 system = """
+<identity>
 <Your system prompt here.>
-
-Working directory: {{CWD}}
+</identity>
 """
-welcome = "<Emoji> <Short greeting>. Working in {{CWD}}"
-temperature = 0.3
-top_p = 0.9
-top_k = 0
-
-[roles.mcp]
-server_refs = ["core", "octofs", "agent"]
-allowed_tools = ["core:*", "octofs:*", "agent_*"]
 ```
+
+Name capabilities only. Tool wiring (`[deps]`, `[roles.mcp]`, `[[mcp.servers]]`) lives in the capability's provider file, never in a manifest.
 
 ### 3. Test locally
 
@@ -70,7 +63,7 @@ allowed_tools = ["core:*", "octofs:*", "agent_*"]
 octomind tap muvon/tap /path/to/octomind-tap
 
 # Run your agent
-octomind run <domain>:<spec>
+octomind run <name>
 
 # Remove the local override when done
 octomind untap muvon/tap
@@ -89,7 +82,7 @@ This runs the manifest linter automatically before every commit.
 
 Include a short description of:
 - What the agent does
-- Which tools/MCP servers it uses
+- Which capabilities it declares
 - Any model override and why
 
 ---
@@ -98,12 +91,11 @@ Include a short description of:
 
 - **No `name` field** — it is injected from the tag at runtime. Never set it.
 - **One `[[roles]]` entry per file** — no multi-role manifests.
-- **File path must match the tag** — `developer:rust` → `agents/developer/rust.toml`.
-- **Sub-specs use hyphens** — `developer:rust-nightly` → `agents/developer/rust-nightly.toml`.
-- **Required fields**: `system`, `welcome`, `temperature`, `top_p`, `top_k`.
-- **Use `{{INPUT:KEY}}` for secrets** — never hardcode tokens or credentials.
-- **Use `{{CWD}}` over hardcoded paths** — manifests run on any machine.
-- **Docker for zero-install tooling** — wrap language servers or CLIs in a Docker MCP server.
+- **File path is `agents/<name>/default.toml`** — no symlinks and no other files directly under `agents/`; the agent directory holds only `default.toml` and `skills/`; the `# Agent:` header equals the directory name.
+- **Required fields**: top-level `capabilities`, and in the role `system` and `welcome`. Do not set `temperature`, `top_p` or `top_k`: they are deprecated and Octomind ignores them.
+- **No tool wiring** — no `[deps]`, `[roles.mcp]` or `[[mcp.servers]]` in a manifest.
+- **Use `{{INPUT:KEY}}` for secrets** in capability files — never hardcode tokens or credentials.
+- **Use `{{CWD}}` in `welcome` only** — it breaks prompt caching inside `system`.
 
 ---
 
@@ -124,17 +116,17 @@ Include a short description of:
 
 | `server_refs` | Tools provided |
 |---------------|----------------|
-| `core` | `plan` |
+| `core` | `recall` |
 | `octofs` | `view`, `text_editor`, `batch_edit`, `extract_lines`, `shell`, `workdir` |
-| `agent` | `agent_*` (delegate to configured layers) |
+| `orchestration` | `tap` for delegation and session variants, `schedule`, `monitor` |
 | `octocode` | `semantic_search`, `remember`, `memorize`, `view_signatures`, `graphrag` and more |
 
 ---
 
 ## PR checklist
 
-- [ ] File is at `agents/<domain>/<spec>.toml`
+- [ ] File is at `agents/<name>/default.toml`
 - [ ] No `name` field in `[[roles]]`
-- [ ] All required fields present: `system`, `welcome`, `temperature`, `top_p`, `top_k`
-- [ ] Tested locally with `octomind run <domain>:<spec>`
+- [ ] Required fields present: `capabilities`, `system`, `welcome`; no `temperature`, `top_p`, `top_k`
+- [ ] Tested locally with `octomind run <name>`
 - [ ] `pre-commit run --all-files` passes

@@ -5,7 +5,6 @@
 
 triggers = [
 	"add an mcp server",
-	"register a new agent at runtime",
 	"enable a capability",
 	"list active skills",
 	"reload the mcp server config",

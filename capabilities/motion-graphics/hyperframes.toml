@@ -1,0 +1,9 @@
+# capabilities/motion-graphics/hyperframes.toml
+# Capability: motion-graphics
+# Provider: HyperFrames — HTML and CSS compositions rendered frame by frame (`npx hyperframes@0.10.1 render`) through the shell tool
+# Title: Motion Graphics
+# Description: Stat reveals, animated charts, logo stings and lower thirds written as HTML and rendered to MP4, WebM, GIF or transparent video with HyperFrames.
+# Provides tools: (none — `npx hyperframes@0.10.1` via shell)
+
+[deps]
+require = ["heygen/hyperframes", "ffmpeg/ffmpeg"]

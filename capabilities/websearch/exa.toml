@@ -1,12 +1,10 @@
 # capabilities/websearch/exa.toml
 # Capability: websearch
-# Provider: Exa — AI-powered semantic web search
+# Provider: Web Search (Exa) — official hosted MCP
 # Title: Web Search (Exa)
-# Description: Semantic web search via the Exa API (web_search_exa tool).
-# Provides tools: web_search_exa, research_exa
-
-[deps]
-require = ["exa-labs/exa"]
+# Description: Search the web semantically with Exa's hosted MCP server and sign in with Exa OAuth to use your account.
+# https://exa.ai/blog/best-web-search-mcp-servers
+# Auth: Browser OAuth; no API key or local server required.
 
 [roles.mcp]
 server_refs = ["exa"]
@@ -14,9 +12,7 @@ allowed_tools = ["web_search_exa"]
 
 [[mcp.servers]]
 name = "exa"
-type = "stdio"
-command = "npx"
-args = ["-y", "exa-mcp-server@3.4.2"]
+type = "http"
+url = "https://mcp.exa.ai/mcp?login"
 timeout_seconds = 60
-env = { EXA_API_KEY = "{{ENV:EXA_API_KEY}}" }
 tools = []

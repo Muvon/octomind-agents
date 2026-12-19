@@ -19,8 +19,9 @@ max_cost = 3.0
 # ── 1. Extract — structure the untrusted report ──────────────────────────────
 [[steps]]
 name    = "extract"
-role    = "developer:general"
+role    = "developer"
 session = "fresh"
+readonly = true
 prompt  = """
 <issue>
 {{input}}
@@ -49,7 +50,7 @@ Output only these fields — no preamble, no commentary.
 # ── 2. Locate — confirm or refute against the repository ─────────────────────
 [[steps]]
 name    = "locate"
-role    = "developer:general"
+role    = "developer"
 session = "fresh"
 retries = 1
 prompt  = """
@@ -89,7 +90,7 @@ End with exactly one line: `STATUS: CONFIRMED`, `STATUS: NEEDS_INFO`, or
 # ── 3. Verify — independent check of every anchor and the status ─────────────
 [[steps]]
 name    = "verify"
-role    = "developer:general"
+role    = "developer"
 session = "fresh"
 prompt  = """
 You are an independent verifier in a fresh session. You did not write the finding
@@ -127,8 +128,9 @@ on_no_match = ["unconfirmed"]
 
   [[steps.run]]
   name    = "confirmed"
-  role    = "developer:general"
+  role    = "developer"
   session = "fresh"
+  readonly = true
   prompt  = """
 <extracted>
 {{extract}}
@@ -156,8 +158,9 @@ Output only the card — no preamble, no commentary.
 
   [[steps.run]]
   name    = "unconfirmed"
-  role    = "developer:general"
+  role    = "developer"
   session = "fresh"
+  readonly = true
   prompt  = """
 <extracted>
 {{extract}}
@@ -185,8 +188,10 @@ Output only the card — no preamble, no commentary.
 # ── 5. Reply — maintainer draft, never posted ────────────────────────────────
 [[steps]]
 name    = "reply"
-role    = "content:reply"
+role    = "writer"
+skills  = ["content-reply"]
 session = "fresh"
+readonly = true
 prompt  = """
 <issue>
 {{input}}

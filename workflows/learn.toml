@@ -1,7 +1,7 @@
 # Title: Learn: Project Knowledge Base Bootstrap
 #
 # Public workflow: ground project memory from the codebase, promote the durable
-# facts into the .box/ knowledge base (octobrain-indexed, readable by every
+# facts into the .box/ knowledge base (searchable by every
 # agent), then audit ⇄ fix until every note survives verification against the
 # real repository. Operates on the current directory. Public roles only.
 
@@ -10,7 +10,8 @@ description = "Builds a project knowledge base: grounds memory from the codebase
 # ── 1. Ground — codebase → memory ────────────────────────────────────────────
 [[steps]]
 name    = "ground"
-role    = "developer:learn"
+role    = "developer"
+skills  = ["developer-memory-curation"]
 session = "fresh"
 retries = 1
 prompt  = """
@@ -36,7 +37,8 @@ exit_when      = { output = "audit", matches = '(?m)^KB-AUDIT: PASS' }
 
   [[steps.run]]
   name    = "promote"
-  role    = "assistant:knowledge"
+  role    = "assistant"
+  skills  = ["assistant-knowledge-base"]
   session = "continue"
   retries = 1
   prompt  = """
@@ -59,8 +61,9 @@ End by listing every note in the box: `path — one-line claim`.
 
   [[steps.run]]
   name    = "audit"
-  role    = "developer:general"
+  role    = "developer"
   session = "fresh"
+  readonly = true
   prompt  = """
 Independently audit the knowledge base in `.box/` against the real repository.
 You trust nothing the curator wrote — verify.
@@ -92,8 +95,10 @@ on_no_match = ["stalled"]
 
   [[steps.run]]
   name    = "summary"
-  role    = "assistant:knowledge"
+  role    = "assistant"
+  skills  = ["assistant-knowledge-base"]
   session = "fresh"
+  readonly = true
   prompt  = """
 The knowledge base passed its audit. Report the final state briefly: the box
 map (each note path with its one-line claim), what was promoted from memory
@@ -103,8 +108,10 @@ searchable by every agent with the knowledge capability — say so in one line.
 
   [[steps.run]]
   name    = "stalled"
-  role    = "developer:brief"
+  role    = "developer"
+  skills  = ["developer-diff-briefing"]
   session = "fresh"
+  readonly = true
   prompt  = """
 The knowledge-base audit loop ended WITHOUT a pass — do not present this as
 success. Report for a human decision: what the box currently contains, and

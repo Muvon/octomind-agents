@@ -1,0 +1,9 @@
+triggers = [
+	"find recent developer tool launches on DevHunt",
+	"compare CLI competitors listed on DevHunt",
+	"look up this tool on DevHunt",
+	"which developer tools topped DevHunt this week",
+	"research DevHunt alternatives to our SDK",
+]
+
+domains = ["founder", "marketer"]

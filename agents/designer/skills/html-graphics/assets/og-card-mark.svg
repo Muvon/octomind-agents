@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Corvid placeholder mark">
+  <!-- Original placeholder mark drawn for this skill; Apache-2.0. Replace with the brand's square SVG. -->
+  <rect width="64" height="64" rx="16" fill="#101821"/>
+  <path d="M17 21.5h21" stroke="#f3b45e" stroke-width="6" stroke-linecap="round"/>
+  <path d="M17 32h25" stroke="#f3b45e" stroke-width="6" stroke-linecap="round" opacity=".72"/>
+  <circle cx="48" cy="32" r="4.5" fill="#f3b45e"/>
+  <path d="M17 42.5h13" stroke="#f3b45e" stroke-width="6" stroke-linecap="round" opacity=".45"/>
+</svg>

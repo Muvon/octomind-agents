@@ -22,14 +22,6 @@ if pkg_check typst; then
   exit 0
 fi
 
-sha256_of() {
-  if pkg_check sha256sum; then
-    sha256sum "$1" | cut -d' ' -f1
-  else
-    shasum -a 256 "$1" | cut -d' ' -f1
-  fi
-}
-
 install_release() {
   local triple sha tmp
   if [[ $IS_ARM64 == "1" ]]; then
@@ -42,16 +34,16 @@ install_release() {
     die "No typst build for $ARCH. Install typst manually: https://github.com/typst/typst#installation"
   fi
   pkg_check curl || die "curl not found. Install curl first, then re-run."
-  if ! pkg_check xz; then
+  if ! pkg_check xz && is_root; then
     case "$PKG_MANAGER" in
-      apt) apt_install xz-utils ;;
-      dnf) dnf_install xz ;;
+      apt) as_root apt-get install -y xz-utils ;;
+      dnf) as_root dnf install -y xz ;;
       pacman) as_root pacman -S --noconfirm xz ;;
       zypper) as_root zypper --non-interactive install xz ;;
       apk) as_root apk add --no-cache xz ;;
     esac
   fi
-  pkg_check xz || die "xz not found; install xz-utils to unpack typst"
+  pkg_check xz || user_install xz xz -- xz
   tmp="$(mktemp -d)"
   curl -fsSL --retry 3 -o "$tmp/typst.tar.xz" \
     "https://github.com/typst/typst/releases/download/v${VERSION}/typst-${triple}.tar.xz"
@@ -76,7 +68,7 @@ install_windows() {
   curl -fsSL --retry 3 -o "$tmp/typst.zip" \
     "https://github.com/typst/typst/releases/download/v${VERSION}/typst-${triple}.zip"
   [[ "$(sha256_of "$tmp/typst.zip")" == "$sha" ]] || die "typst download failed its checksum"
-  unzip -qo "$tmp/typst.zip" -d "$tmp"
+  extract_zip "$tmp/typst.zip" "$tmp"
   mkdir -p "$HOME/.local/bin"
   cp "$tmp/typst-${triple}/typst.exe" "$HOME/.local/bin/typst.exe"
   rm -rf "$tmp"
@@ -89,7 +81,7 @@ case "$OS" in
     if pkg_check brew; then
       brew install typst
     else
-      die "brew not found. Install Homebrew (https://brew.sh) or typst from https://github.com/typst/typst/releases"
+      user_install typst typst -- typst
     fi
     ;;
   linux)

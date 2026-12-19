@@ -12,7 +12,7 @@ source "$DEPS_LIB/platform.sh"
 
 # The CLI is the document-export skill's bundled script; linking it onto PATH makes
 # it callable whether or not the skill is active in the session.
-SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../skills/document-export/scripts" && pwd)/doc_export.py"
+SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../agents/writer/skills/document-export/scripts" && pwd)/doc_export.py"
 BIN_DIR="${HOME}/.local/bin"
 LINK="${BIN_DIR}/doc-export"
 
@@ -28,24 +28,7 @@ if [[ -d $LINK ]]; then
   die "$LINK is a directory, not a link — remove it or rename it, then run again"
 fi
 
-if ! pkg_check python3; then
-  info "python3 not found — installing..."
-  case "$OS" in
-    macos)
-      if pkg_check brew; then
-        brew install python
-      else
-        die "brew not found. Install Homebrew first: https://brew.sh"
-      fi
-      ;;
-    linux)
-      pkg_install python3
-      ;;
-    *)
-      die "Install Python 3.9+ manually: https://www.python.org/downloads/"
-      ;;
-  esac
-fi
+ensure_python3
 
 # The script ships executable; chmod only if a checkout lost the bit (read-only mounts fail on chmod).
 [[ -x $SCRIPT ]] || chmod +x "$SCRIPT"

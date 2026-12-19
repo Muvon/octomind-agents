@@ -1,0 +1,9 @@
+triggers = [
+	"compare similar launches on Product Hunt",
+	"find our competitors on Product Hunt",
+	"research the Product Hunt leaderboard for last week",
+	"read comments on a Product Hunt launch",
+	"find Product Hunt alternatives to this product",
+]
+
+domains = ["founder", "marketer"]

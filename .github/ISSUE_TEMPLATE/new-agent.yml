@@ -1,14 +1,14 @@
 name: Request a new agent
 description: Suggest a new agent manifest for the registry.
-title: "[agent] <domain>:<spec> — <short description>"
+title: "[agent] <name> — <short description>"
 labels: ["new-agent"]
 body:
   - type: input
     id: tag
     attributes:
-      label: Tag
-      description: "The tag for the agent in `domain:spec` format."
-      placeholder: "developer:zig"
+      label: Agent name
+      description: "The name of the agent: lowercase letters, digits and hyphens. It is the directory name `agents/<name>/` and the tag of its base agent `agents/<name>/default.toml`."
+      placeholder: "zig"
     validations:
       required: true
 
@@ -56,5 +56,5 @@ body:
       options:
         - label: I searched existing agents and this doesn't already exist.
           required: true
-        - label: The tag follows the `domain:spec` naming convention.
+        - label: The name is lowercase letters, digits and hyphens, and the agent covers a field of work rather than one specialty of an existing agent.
           required: true

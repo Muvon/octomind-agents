@@ -12,7 +12,7 @@ source "$DEPS_LIB/platform.sh"
 
 # The renderer is the video-captions skill's bundled script; linking it onto
 # PATH makes it callable whether or not the skill is active in the session.
-SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../skills/video-captions/scripts" && pwd)/captions.py"
+SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../agents/producer/skills/video-captions/scripts" && pwd)/captions.py"
 BIN_DIR="${HOME}/.local/bin"
 LINK="${BIN_DIR}/video-captions"
 
@@ -23,24 +23,7 @@ fi
 
 [[ -f $SCRIPT ]] || die "Caption script not found: $SCRIPT"
 
-if ! pkg_check python3; then
-  info "python3 not found — installing..."
-  case "$OS" in
-    macos)
-      if pkg_check brew; then
-        brew install python
-      else
-        die "brew not found. Install Homebrew first: https://brew.sh"
-      fi
-      ;;
-    linux)
-      pkg_install python3
-      ;;
-    *)
-      die "Install Python 3.9+ manually: https://www.python.org/downloads/"
-      ;;
-  esac
-fi
+ensure_python3
 
 # The script ships executable; chmod only if a checkout lost the bit (read-only mounts fail on chmod).
 [[ -x $SCRIPT ]] || chmod +x "$SCRIPT"

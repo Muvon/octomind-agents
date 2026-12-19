@@ -1,0 +1,20 @@
+# capabilities/memory-write/besydr.toml
+# Capability: memory-write
+# Provider: besydr memory tool
+# Title: Memory (Write)
+# Description: Store notes and delete stored ones with the besydr memory tool. It is one tool, so it also grants search and show; read and write are not split.
+
+[deps]
+require = ["muvon/besydr"]
+
+[roles.mcp]
+server_refs = ["besydr"]
+allowed_tools = ["besydr:memory"]
+
+[[mcp.servers]]
+name = "besydr"
+type = "stdio"
+command = "besydr"
+args = ["mcp"]
+timeout_seconds = 300
+tools = []

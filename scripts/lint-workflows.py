@@ -1,5 +1,7 @@
 import sys, pathlib, re
 
+import tap_paths
+
 try:
     import tomllib
 except ImportError:
@@ -81,7 +83,8 @@ for n in all_names:
         errors.append(f"DUPLICATE_STEP: {n!r} is used more than once")
     seen.add(n)
 
-role_re = re.compile(r"^[a-z0-9-]+:[a-z0-9-]+$")
+
+role_re = re.compile(r"^[a-z][a-z0-9-]*$")
 for s in leaves:
     sname = s.get("name")
     if not s.get("prompt"):
@@ -90,14 +93,23 @@ for s in leaves:
     role = s.get("role")
     if not role:
         errors.append(f"MISSING_ROLE: step {sname!r}")
-    elif not role_re.match(role):
-        errors.append(f"ROLE_FORMAT: step {sname!r} role {role!r} must be a public category:variant tag")
+    elif ":" in role or not role_re.match(role):
+        errors.append(f"ROLE_FORMAT: step {sname!r} role {role!r} must be a base agent name such as 'seo' (this tap has no variants)")
     else:
-        domain, spec = role.split(":")
-        agent_file = repo_root / "agents" / domain / f"{spec}.toml"
-        # A symlink is an alias for a renamed agent; workflows must name the real one.
+        agent_file = repo_root / "agents" / role / tap_paths.AGENT_MANIFEST
         if not agent_file.is_file() or agent_file.is_symlink():
-            errors.append(f"ROLE_NOT_FOUND: step {sname!r} role {role!r} has no agents/{domain}/{spec}.toml")
+            errors.append(f"ROLE_NOT_FOUND: step {sname!r} role {role!r} has no agents/{role}/{tap_paths.AGENT_MANIFEST}")
+    if "readonly" in s and not isinstance(s["readonly"], bool):
+        errors.append(f"READONLY_INVALID: step {sname!r} readonly must be true or false, got {s['readonly']!r}")
+    for skill in s.get("skills") or []:
+        skill_dir = next((d for d in tap_paths.find_skill_dirs(repo_root, skill) if (d / "SKILL.md").is_file()), None)
+        if skill_dir is None:
+            errors.append(f"SKILL_NOT_FOUND: step {sname!r} skill {skill!r} has no SKILL.md in agents/<agent>/skills/{skill}/")
+        elif owner := tap_paths.skill_owner(repo_root, skill_dir):
+            if role and role != owner:
+                errors.append(f"SKILL_OWNER_MISMATCH: step {sname!r} role {role!r} does not own skill {skill!r}; use role {owner!r}")
+        else:
+            errors.append(f"SKILL_NOT_FOUND: step {sname!r} skill {skill!r} is outside the owned skill layout")
 
 placeholder_re = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_-]*)(?::[^}]*)?\s*\}\}")
 for s in leaves:

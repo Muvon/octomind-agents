@@ -27,6 +27,8 @@ case "$OS" in
     fi
     ;;
   linux)
+    # The Docker daemon is a system service: there is no per-user install here.
+    can_root || die "Docker needs root to install and sudo would ask for a password. Install it yourself: https://docs.docker.com/engine/install/"
     case "$PKG_MANAGER" in
       apt)
         # Add Docker's official GPG key and repo

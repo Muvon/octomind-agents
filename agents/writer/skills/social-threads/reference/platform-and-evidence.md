@@ -1,0 +1,14 @@
+## Route-specific checks
+
+| Route | What to inspect |
+|---|---|
+| App composer | Fit the root within its own counter. A long text attachment is a distinct feature, not a reason to replace searchable, selectable text with screenshots. Put enough context in the root to understand why to open it. Sources: Meta, Introducing Threads: A New Way to Share With Text; Meta, Attach Text to Your Threads Posts and Share Longer Perspectives. |
+| Publishing integration | In the Threads posts API, ordinary text is limited to 500 characters and a post may include at most five unique links. Only one topic tag is supported; the explicit topic parameter takes 1–50 characters and excludes periods and ampersands. Distinguish these from profile links or attachment limits. Check the current media specifications for the chosen post type. Source: Meta for Developers, Threads posts, Limitations and Topic tags, links, and GIFs. |
+| Topic, replies and quotes | Check the topic selection and who may reply or quote. If reply approval is enabled, assign someone to review pending replies; do not call an unapproved reply a deletion or infer a moderation penalty. Source: Meta, New Threads Features for a More Personalized Experience That You Control. |
+| Fediverse or messaging | Confirm the account’s actual sharing and inbox settings. Fediverse sharing and a dedicated fediverse feed are distinct from native DMs. House privacy check: do not invite personal information into a public reply or promise that every account can initiate a DM. Sources: Meta, It’s Now Easier to See More Fediverse Content on Threads; Meta, Introducing Messaging and Highlighted Perspectives on Threads. |
+
+## Measurement and campaign handoff
+
+Threads Insights separates views, interactions (likes, replies, quotes and reposts), follower information and discovery sources. Those are distinct observations; a quote is not necessarily approval, and a view does not establish that someone visited a shop. Meta’s own tagged-topic comparison is descriptive, not a guaranteed causal effect of adding a tag. Source: Meta, New Threads Features for a More Personalized Experience That You Control.
+
+House experiment: choose a question before posting, such as whether readers can find the runnable demo. Log post type, permitted media, audience settings, time zone, observation window, qualified questions and observable destination events. For campaign links, use consistent source, medium and campaign values and, when needed, the content field to distinguish placements. Do not report likes as purchases, impute missing referrers, or prescribe an hour, topic quota or reply cadence from another account. Sources: Meta, New Threads Features for a More Personalized Experience That You Control; Google Analytics Help, URL builders: Collect campaign data with custom URLs.

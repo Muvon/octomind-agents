@@ -4,6 +4,8 @@ Zendesk customer support MCP server. Manage tickets, users, organizations, macro
 
 ## MCP Server
 
+The companion dependency script supports the local stdio package below.
+
 - **Package**: `zendesk-mcp-server`
 - **Transport**: stdio
 - **Command**: `npx -y zendesk-mcp-server`
@@ -31,6 +33,10 @@ API token + email
 | `search` | Full search |
 
 ## Configuration Example
+
+Zendesk publishes OAuth discovery metadata, but metadata alone does not confirm hosted access for your account. The generic MCP route returned `account not found` without a Bearer challenge.
+
+### Local stdio
 
 ```toml
 [[mcp.servers]]

@@ -1,6 +1,6 @@
 # muvon/office-fonts
 
-office-fonts installs open fonts with the same character widths as the Microsoft Office defaults: Carlito (Calibri), Caladea (Cambria), and Liberation Sans, Serif, and Mono (Arial, Times New Roman, Courier New). A document written for Calibri 11 pt keeps its line breaks and page count when it is rendered on a machine without Office, so `doc-export pdf` and LibreOffice page counts match what the recipient sees in Word. Linux gets the distribution packages, macOS gets Carlito and Caladea from Homebrew (it already ships Arial, Times New Roman, and Courier New), and Windows is skipped because it has the originals.
+office-fonts installs open fonts with the same character widths as the Microsoft Office defaults: Carlito (Calibri), Caladea (Cambria), and Liberation Sans, Serif, and Mono (Arial, Times New Roman, Courier New). A document written for Calibri 11 pt keeps its line breaks and page count when it is rendered on a machine without Office, so `doc-export pdf` and LibreOffice page counts match what the recipient sees in Word. On Linux root gets the distribution packages and any other user gets the upstream font files, checked by SHA-256, in `~/.local/share/fonts`, with no sudo. macOS gets Carlito and Caladea from Homebrew (it already ships Arial, Times New Roman, and Courier New), and Windows is skipped because it has the originals.
 
 ## Key Commands
 

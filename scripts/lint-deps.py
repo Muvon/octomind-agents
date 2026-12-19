@@ -91,6 +91,14 @@ else:
             if sect not in h2_headings:
                 errors.append(f"COMPANION_DEP_SECTION: missing '## {sect}' in .md")
 
+# A dep script runs with no terminal, so sudo could only fail or hang on a password
+# prompt. Text inside a message ("run: sudo ...") is not a call.
+SUDO_CALL = re.compile(r'(^|[;&|(]|\b(then|do|else|if|while)\b)\s*sudo\s')
+for number, line in enumerate(lines, 1):
+    if not line.lstrip().startswith('#') and SUDO_CALL.search(line):
+        errors.append(f"SUDO_CALL: line {number} calls sudo; install for the user when not root "
+                      "(is_root, user_install), or use as_root for a tool with no per-user install")
+
 if errors:
     print("\n".join(errors), file=sys.stderr)
     sys.exit(1)

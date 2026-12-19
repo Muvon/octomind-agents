@@ -1,22 +1,17 @@
 # capabilities/voice/elevenlabs.toml
 # Capability: voice
-# Provider: ElevenLabs — text-to-speech, voice cloning, voice design, soundscapes
+# Provider: ElevenLabs — official hosted MCP server, OAuth sign-in
 # Title: Voice Synthesis
-# Description: Turn text into speech, clone and design voices, isolate audio, and generate sound effects via the ElevenLabs MCP server. Needs ELEVENLABS_API_KEY.
-# Provides tools: text_to_speech, speech_to_text, speech_to_speech, text_to_voice, text_to_sound_effects, voice_clone, isolate_audio, search_voices, get_voice, play_audio
-
-[deps]
-require = ["elevenlabs/elevenlabs"]
+# Description: Text to speech, voice design and transcription via the official ElevenLabs MCP server. Sign in with an ElevenLabs account; no API key to manage.
+# https://elevenlabs.io/docs/eleven-api/resources/mcp-server
 
 [roles.mcp]
 server_refs = ["elevenlabs"]
-allowed_tools = ["text_to_speech", "speech_to_text", "speech_to_speech", "text_to_voice", "text_to_sound_effects", "voice_clone", "isolate_audio", "search_voices", "get_voice", "play_audio"]
+allowed_tools = ["elevenlabs:*"]
 
 [[mcp.servers]]
 name = "elevenlabs"
-type = "stdio"
-command = "uvx"
-args = ["elevenlabs-mcp==0.12.2"]
-timeout_seconds = 120
-env = { ELEVENLABS_API_KEY = "{{ENV:ELEVENLABS_API_KEY}}" }
+type = "http"
+url = "https://api.elevenlabs.io/v1/mcp"
+timeout_seconds = 300
 tools = []

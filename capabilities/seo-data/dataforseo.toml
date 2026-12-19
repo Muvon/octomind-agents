@@ -1,14 +1,11 @@
 # capabilities/seo-data/dataforseo.toml
 # Capability: seo-data
-# Provider: DataForSEO official MCP server
+# Provider: dataforseo
 # Title: DataForSEO MCP: Keyword, SERP, Backlink, AI Answer Data
-# Description: Keyword metrics, Google SERPs, backlinks, and AI answer capture via DataForSEO MCP. Requires DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD.
-# https://github.com/dataforseo/mcp-server-typescript
-# Env: DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD — API credentials from app.dataforseo.com/api-access, not the account password.
+# Description: Use DataForSEO's hosted MCP with OAuth for keyword metrics, Google SERPs, backlinks, and API-captured AI answers. Requests may be billable.
+# https://dataforseo.com/help-center/connecting-the-remote-dataforseo-mcp-server-using-oauth
 # API requests may be billable; read endpoint documentation and confirm scope/budget before paid requests.
-
-[deps]
-require = ["dataforseo/mcp-server"]
+# To keep existing header authentication, set seo-data = "dataforseo-key" in [capabilities].
 
 [roles.mcp]
 server_refs = ["dataforseo"]
@@ -16,9 +13,7 @@ allowed_tools = ["dataforseo:docs_index", "dataforseo:docs_list_sections", "data
 
 [[mcp.servers]]
 name = "dataforseo"
-type = "stdio"
-command = "npx"
-args = ["-y", "dataforseo-mcp-server@3.1.3"]
-timeout_seconds = 120
-env = { DATAFORSEO_LOGIN = "{{ENV:DATAFORSEO_LOGIN}}", DATAFORSEO_PASSWORD = "{{ENV:DATAFORSEO_PASSWORD}}" }
+type = "http"
+url = "https://mcp.dataforseo.com/v3/mcp"
+timeout_seconds = 300
 tools = []

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-bin/load <domain>[:<spec>]   (<domain> alone loads <domain>:chief)
+bin/load <ns>|<ns>:<variant>
 
 Resolves capabilities and outputs a merged, ready-to-use agent TOML to stdout.
 
 How it works:
-  1. Read agents/<domain>/<spec>.toml
+  1. Read agents/<ns>/default.toml (tag <ns>) or agents/<ns>/<variant>.toml (tag <ns>:<variant>)
   2. Extract top-level `capabilities = [...]` list
   3. For each capability, load capabilities/<name>/default.toml
   4. Merge:
@@ -20,7 +20,9 @@ import sys
 import re
 import os
 
-CHIEF_SPEC = "chief"
+AGENT_NAME = r'[a-z][a-z0-9-]*'
+BASE_VARIANT = "default"
+AGENT_TAG = re.compile(rf'({AGENT_NAME})(?::({AGENT_NAME}))?')
 
 # ---------------------------------------------------------------------------
 # Tiny TOML-subset parser — only what we need, no external deps
@@ -169,40 +171,23 @@ def merge_unique(base, additions):
     return result
 
 
-def find_chief_spec(domain, tap_root):
-    """Return CHIEF_SPEC if the domain has a chief.toml; error and exit otherwise."""
-    domain_dir = os.path.join(tap_root, "agents", domain)
-    if not os.path.isdir(domain_dir):
-        print(f"ERROR: unknown domain: {domain}", file=sys.stderr)
-        sys.exit(1)
-    # A symlinked manifest is an alias for a renamed agent: loadable by name, never listed.
-    specs = sorted(
-        f[:-len(".toml")] for f in os.listdir(domain_dir)
-        if f.endswith(".toml") and not os.path.islink(os.path.join(domain_dir, f))
-    )
-    if CHIEF_SPEC not in specs:
-        listed = ", ".join(f"{domain}:{s}" for s in specs) or "none"
-        print(f"ERROR: domain '{domain}' has no {CHIEF_SPEC}.toml; its agents: {listed}", file=sys.stderr)
-        sys.exit(1)
-    return CHIEF_SPEC
-
-
-
 def main():
     if len(sys.argv) != 2:
-        print("Usage: bin/load <domain>[:<spec>]", file=sys.stderr)
+        print("Usage: bin/load <ns>|<ns>:<variant>", file=sys.stderr)
         sys.exit(1)
 
     # Resolve tap root (directory containing this script's parent)
     tap_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-    if ":" in sys.argv[1]:
-        domain, spec = sys.argv[1].split(":", 1)
-    else:
-        domain = sys.argv[1]
-        spec = find_chief_spec(domain, tap_root)
+    name = sys.argv[1]
+    tag = AGENT_TAG.fullmatch(name)
+    # `<ns>:default` is the same agent as `<ns>`.
+    if not tag:
+        print(f"ERROR: invalid agent tag '{name}': write <ns> or <ns>:<variant>, lowercase letters, digits and hyphens (e.g. bin/load developer)", file=sys.stderr)
+        sys.exit(1)
 
-    agent_path = os.path.join(tap_root, "agents", domain, f"{spec}.toml")
+    manifest = f"{tag.group(2) or BASE_VARIANT}.toml"
+    agent_path = os.path.join(tap_root, "agents", tag.group(1), manifest)
     if not os.path.exists(agent_path):
         print(f"ERROR: agent not found: {agent_path}", file=sys.stderr)
         sys.exit(1)

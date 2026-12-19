@@ -1,0 +1,15 @@
+# Capability: uneed-research
+# Provider: uneed
+# Title: Uneed MCP: Research Launches and Product Reviews
+# Description: Explore recent and trending products on Uneed. Read reviews and compare alternatives to see how competing products are positioned before you launch.
+
+[roles.mcp]
+server_refs = ["uneed"]
+allowed_tools = ["uneed:search_products", "uneed:get_product", "uneed:get_recent_launches", "uneed:get_alternatives", "uneed:get_reviews", "uneed:get_trending"]
+
+[[mcp.servers]]
+name = "uneed"
+type = "http"
+url = "https://mcp.uneed.best/mcp"
+timeout_seconds = 60
+tools = ["search_products", "get_product", "get_recent_launches", "get_alternatives", "get_reviews", "get_trending"]

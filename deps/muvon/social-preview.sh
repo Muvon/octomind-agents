@@ -13,7 +13,7 @@ source "$DEPS_LIB/platform.sh"
 # The renderer is the repo-social-preview skill's bundled script; linking it onto
 # PATH makes it callable whether or not the skill is active in the session. The
 # script finds its Typst template through the link, so the skill dir stays the source.
-SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../skills/repo-social-preview/scripts" && pwd)/social_preview.py"
+SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../agents/developer/skills/repo-social-preview/scripts" && pwd)/social_preview.py"
 BIN_DIR="${HOME}/.local/bin"
 LINK="${BIN_DIR}/social-preview"
 
@@ -24,24 +24,7 @@ fi
 
 [[ -f $SCRIPT ]] || die "Social preview script not found: $SCRIPT"
 
-if ! pkg_check python3; then
-  info "python3 not found — installing..."
-  case "$OS" in
-    macos)
-      if pkg_check brew; then
-        brew install python
-      else
-        die "brew not found. Install Homebrew first: https://brew.sh"
-      fi
-      ;;
-    linux)
-      pkg_install python3
-      ;;
-    *)
-      die "Install Python 3.9+ manually: https://www.python.org/downloads/"
-      ;;
-  esac
-fi
+ensure_python3
 
 # The script ships executable; chmod only if a checkout lost the bit (read-only mounts fail on chmod).
 [[ -x $SCRIPT ]] || chmod +x "$SCRIPT"

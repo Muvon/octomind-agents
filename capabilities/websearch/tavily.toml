@@ -1,12 +1,10 @@
 # capabilities/websearch/tavily.toml
 # Capability: websearch
-# Provider: Tavily — web search and content extraction
+# Provider: Web Search (Tavily) — official hosted MCP
 # Title: Web Search (Tavily)
-# Description: Web search, content extraction, crawling, and site mapping via the Tavily API.
-# Provides tools: tavily_search, tavily_extract, tavily_crawl, tavily_map, tavily_research
-
-[deps]
-require = ["tavily-ai/tavily"]
+# Description: Search the web, extract page content, crawl and map sites, and run multi-source research through Tavily's hosted MCP server with OAuth.
+# https://docs.tavily.com/documentation/mcp
+# Auth: Browser OAuth; no API key or local server required.
 
 [roles.mcp]
 server_refs = ["tavily"]
@@ -14,9 +12,7 @@ allowed_tools = ["tavily_search", "tavily_extract", "tavily_crawl", "tavily_map"
 
 [[mcp.servers]]
 name = "tavily"
-type = "stdio"
-command = "npx"
-args = ["-y", "tavily-mcp@0.2.22"]
+type = "http"
+url = "https://mcp.tavily.com/mcp/"
 timeout_seconds = 60
-env = { TAVILY_API_KEY = "{{ENV:TAVILY_API_KEY}}" }
 tools = []

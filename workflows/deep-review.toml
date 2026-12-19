@@ -8,7 +8,7 @@
 # synthesize one coherent, severity-ordered review with a verdict.
 #
 # Why this over the lighter `review` workflow: `review` is one sequential pass.
-# `deep-review` fans out specialist reviewers in parallel (a security mindset
+# `deep-review` fans out reviewers in parallel (a security mindset
 # and a concurrency mindset catch different things on the same lines), which
 # raises recall — and then pays for that breadth with a refute-first verify
 # gate, because in multi-reviewer setups consensus is NOT correctness:
@@ -51,7 +51,7 @@ description = "Reviews a code change through five parallel lenses, verifies each
 # ── 1. Scope — resolve the target and build shared context ──────────────────
 [[steps]]
 name    = "scope"
-role    = "developer:general"
+role    = "developer"
 session = "fresh"
 retries = 4
 timeout = 1800
@@ -91,14 +91,15 @@ max_parallel = 3
 
   [[steps.run]]
   name    = "correctness"
-  role    = "developer:general"
+  role    = "developer"
   skills  = ["code-review-lenses"]
   session = "fresh"
   retries = 4
   timeout = 1800
+  readonly = true
   prompt  = """
-Review ONLY through the correctness-and-edge-cases lens, per
-`code-review-lenses`: logic errors, off-by-one, null/empty/boundary inputs,
+Review ONLY through the correctness-and-edge-cases lens:
+logic errors, off-by-one, null/empty/boundary inputs,
 wrong comparisons/operators, missing returns, error paths that swallow or
 mishandle failures, incorrect state assumptions. Read beyond the diff — open
 the callers and tests named in the scope; a function can be correct alone and
@@ -108,7 +109,7 @@ wrong for how it's called.
 {{scope}}
 </scope>
 
-Output candidate findings only, each in the skill's finding format
+Output candidate findings only, each in this format:
 ([SEVERITY] [correctness] title / Where / Problem / Why it matters / Fix).
 Lean to recall — surface every plausible candidate; a later step verifies. If
 none, output exactly: NO FINDINGS. No meta-commentary.
@@ -116,37 +117,40 @@ none, output exactly: NO FINDINGS. No meta-commentary.
 
   [[steps.run]]
   name    = "security"
-  role    = "security:owasp"
-  skills  = ["code-review-lenses"]
+  role    = "security-analyst"
+  skills  = ["security-code-review", "threat-modeling"]
   session = "fresh"
   retries = 4
   timeout = 1800
+  readonly = true
   prompt  = """
-Review ONLY through the security lens, per `code-review-lenses`: untrusted
-input reaching a sink (SQL/command/path/template injection), missing
-authn/authz, secrets in code or logs, unsafe deserialization, SSRF, weak
-crypto, TOCTOU, missing validation/sanitization. Treat every input as hostile;
-trace it from source to sink using code search.
+Review ONLY through the security lens: untrusted input reaching a sink
+(SQL/command/path/template injection), missing authn/authz, secrets in code
+or logs, unsafe deserialization, SSRF, weak crypto, TOCTOU, missing
+validation/sanitization. Treat every input as hostile; trace it from source
+to sink using code search.
 
 <scope>
 {{scope}}
 </scope>
 
-Output candidate findings only in the skill's finding format ([SEVERITY]
-[security] …). Recall over precision here; verification comes next. If none,
-output exactly: NO FINDINGS. No meta-commentary.
+Output candidate findings only, each in this format:
+([SEVERITY] [security] title / Where / Problem / Why it matters / Fix).
+Recall over precision here; verification comes next. If none, output exactly:
+NO FINDINGS. No meta-commentary.
 """
 
   [[steps.run]]
   name    = "concurrency"
-  role    = "developer:general"
+  role    = "developer"
   skills  = ["code-review-lenses"]
   session = "fresh"
   retries = 4
   timeout = 1800
+  readonly = true
   prompt  = """
-Review ONLY through the concurrency, error-handling and resources lens, per
-`code-review-lenses`: race conditions, check-then-act, deadlocks and
+Review ONLY through the concurrency, error-handling and resources lens:
+race conditions, check-then-act, deadlocks and
 lock-ordering, shared mutable state across threads/async, unawaited futures,
 resource leaks (handles, connections, memory), missing cleanup on error paths,
 cancellation/timeout handling. These are the highest-cost, lowest-visibility
@@ -156,21 +160,23 @@ bugs — trace the actual concurrent/async paths.
 {{scope}}
 </scope>
 
-Output candidate findings only in the skill's finding format ([SEVERITY]
-[concurrency] …). Recall over precision. If none, output exactly: NO FINDINGS.
+Output candidate findings only, each in this format:
+([SEVERITY] [concurrency] title / Where / Problem / Why it matters / Fix).
+Recall over precision. If none, output exactly: NO FINDINGS.
 No meta-commentary.
 """
 
   [[steps.run]]
   name    = "performance"
-  role    = "developer:general"
+  role    = "developer"
   skills  = ["code-review-lenses"]
   session = "fresh"
   retries = 4
   timeout = 1800
+  readonly = true
   prompt  = """
-Review ONLY through the performance-and-efficiency lens, per
-`code-review-lenses`: algorithmic complexity on hot paths, N+1 queries,
+Review ONLY through the performance-and-efficiency lens:
+algorithmic complexity on hot paths, N+1 queries,
 unbounded allocations/growth, repeated work that could be hoisted or cached,
 blocking calls in async contexts, unnecessary copies. Flag only where it
 plausibly matters, and say why.
@@ -179,20 +185,22 @@ plausibly matters, and say why.
 {{scope}}
 </scope>
 
-Output candidate findings only in the skill's finding format ([SEVERITY]
-[performance] …). If none, output exactly: NO FINDINGS. No meta-commentary.
+Output candidate findings only, each in this format:
+([SEVERITY] [performance] title / Where / Problem / Why it matters / Fix).
+If none, output exactly: NO FINDINGS. No meta-commentary.
 """
 
   [[steps.run]]
   name    = "design"
-  role    = "developer:general"
+  role    = "developer"
   skills  = ["code-review-lenses"]
   session = "fresh"
   retries = 4
   timeout = 1800
+  readonly = true
   prompt  = """
-Review ONLY through the design, maintainability and tests lens, per
-`code-review-lenses`: SOLID and coupling, leaky or missing abstractions, API
+Review ONLY through the design, maintainability and tests lens:
+SOLID and coupling, leaky or missing abstractions, API
 and contract clarity, over-engineering (speculative flexibility) as well as
 under-engineering, dead code, misleading naming, and whether the change is
 actually tested — coverage of the new behavior and its edge cases, meaningful
@@ -202,24 +210,25 @@ assertions, testability.
 {{scope}}
 </scope>
 
-Output candidate findings only in the skill's finding format ([SEVERITY]
-[design] …). If none, output exactly: NO FINDINGS. No meta-commentary.
+Output candidate findings only, each in this format:
+([SEVERITY] [design] title / Where / Problem / Why it matters / Fix).
+If none, output exactly: NO FINDINGS. No meta-commentary.
 """
 
 # ── 3. Verify — adversarial refute + dedup + mechanical verdict ─────────────
 [[steps]]
 name    = "verify"
-role    = "developer:general"
+role    = "developer"
 skills  = ["code-review-lenses"]
 session = "fresh"
 retries = 4
 timeout = 1800
+readonly = true
 prompt  = """
 You are an independent, adversarial verifier. The candidate findings below came
-from parallel lens reviewers — treat them ALL as unproven. Per
-`code-review-lenses`, your job is to REFUTE each one, not re-confirm it:
-consensus is not correctness, and independent reviewers make correlated false
-positives.
+from parallel lens reviewers — treat them ALL as unproven. Your job is to
+REFUTE each one, not re-confirm it: consensus is not correctness, and
+independent reviewers make correlated false positives.
 
 For EACH finding: open the anchored file:line, read the actual current code,
 and trace the claim through its callers, guards, and tests. KEEP it only if the
@@ -246,16 +255,18 @@ means REQUEST_CHANGES; otherwise APPROVED. End with exactly one line:
 # ── 4. Synthesize — the final, coherent review ──────────────────────────────
 [[steps]]
 name    = "synthesize"
-role    = "developer:general"
+role    = "developer"
 skills  = ["code-review-lenses"]
 session = "fresh"
 retries = 4
 timeout = 1800
+readonly = true
 prompt  = """
 Turn the verified findings below into one clean review a developer acts on
 directly. Keep ONLY the KEPT findings; drop the verifier's DROP reasoning from
 the final output. Order by severity (Blocking, then Recommended, then Nit), and
-within a severity by lens. Use the `code-review-lenses` finding format for each.
+within a severity by lens. Format each finding as
+[SEVERITY] [LENS] title / Where / Problem / Why it matters / Fix.
 
 Open with a two-line summary: what the change does and the headline risk (or
 "no blocking issues"). Then the findings. Close with the verdict line exactly

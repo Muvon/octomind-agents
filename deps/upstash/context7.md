@@ -25,15 +25,14 @@ None for basic use (API key for higher rate limits via context7.com/dashboard)
 
 ## Configuration Example
 
+Select the hosted provider in your Octomind config and sign in with browser OAuth:
+
 ```toml
-[[mcp.servers]]
-name = "context7"
-type = "stdio"
-command = "npx"
-args = ["-y", "@upstash/context7-mcp"]
-timeout_seconds = 60
-tools = []
+[capabilities]
+devdocs = "context7-oauth"
 ```
+
+The default `context7` provider still runs locally without signing in. The hosted OAuth option exposes the same core documentation tools.
 
 **Notes:** Setup: npx ctx7 setup. Free tier available.
 
